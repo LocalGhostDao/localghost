@@ -59,6 +59,10 @@ func TestMarketsAndURLs(t *testing.T) {
 	if !ok || m.Exchange != "kraken" || m.Base != "BTC" || m.Quote != "USD" || m.TickerURL() != "https://api.kraken.com/0/public/Ticker?pair=XBTUSD" {
 		t.Fatalf("%+v %s", m, m.TickerURL())
 	}
+	// Kraken still lists Nano as NANO; an XNOUSD in its one-call ticker fails every pair in it
+	if u := (Market{"kraken", "XNO", "USD"}).TickerURL(); u != "https://api.kraken.com/0/public/Ticker?pair=NANOUSD" {
+		t.Fatal(u)
+	}
 	if _, ok := ParseMarketID("nonsense"); ok {
 		t.Fatal("bad id parsed")
 	}
