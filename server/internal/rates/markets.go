@@ -79,8 +79,11 @@ func exchangeSymbol(m Market) string {
 	case "coinbase":
 		return base + "-" + quote
 	case "kraken":
-		if base == "BTC" {
+		switch base {
+		case "BTC":
 			base = "XBT"
+		case "XNO":
+			base = "NANO" // Nano's code before its 2021 rename, which Kraken still uses
 		}
 		return base + quote
 	case "bitstamp", "gemini":
