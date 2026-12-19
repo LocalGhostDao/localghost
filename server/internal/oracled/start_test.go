@@ -27,6 +27,13 @@ func TestMain(m *testing.M) {
 }
 
 func fakeLlamaProcess() {
+	// oracled asks the engine's --help which memory flags it knows (memflags.go); this build knows none
+	for _, a := range os.Args[1:] {
+		if a == "--help" {
+			fmt.Println("usage: llama-server [options]")
+			return
+		}
+	}
 	port := ""
 	for i, a := range os.Args {
 		if a == "--port" && i+1 < len(os.Args) {

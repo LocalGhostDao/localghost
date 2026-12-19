@@ -250,6 +250,12 @@ func (b *llamaBackend) Start(ctx context.Context) error {
 			slog.Warn("starting TEXT-ONLY: no photo will be described until the projector is back", "fn", "Start", "why", note)
 		}
 	}
+	// Caps on the host RAM llama-server keeps beside the model (memflags.go), before the conf's
+	// extraArgs so the conf has the last word, and only the ones this binary knows.
+	if mem, skipped := memoryArgs(b.cfg.BinPath, b.cfg.ExtraArgs); len(mem) > 0 || len(skipped) > 0 {
+		args = append(args, mem...)
+		slog.Info("engine memory flags", "fn", "Start", "added", strings.Join(mem, " "), "not known to this build", strings.Join(skipped, " "))
+	}
 	args = append(args, b.cfg.ExtraArgs...)
 
 	// A llama-server already running from this binary on this port is a predecessor's orphan (Pdeathsig only
