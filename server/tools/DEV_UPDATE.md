@@ -1092,3 +1092,16 @@ forgetting; the same across a lock, which finishes. Held with a continuation gat
 NOT RUN: Swift is not compiled in the workspace. Checked by reading and by bracket balance;
 `ios.yml` on the branch is the first compile.
 
+
+## 14 December 2026 , rates: Nano is NANO on Kraken
+
+Nano's ticker has been XNO since 2021 (Binance's XNOUSDT, the rank lists), but Kraken still
+lists it under the old code, NANO (NANOUSD, NANOEUR). A box following XNO (`rates add=XNO`)
+asked Kraken for XNOUSD: the fast ask puts every followed pair in one Ticker call, and Kraken
+answers an unknown pair with an error for the whole call, so the other coins' Kraken quotes were
+lost with it. Kraken's all-pairs answer was read as base NANO, which no followed symbol matches,
+so Nano's Kraken volume never reached the blend either.
+
+`exchangeSymbol` now spells XNO as NANO for Kraken (as it spells BTC as XBT), and `krakenAssets`
+reads NANO back as XNO. Tests: `KrakenPair` on NANOUSD and NANOEUR, the Kraken ticker URL for
+XNO, and the fast ask for BTC and XNO (`pair=XBTUSD,NANOUSD`).

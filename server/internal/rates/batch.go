@@ -214,7 +214,7 @@ func splitSuffix(sym, prefer string) (base, quote string) {
 }
 
 // krakenAssets are Kraken's own spellings for a few old coins.
-var krakenAssets = map[string]string{"XBT": "BTC", "XDG": "DOGE", "XXBT": "BTC", "XETH": "ETH", "XXDG": "DOGE", "XXRP": "XRP", "XLTC": "LTC", "XXLM": "XLM", "XXMR": "XMR", "XETC": "ETC", "XZEC": "ZEC", "XMLN": "MLN", "XREP": "REP"}
+var krakenAssets = map[string]string{"XBT": "BTC", "XDG": "DOGE", "XXBT": "BTC", "XETH": "ETH", "XXDG": "DOGE", "XXRP": "XRP", "XLTC": "LTC", "XXLM": "XLM", "XXMR": "XMR", "XETC": "ETC", "XZEC": "ZEC", "XMLN": "MLN", "XREP": "REP", "NANO": "XNO"}
 
 // krakenQuotes are Kraken's quote spellings, longest first ("XETHXXBT" is ETH/BTC, "XXBTZEUR"
 // BTC/EUR, "SOLETH" SOL/ETH).

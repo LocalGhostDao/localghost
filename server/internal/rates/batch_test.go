@@ -52,6 +52,7 @@ func TestKrakenAndBitfinexPairs(t *testing.T) {
 		"XXBTZUSD": {"BTC", "USD"}, "XETHZUSD": {"ETH", "USD"}, "SOLUSD": {"SOL", "USD"}, "USDTZUSD": {"USDT", "USD"},
 		"XXDGZUSD": {"DOGE", "USD"}, "SOLUSDT": {"SOL", "USDT"}, "XXBTZEUR": {"BTC", "EUR"}, "XETHXXBT": {"ETH", "BTC"},
 		"SOLXBT": {"SOL", "BTC"}, "SOLGBP": {"", ""}, "": {"", ""},
+		"NANOUSD": {"XNO", "USD"}, "NANOEUR": {"XNO", "EUR"},
 	} {
 		b, q := KrakenPair(key)
 		if b != want[0] || q != want[1] {

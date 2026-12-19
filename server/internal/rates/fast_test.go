@@ -34,6 +34,11 @@ func TestFastAsks(t *testing.T) {
 			}
 		}
 	}
+	for _, a := range FastAsks([]string{"BTC", "XNO"}) {
+		if a.Venue == "kraken" && !strings.HasSuffix(a.URL, "pair=XBTUSD,NANOUSD") {
+			t.Fatal(a.URL)
+		}
+	}
 	if FastAsks([]string{"USDT"}) != nil {
 		t.Fatal("no coin, no ask")
 	}
