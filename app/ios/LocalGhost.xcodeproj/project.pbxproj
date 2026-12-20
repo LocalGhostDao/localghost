@@ -41,6 +41,9 @@
 		F79F6DB0FAE24A4EA057ED93 /* PermissionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61B5C5C4AB644C999C6FC818 /* PermissionsView.swift */; };
 		816B642615414832B3BC6940 /* SettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9A5353D80694B328B0180CC /* SettingsTests.swift */; };
 		F769EDD9E6C0400BA369C6D3 /* PermissionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A1EBB32D37544E3B47D7615 /* PermissionsTests.swift */; };
+		0488E820BA7DA8251F615FB1 /* AppLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3735DD66AD237ECA4393A899 /* AppLock.swift */; };
+		54DE61A65961F8ADD3787F8B /* AppLockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14BC08D91307433E06D83600 /* AppLockView.swift */; };
+		EEFA17454D4AAB7F6349932F /* AppLockTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53B6ED3BC70E5CC77D8C9209 /* AppLockTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -90,6 +93,9 @@
 		61B5C5C4AB644C999C6FC818 /* PermissionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionsView.swift; sourceTree = "<group>"; };
 		F9A5353D80694B328B0180CC /* SettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTests.swift; sourceTree = "<group>"; };
 		2A1EBB32D37544E3B47D7615 /* PermissionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionsTests.swift; sourceTree = "<group>"; };
+		3735DD66AD237ECA4393A899 /* AppLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLock.swift; sourceTree = "<group>"; };
+		14BC08D91307433E06D83600 /* AppLockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLockView.swift; sourceTree = "<group>"; };
+		53B6ED3BC70E5CC77D8C9209 /* AppLockTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLockTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -204,6 +210,7 @@
 				B70000000000000000000008 /* Enrolment */,
 				B70000000000000000000012 /* Glossary */,
 				B7000000000000000000000E /* Home */,
+				D35261A3711F0E9C8DF6046D /* AppLock */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -281,6 +288,7 @@
 				B7000000000000000000000C /* Enrolment */,
 				B70000000000000000000010 /* Home */,
 				B70000000000000000000013 /* StaticContent */,
+				70ACC2CBAC98D95BDC2882F1 /* AppLock */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -358,6 +366,23 @@
 				2A1EBB32D37544E3B47D7615 /* PermissionsTests.swift */,
 			);
 			path = Permissions;
+			sourceTree = "<group>";
+		};
+		D35261A3711F0E9C8DF6046D /* AppLock */ = {
+			isa = PBXGroup;
+			children = (
+				3735DD66AD237ECA4393A899 /* AppLock.swift */,
+				14BC08D91307433E06D83600 /* AppLockView.swift */,
+			);
+			path = AppLock;
+			sourceTree = "<group>";
+		};
+		70ACC2CBAC98D95BDC2882F1 /* AppLock */ = {
+			isa = PBXGroup;
+			children = (
+				53B6ED3BC70E5CC77D8C9209 /* AppLockTests.swift */,
+			);
+			path = AppLock;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -460,6 +485,8 @@
 			files = (
 				F79F6DB0FAE24A4EA057ED93 /* PermissionsView.swift in Sources */,
 				B61307B2EADC422EAF60C911 /* PermissionsModel.swift in Sources */,
+				54DE61A65961F8ADD3787F8B /* AppLockView.swift in Sources */,
+				0488E820BA7DA8251F615FB1 /* AppLock.swift in Sources */,
 				413352675A4C4907A4E57609 /* SettingsView.swift in Sources */,
 				F9B1FC6DAA734D15B4191CEC /* SettingsAPI.swift in Sources */,
 				EB66F1CE192742A0B1CA8E27 /* AppPreferences.swift in Sources */,
@@ -492,6 +519,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F769EDD9E6C0400BA369C6D3 /* PermissionsTests.swift in Sources */,
+				EEFA17454D4AAB7F6349932F /* AppLockTests.swift in Sources */,
 				816B642615414832B3BC6940 /* SettingsTests.swift in Sources */,
 				A20000000000000000000003 /* AppPhaseTests.swift in Sources */,
 				A20000000000000000000007 /* EnrolmentTests.swift in Sources */,
@@ -634,6 +662,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = LocalGhost;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Scan the enrolment QR shown by your LocalGhost box.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Open LocalGhost with Face ID instead of typing your passcode.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Show weather for your current area; the fix is sent only to your LocalGhost box.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Reach your LocalGhost box on your own network.";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
@@ -669,6 +698,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = LocalGhost;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Scan the enrolment QR shown by your LocalGhost box.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Open LocalGhost with Face ID instead of typing your passcode.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Show weather for your current area; the fix is sent only to your LocalGhost box.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Reach your LocalGhost box on your own network.";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";

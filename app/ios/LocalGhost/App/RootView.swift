@@ -15,6 +15,8 @@ struct RootView: View {
   @State private var phase: AppPhase
   @State private var setupModel: SetupModel
   @State private var boxModel: BoxModel
+  @State private var appLock: AppLockModel
+  @Environment(\.scenePhase) private var scenePhase
   @State private var confirmingForget = false
   @State private var forgetError: String?
 
@@ -24,12 +26,19 @@ struct RootView: View {
     phase: AppPhase? = nil,
     credentialStore: any CredentialStoring = KeychainCredentialStore(),
     keyring: any DeviceKeyring = KeychainDeviceKeyring(),
-    sessions: any SessionStoring = KeychainSessionStore()
+    sessions: any SessionStoring = KeychainSessionStore(),
+    authenticator: DeviceAuthenticator = .live
   ) {
     self.credentialStore = credentialStore
     _phase = State(initialValue: phase ?? Self.storedPhase(credentialStore))
     _setupModel = State(initialValue: SetupModel(credentialStore: credentialStore, keyring: keyring))
-    _boxModel = State(initialValue: BoxModel(credentialStore: credentialStore, keyring: keyring, sessions: sessions))
+    let box = BoxModel(credentialStore: credentialStore, keyring: keyring, sessions: sessions)
+    _boxModel = State(initialValue: box)
+    // With no passcode on the iPhone the gate proves nothing, so the session goes and the box
+    // PIN is asked instead (Android's fallback to its PIN screen).
+    _appLock = State(initialValue: AppLockModel(authenticator: authenticator, openingWithoutDeviceLock: {
+      box.lock()
+    }))
   }
 
   var body: some View {
@@ -40,8 +49,13 @@ struct RootView: View {
           phase = .locked
         }
       case .locked:
-        BoxView(model: boxModel) {
-          phase = .setup
+        // Enrolled: nothing of the box is shown until iOS says it is the iPhone's owner.
+        if appLock.isOpen {
+          BoxView(model: boxModel) {
+            phase = .setup
+          }
+        } else {
+          AppLockView(model: appLock)
         }
       case .credentialError(let detail):
         TerminalStateView(
@@ -77,6 +91,16 @@ struct RootView: View {
     }
     .toolbar(.hidden, for: .navigationBar)
     .background(theme.background)
+    .overlay {
+      // the app switcher's picture and anyone glancing at a backgrounded app see the mark only
+      if phase == .locked, appLock.isOpen, scenePhase != .active {
+        AppPrivacyCover()
+      }
+    }
+    .onChange(of: scenePhase) { _, now in
+      // Android locks on every stop (AuthGate.onStop). Setup is not gated: there is nothing yet.
+      if now == .background { appLock.lock() }
+    }
   }
 
   private static func storedPhase(_ credentialStore: any CredentialStoring) -> AppPhase {
