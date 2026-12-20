@@ -7,6 +7,7 @@ struct SyncView: View {
   let model: PhotoSyncModel
   let data: DeviceDataModel
   let background: BackgroundModel
+  let health: HealthModel
   let onPermissions: () -> Void
 
   var body: some View {
@@ -17,7 +18,7 @@ struct SyncView: View {
           Text("Your photos and videos go to your box exactly as shot, oldest first from where the box says this iPhone got to. The box says which ones it already has, and those are not sent again.")
             .font(theme.font(.callout))
             .foregroundStyle(theme.textDim)
-          Text("A run started here stops when the app leaves the screen, and the next one carries on. Health and the location trail are not sent from this iPhone yet.")
+          Text("A run started here stops when the app leaves the screen, and the next one carries on. The location trail is not sent from this iPhone yet.")
             .font(theme.font(.caption))
             .foregroundStyle(theme.textDim)
 
@@ -79,12 +80,32 @@ struct SyncView: View {
           if let line = data.contactsLine {
             Text(line).font(theme.font(.callout)).foregroundStyle(line.hasPrefix(">") ? theme.accent : theme.warning)
           }
+
+          if health.available {
+            TerminalSectionLabel(text: "Health").padding(.top, 12)
+            Text("The last thirty days by day: steps, distance, active energy, floors, exercise, sleep and its stages, heart rate, resting heart rate, HRV, breathing, body fat. Read only. A day sent again is safe: the box keeps the higher count.")
+              .font(theme.font(.caption))
+              .foregroundStyle(theme.textDim)
+            if health.needsAsking {
+              GhostButton(title: "Allow Health", wrapsTitle: true) { Task { await health.ask() } }
+            } else {
+              GhostButton(title: "Send Health", wrapsTitle: true) { Task { await health.send() } }
+                .disabled(health.working)
+              Text("What LocalGhost may read is chosen in Settings › Health › Data Access & Devices.")
+                .font(theme.font(.caption))
+                .foregroundStyle(theme.textDim)
+            }
+            if let line = health.line {
+              Text(line).font(theme.font(.callout)).foregroundStyle(line.hasPrefix(">") ? theme.accent : theme.warning)
+            }
+          }
         }
         .padding(20)
         .frame(maxWidth: 700, alignment: .leading)
         .frame(maxWidth: .infinity)
       }
     }
+    .task { await health.refresh() }
     .onChange(of: scenePhase) { _, phase in
       if phase == .active {
         model.refreshAccess()

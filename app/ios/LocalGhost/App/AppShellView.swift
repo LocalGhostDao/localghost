@@ -111,6 +111,7 @@ struct AppShellView: View {
   @State private var syncModel: PhotoSyncModel
   @State private var deviceDataModel: DeviceDataModel
   @State private var backgroundModel = BackgroundModel()
+  @State private var healthModel: HealthModel
 
   let preferences: AppPreferences
 
@@ -144,6 +145,7 @@ struct AppShellView: View {
     _feedsModel = State(initialValue: NewsFeedsModel(client: { try boxModel.authenticatedClient() }))
     _wikiModel = State(initialValue: WikiModel(client: { try boxModel.authenticatedClient() }))
     _syncModel = State(initialValue: PhotoSyncModel(client: { try boxModel.authenticatedClient() }))
+    _healthModel = State(initialValue: HealthModel(client: { try boxModel.authenticatedClient() }))
     _deviceDataModel = State(initialValue: DeviceDataModel(
       client: { try boxModel.authenticatedClient() },
       device: { (try? boxModel.settingsSnapshot())?.deviceName ?? "iPhone" }
@@ -338,7 +340,7 @@ struct AppShellView: View {
       case .memories:
         MemoriesView(model: memoriesModel)
       case .sync:
-        SyncView(model: syncModel, data: deviceDataModel, background: backgroundModel, onPermissions: { select(.permissions) })
+        SyncView(model: syncModel, data: deviceDataModel, background: backgroundModel, health: healthModel, onPermissions: { select(.permissions) })
       case .gallery:
         GalleryView(model: galleryModel, images: frameImages)
       case .integrations:
