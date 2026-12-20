@@ -81,6 +81,8 @@
 		A8B26DBA756165AB85B5DAC8 /* KeychainMigrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2933A06B43B4BBC99998A78 /* KeychainMigrationTests.swift */; };
 		CD7B80C9492CD5ED8EB8A80B /* BackgroundWork.swift in Sources */ = {isa = PBXBuildFile; fileRef = D04F5E8C30991C8698CBB611 /* BackgroundWork.swift */; };
 		26D70836B35050244BC4FF52 /* BackgroundTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FC44BEBB68A4339911CE02F /* BackgroundTests.swift */; };
+		9A7A01F1ECAE52CA9FA61E8C /* HealthSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6112626D87F2CEDC9117B1C6 /* HealthSync.swift */; };
+		BAE7C608440E9D3E45561A0D /* HealthTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99D3FC823350CC7EBA2F14C4 /* HealthTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -170,6 +172,8 @@
 		C2933A06B43B4BBC99998A78 /* KeychainMigrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainMigrationTests.swift; sourceTree = "<group>"; };
 		D04F5E8C30991C8698CBB611 /* BackgroundWork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundWork.swift; sourceTree = "<group>"; };
 		4FC44BEBB68A4339911CE02F /* BackgroundTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundTests.swift; sourceTree = "<group>"; };
+		6112626D87F2CEDC9117B1C6 /* HealthSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthSync.swift; sourceTree = "<group>"; };
+		99D3FC823350CC7EBA2F14C4 /* HealthTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -586,6 +590,7 @@
 				61131B944B9859F7FEDA01AE /* PhotoSync.swift */,
 				75F2A11CE6E16FAA2AA29561 /* SyncView.swift */,
 				81D212D932F0A98527E5909C /* DeviceDataSync.swift */,
+				6112626D87F2CEDC9117B1C6 /* HealthSync.swift */,
 			);
 			path = Sync;
 			sourceTree = "<group>";
@@ -595,6 +600,7 @@
 			children = (
 				FD659C8AD1A5A5486187B997 /* PhotoSyncTests.swift */,
 				5811E22D6E2DFBABF2E1AEE2 /* DeviceDataTests.swift */,
+				99D3FC823350CC7EBA2F14C4 /* HealthTests.swift */,
 			);
 			path = Sync;
 			sourceTree = "<group>";
@@ -710,6 +716,7 @@
 			files = (
 				F79F6DB0FAE24A4EA057ED93 /* PermissionsView.swift in Sources */,
 				B61307B2EADC422EAF60C911 /* PermissionsModel.swift in Sources */,
+				9A7A01F1ECAE52CA9FA61E8C /* HealthSync.swift in Sources */,
 				CD7B80C9492CD5ED8EB8A80B /* BackgroundWork.swift in Sources */,
 				54D7E81FFA59A2D856B56DF4 /* DeviceDataSync.swift in Sources */,
 				1BFDAF92B89574ECECF56B48 /* KeychainMigration.swift in Sources */,
@@ -768,6 +775,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F769EDD9E6C0400BA369C6D3 /* PermissionsTests.swift in Sources */,
+				BAE7C608440E9D3E45561A0D /* HealthTests.swift in Sources */,
 				26D70836B35050244BC4FF52 /* BackgroundTests.swift in Sources */,
 				4DD3258711CCFE04C23B032B /* DeviceDataTests.swift in Sources */,
 				A8B26DBA756165AB85B5DAC8 /* KeychainMigrationTests.swift in Sources */,
@@ -923,6 +931,8 @@
 				INFOPLIST_KEY_CFBundleDisplayName = LocalGhost;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Scan the enrolment QR shown by your LocalGhost box.";
 				INFOPLIST_FILE = LocalGhost/Info.plist;
+				CODE_SIGN_ENTITLEMENTS = LocalGhost/LocalGhost.entitlements;
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Send your steps, sleep, heart rate and the rest to your LocalGhost box when you tap Send in SYNC. Nothing is written to Health.";
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Send your calendar to your LocalGhost box when you tap Send in SYNC. Nothing is written to it.";
 				INFOPLIST_KEY_NSContactsUsageDescription = "Send your contacts to your LocalGhost box when you tap Send in SYNC. Nothing is written to them.";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
@@ -965,6 +975,8 @@
 				INFOPLIST_KEY_CFBundleDisplayName = LocalGhost;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Scan the enrolment QR shown by your LocalGhost box.";
 				INFOPLIST_FILE = LocalGhost/Info.plist;
+				CODE_SIGN_ENTITLEMENTS = LocalGhost/LocalGhost.entitlements;
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Send your steps, sleep, heart rate and the rest to your LocalGhost box when you tap Send in SYNC. Nothing is written to Health.";
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Send your calendar to your LocalGhost box when you tap Send in SYNC. Nothing is written to it.";
 				INFOPLIST_KEY_NSContactsUsageDescription = "Send your contacts to your LocalGhost box when you tap Send in SYNC. Nothing is written to them.";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;

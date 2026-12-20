@@ -86,7 +86,10 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
   only the chosen photos; with SYNC's switch on, the same run happens in the background. The calendar (a year either side, `/v1/calendar/upload`) and the
   contacts (all of them, `/v1/contacts/upload`) go on their own taps, read only, under this
   iPhone's device name; iOS's string ids become the box's numeric ones by hashing (`StableID`).
-  Not sent from iOS yet: Health, the location trail and voice notes.
+  Health goes on its own tap too (HealthKit, read only): the last thirty days by day under
+  tallyd's metric names to `/v1/health/upload`, sleep under the day it ends with overlapping
+  stretches counted once, as Android's HealthSync. Not in the background (iOS keeps Health locked
+  while the phone is). Not sent from iOS yet: the location trail and voice notes.
 - **Gallery and a day** (`Features/Gallery`). GALLERY is what the box archived, newest first,
   sixty at a time (`/v1/frames/list`, the cursor is the last row's time and hash), three across;
   a tap opens the larger picture (`/v1/frames/preview`) with its place, what the box saw in it
@@ -164,7 +167,7 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
 - **Reinstalling forgets too.** Keychain items outlive the app on iOS; the first launch after an
   install deletes whatever an earlier install left there (`InstallMark`).
 
-Not built yet: the map, mail, health, check-in, phrases, the box's
+Not built yet: the map, mail, the health screens, check-in, phrases, the box's
 other screens, background notifications, uploads, the chat's web search. None of it has been
 tried against a box.
 
@@ -229,7 +232,8 @@ What is in the tree for a release:
 
 What only the Apple account can do:
 
-1. Set the team (`DEVELOPMENT_TEAM`) and keep or change the bundle id (`ai.localghost.app`).
+1. Set the team (`DEVELOPMENT_TEAM`) and keep or change the bundle id (`ai.localghost.app`), and turn
+   on HealthKit for it (the app's entitlements ask for it).
 2. Make the app record in App Store Connect; answer the privacy questions as "data not
    collected" (it goes to the person's own box, which the makers never see).
 3. Raise `MARKETING_VERSION` (0.1 now) and `CURRENT_PROJECT_VERSION` for each upload.
