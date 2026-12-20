@@ -83,8 +83,10 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
   (`BoxClient.upload`, `/v1/frames/upload` with `X-Ghost-Taken`), deleted as soon as it is sent.
   The cursor goes back to the box after each batch, never past now, and never past a file that
   would not go. Only while the app is open and in front; locking stops it. With limited access,
-  only the chosen photos. Not sent from iOS yet: the calendar, contacts, Health, the location
-  trail, voice notes, and nothing in the background.
+  only the chosen photos. The calendar (a year either side, `/v1/calendar/upload`) and the
+  contacts (all of them, `/v1/contacts/upload`) go on their own taps, read only, under this
+  iPhone's device name; iOS's string ids become the box's numeric ones by hashing (`StableID`).
+  Not sent from iOS yet: Health, the location trail, voice notes, and nothing in the background.
 - **Gallery and a day** (`Features/Gallery`). GALLERY is what the box archived, newest first,
   sixty at a time (`/v1/frames/list`, the cursor is the last row's time and hash), three across;
   a tap opens the larger picture (`/v1/frames/preview`) with its place, what the box saw in it
