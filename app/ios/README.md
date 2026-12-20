@@ -28,6 +28,18 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
   in use never reaches the end of its two-week certificate. A confirmation whose answer was lost
   is confirmed again at the next start; if the box had already retired the old certificate, the
   unlock is tried over the new one.
+- **The app lock** (`Features/AppLock`). Once enrolled, nothing of the box is shown until iOS
+  says it is the iPhone's owner: Face ID, Touch ID or Optic ID, and the iPhone's passcode when
+  those fail or are not set up (`.deviceOwnerAuthentication`), as Android's gate. It asks by
+  itself once each time the app comes up, and its button is the retry after a cancel. It closes
+  whenever the app goes to the background, and a prompt still up then opens nothing when it
+  answers. A biometric unlock of the iPhone in the last 10 seconds counts, as Android's
+  10-second key window does. An iPhone with no passcode has nothing to check, so there the
+  session is dropped and the box PIN is asked every time. While the app is not in front a cover
+  hides it, so the app switcher's picture shows only the mark. Setup is not behind the gate.
+  The check is LocalAuthentication's answer in the app; on Android it is a Keystore key that only
+  opens after the check, which is stronger against a tampered phone. Binding the session in the
+  Keychain to the same check (`SecAccessControl` with `.userPresence`) would close that gap.
 - **The shell** (`App/AppShellView.swift`). Signed in, Android's drawer: the same destinations in
   the same groups. A screen that is not built yet says so.
 - **One channel for the session** (`BoxModel.authenticatedClient`). Home and the chat share one
