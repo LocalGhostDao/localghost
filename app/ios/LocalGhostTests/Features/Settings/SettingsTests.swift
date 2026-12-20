@@ -160,6 +160,14 @@ import UIKit
 import XCTest
 
 nonisolated final class SettingsLayoutTests: XCTestCase {
+  /// The hosted screens are kept for the life of the test process and never released here. With
+  /// a deployment target below iOS 26 a main-actor class's deinit goes through the back-deployed
+  /// isolated-deinit shim, and a window torn down while XCTest waits on an async test frees its
+  /// models inside that wait and aborts the host ("pointer being freed was not allocated" in
+  /// TaskLocal::StopLookupScope, from PermissionsModel's and AppPreferences' deinits). The same
+  /// models are released in the Swift Testing suites, and on lock in the app, without trouble.
+  @MainActor private static var keptAlive: [AnyObject] = []
+
   @MainActor
   func testSettingsAndPermissionsLayouts() async throws {
     let suite = "localghost-layout-tests-\(UUID().uuidString)"
@@ -203,6 +211,7 @@ nonisolated final class SettingsLayoutTests: XCTestCase {
     let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
     let previousWindow = scene.windows.first(where: \.isKeyWindow)
     let window = UIWindow(windowScene: scene)
+    Self.keptAlive.append(contentsOf: [controller, window, theme] as [AnyObject])
     window.frame = CGRect(x: 0, y: 0, width: 393, height: 852)
     window.rootViewController = controller
     window.makeKeyAndVisible()
