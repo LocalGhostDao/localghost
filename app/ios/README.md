@@ -89,7 +89,12 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
   Health goes on its own tap too (HealthKit, read only): the last thirty days by day under
   tallyd's metric names to `/v1/health/upload`, sleep under the day it ends with overlapping
   stretches counted once, as Android's HealthSync. Not in the background (iOS keeps Health locked
-  while the phone is). Not sent from iOS yet: the location trail and voice notes.
+  while the phone is). The location trail (`LocationTrail.swift`), off until turned on in
+  SYNC: significant moves (about half a kilometre) and visits, kept in a file readable after the
+  first unlock until the box has them (`/v1/locations`, `{source: "iphone-…", points: [{ts, lat,
+  lon}]}`), sent from SYNC and with the background check. Needs location Always. Not sealed with a
+  trail key as Android's are (TrailSeal); the box takes plain points too. Not sent from iOS yet:
+  voice notes.
 - **Gallery and a day** (`Features/Gallery`). GALLERY is what the box archived, newest first,
   sixty at a time (`/v1/frames/list`, the cursor is the last row's time and hash), three across;
   a tap opens the larger picture (`/v1/frames/preview`) with its place, what the box saw in it
