@@ -201,3 +201,26 @@ Keychain refuses an app with no signature at all, so the tests that store creden
 `app/ios` changes.
 
 The app intentionally has no external dependencies.
+
+## Releasing
+
+What is in the tree for a release:
+
+- The icon (`Resources/Assets.xcassets/AppIcon`, one 1024 px image, from Android's launcher ghost;
+  `Resources/AppIcon.svg` is its source).
+- The privacy manifest (`Resources/PrivacyInfo.xcprivacy`): no tracking, no data collected for
+  the makers, `UserDefaults` for the app's own preferences (reason `CA92.1`).
+- `ITSAppUsesNonExemptEncryption = NO`: the only encryption is TLS through Apple's own APIs.
+- Every permission's words (`INFOPLIST_KEY_NS…UsageDescription` in the project).
+- CI builds the Release configuration for a device, unsigned, after the tests.
+
+What only the Apple account can do:
+
+1. Set the team (`DEVELOPMENT_TEAM`) and keep or change the bundle id (`ai.localghost.app`).
+2. Make the app record in App Store Connect; answer the privacy questions as "data not
+   collected" (it goes to the person's own box, which the makers never see).
+3. Raise `MARKETING_VERSION` (0.1 now) and `CURRENT_PROJECT_VERSION` for each upload.
+4. Product › Archive in Xcode, then Distribute › App Store Connect, and TestFlight from there.
+5. Screenshots and the store text. A reviewer cannot use the app without a box: the review
+   notes need a way in (a demo box reachable from Apple's network, or a video of enrolment).
+

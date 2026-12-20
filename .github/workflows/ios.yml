@@ -58,3 +58,15 @@ jobs:
             -test-timeouts-enabled YES \
             -default-test-execution-time-allowance 120 \
             test
+      - name: release build
+        # what an archive compiles: Release, for a device, unsigned (no team or secrets here).
+        # Signing and the upload are done with the Apple account (README: Releasing).
+        run: |
+          xcodebuild \
+            -project LocalGhost.xcodeproj \
+            -scheme LocalGhost \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            CODE_SIGNING_ALLOWED=NO \
+            -quiet \
+            build
