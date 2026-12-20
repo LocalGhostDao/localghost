@@ -5,6 +5,7 @@ nonisolated enum HomeLink: Sendable, Equatable {
   case coin(String)
   case weather
   case calendar
+  case contacts
   case news
   case story(Int64)
   case memories

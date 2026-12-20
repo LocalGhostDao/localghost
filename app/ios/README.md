@@ -74,6 +74,12 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
   for an hour, a day, a week or until turned back on (`/v1/notifications/mute`, scope `*`).
   Only while the app is open: there is no background check on iOS yet, so nothing appears on the
   lock screen.
+- **Integrations, Calendar, Contacts** (`Features/Integrations`). INTEGRATIONS lists what is on
+  iOS so far. CALENDAR is what the box holds of a phone's calendar (`GET /v1/calendar`): the next
+  thirty days by day, or what a search finds; HOME's NEXT card opens it. CONTACTS is the box's
+  contacts (`GET /v1/contacts`), starred first, a tap shows the numbers, addresses and birthday.
+  Each can be dropped from the box after a confirmation (`/forget`). This iPhone does not send
+  its own calendar or contacts yet; what is shown is what an Android phone sent.
 - **Plain JSON calls** (`Core/Networking/BoxRequests.swift`). The screens after Home and the chat
   go through `BoxRequesting` (`getJSON`, `postJSON`) on the same pinned channel; the tests answer
   them from a table of the box's JSON (`CannedBox`).
