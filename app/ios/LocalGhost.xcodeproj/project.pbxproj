@@ -75,6 +75,10 @@
 		43ACDB39F06FF2ED67724F1E /* PhotoSyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD659C8AD1A5A5486187B997 /* PhotoSyncTests.swift */; };
 		54D7E81FFA59A2D856B56DF4 /* DeviceDataSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81D212D932F0A98527E5909C /* DeviceDataSync.swift */; };
 		4DD3258711CCFE04C23B032B /* DeviceDataTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5811E22D6E2DFBABF2E1AEE2 /* DeviceDataTests.swift */; };
+		BA1252609326FEA8A150074D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9596CF60E52F7EA35C5F1D95 /* Assets.xcassets */; };
+		655CE0105E2A0DED77F71C2F /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = ECBE207427253993B7FF0EA8 /* PrivacyInfo.xcprivacy */; };
+		1BFDAF92B89574ECECF56B48 /* KeychainMigration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63485C18DB20A3F3214BFDA6 /* KeychainMigration.swift */; };
+		A8B26DBA756165AB85B5DAC8 /* KeychainMigrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2933A06B43B4BBC99998A78 /* KeychainMigrationTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -158,6 +162,10 @@
 		FD659C8AD1A5A5486187B997 /* PhotoSyncTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoSyncTests.swift; sourceTree = "<group>"; };
 		81D212D932F0A98527E5909C /* DeviceDataSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceDataSync.swift; sourceTree = "<group>"; };
 		5811E22D6E2DFBABF2E1AEE2 /* DeviceDataTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceDataTests.swift; sourceTree = "<group>"; };
+		9596CF60E52F7EA35C5F1D95 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		ECBE207427253993B7FF0EA8 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		63485C18DB20A3F3214BFDA6 /* KeychainMigration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainMigration.swift; sourceTree = "<group>"; };
+		C2933A06B43B4BBC99998A78 /* KeychainMigrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainMigrationTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -194,6 +202,7 @@
 				B70000000000000000000002 /* Core */,
 				B70000000000000000000005 /* DesignSystem */,
 				B70000000000000000000006 /* Features */,
+				79CD27088C7B120EE9A35E84 /* Resources */,
 			);
 			path = LocalGhost;
 			sourceTree = "<group>";
@@ -250,6 +259,7 @@
 			isa = PBXGroup;
 			children = (
 				A3000000000000000000000B /* DeviceKeys.swift */,
+				63485C18DB20A3F3214BFDA6 /* KeychainMigration.swift */,
 			);
 			path = Security;
 			sourceTree = "<group>";
@@ -343,6 +353,7 @@
 			isa = PBXGroup;
 			children = (
 				A30000000000000000000003 /* AppPhaseTests.swift */,
+				C2933A06B43B4BBC99998A78 /* KeychainMigrationTests.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -582,6 +593,15 @@
 			path = Sync;
 			sourceTree = "<group>";
 		};
+		79CD27088C7B120EE9A35E84 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				9596CF60E52F7EA35C5F1D95 /* Assets.xcassets */,
+				ECBE207427253993B7FF0EA8 /* PrivacyInfo.xcprivacy */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -663,6 +683,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BA1252609326FEA8A150074D /* Assets.xcassets in Resources */,
+				655CE0105E2A0DED77F71C2F /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -683,6 +705,7 @@
 				F79F6DB0FAE24A4EA057ED93 /* PermissionsView.swift in Sources */,
 				B61307B2EADC422EAF60C911 /* PermissionsModel.swift in Sources */,
 				54D7E81FFA59A2D856B56DF4 /* DeviceDataSync.swift in Sources */,
+				1BFDAF92B89574ECECF56B48 /* KeychainMigration.swift in Sources */,
 				9023E895FCB1489A42871A97 /* SyncView.swift in Sources */,
 				C1EC407AB6FCB48AB5B7F948 /* PhotoSync.swift in Sources */,
 				DB384BD55771778A790A757D /* SourcesModels.swift in Sources */,
@@ -739,6 +762,7 @@
 			files = (
 				F769EDD9E6C0400BA369C6D3 /* PermissionsTests.swift in Sources */,
 				4DD3258711CCFE04C23B032B /* DeviceDataTests.swift in Sources */,
+				A8B26DBA756165AB85B5DAC8 /* KeychainMigrationTests.swift in Sources */,
 				43ACDB39F06FF2ED67724F1E /* PhotoSyncTests.swift in Sources */,
 				6CA399D4FA80839101C38372 /* SourcesTests.swift in Sources */,
 				E9E743270CB1C1D0ED34B17E /* GalleryTests.swift in Sources */,
@@ -892,6 +916,8 @@
 				INFOPLIST_KEY_NSCameraUsageDescription = "Scan the enrolment QR shown by your LocalGhost box.";
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Send your calendar to your LocalGhost box when you tap Send in SYNC. Nothing is written to it.";
 				INFOPLIST_KEY_NSContactsUsageDescription = "Send your contacts to your LocalGhost box when you tap Send in SYNC. Nothing is written to them.";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Send your photos and videos to your LocalGhost box when you tap Send in SYNC.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Open LocalGhost with Face ID instead of typing your passcode.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Show weather for your current area; the fix is sent only to your LocalGhost box.";
@@ -931,6 +957,8 @@
 				INFOPLIST_KEY_NSCameraUsageDescription = "Scan the enrolment QR shown by your LocalGhost box.";
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Send your calendar to your LocalGhost box when you tap Send in SYNC. Nothing is written to it.";
 				INFOPLIST_KEY_NSContactsUsageDescription = "Send your contacts to your LocalGhost box when you tap Send in SYNC. Nothing is written to them.";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Send your photos and videos to your LocalGhost box when you tap Send in SYNC.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Open LocalGhost with Face ID instead of typing your passcode.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Show weather for your current area; the fix is sent only to your LocalGhost box.";

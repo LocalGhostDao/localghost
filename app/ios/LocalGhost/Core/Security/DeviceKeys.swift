@@ -82,7 +82,7 @@ struct KeychainDeviceKeyring: DeviceKeyring {
       kSecClass as String: kSecClassKey,
       kSecValueRef as String: secKey,
       kSecAttrApplicationTag as String: Data(tag.utf8),
-      kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
+      kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
       kSecAttrSynchronizable as String: false,
     ]
     let status = SecItemAdd(add as CFDictionary, nil)
@@ -137,10 +137,11 @@ struct KeychainDeviceKeyring: DeviceKeyring {
       kSecAttrKeySizeInBits as String: 256,
     ]
     if SecureEnclave.isAvailable {
-      // made inside the Secure Enclave and never leaves it: usable while the phone is unlocked
+      // made inside the Secure Enclave and never leaves it: usable once the phone has been unlocked
+      // after starting, so the background sync and the notification check can reach the box
       var acError: Unmanaged<CFError>?
       guard let access = SecAccessControlCreateWithFlags(
-        nil, kSecAttrAccessibleWhenUnlockedThisDeviceOnly, .privateKeyUsage, &acError
+        nil, kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly, .privateKeyUsage, &acError
       ) else {
         throw DeviceKeyError.crypto(Self.describe(acError))
       }
@@ -148,7 +149,7 @@ struct KeychainDeviceKeyring: DeviceKeyring {
       attributes[kSecAttrTokenID as String] = kSecAttrTokenIDSecureEnclave
     } else {
       // the simulator has no Secure Enclave: a Keychain key on this device only
-      privateAttributes[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+      privateAttributes[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
     }
     attributes[kSecPrivateKeyAttrs as String] = privateAttributes
     var error: Unmanaged<CFError>?
@@ -182,7 +183,7 @@ struct KeychainDeviceKeyring: DeviceKeyring {
       kSecClass as String: kSecClassCertificate,
       kSecValueRef as String: certificate,
       kSecAttrLabel as String: Self.certificateLabel(tag),
-      kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
+      kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
       kSecAttrSynchronizable as String: false,
     ]
     let status = SecItemAdd(add as CFDictionary, nil)
@@ -325,7 +326,7 @@ struct KeychainSessionStore: SessionStoring {
     let data = try JSONEncoder().encode(session)
     try? clear()
     var attributes = baseQuery
-    attributes[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+    attributes[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
     attributes[kSecValueData as String] = data
     let status = SecItemAdd(attributes as CFDictionary, nil)
     guard status == errSecSuccess else {

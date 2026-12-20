@@ -148,6 +148,12 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
   says so. An answer from the box that arrives afterwards changes nothing: a status read or a
   refusal from the old session is dropped, Home's retired cache writes nothing, and a key
   renewal that was on its way keeps none of what it is answered (`BoxModel.stillEnrolled`).
+- **Readable after the first unlock.** Everything in the Keychain (the enrolment, the session,
+  the device key and its certificate) is `AfterFirstUnlockThisDeviceOnly`: readable once the
+  iPhone has been unlocked after it started, so the background work can reach the box, and still
+  never in a backup or on another device. What an earlier build wrote unlocked-only is moved on
+  the first launch (`KeychainMigration`); a key made in the Secure Enclave cannot be moved and is
+  replaced at the next daily key renewal.
 - **Reinstalling forgets too.** Keychain items outlive the app on iOS; the first launch after an
   install deletes whatever an earlier install left there (`InstallMark`).
 
@@ -201,3 +207,26 @@ Keychain refuses an app with no signature at all, so the tests that store creden
 `app/ios` changes.
 
 The app intentionally has no external dependencies.
+
+## Releasing
+
+What is in the tree for a release:
+
+- The icon (`Resources/Assets.xcassets/AppIcon`, one 1024 px image, from Android's launcher ghost;
+  `Resources/AppIcon.svg` is its source).
+- The privacy manifest (`Resources/PrivacyInfo.xcprivacy`): no tracking, no data collected for
+  the makers, `UserDefaults` for the app's own preferences (reason `CA92.1`).
+- `ITSAppUsesNonExemptEncryption = NO`: the only encryption is TLS through Apple's own APIs.
+- Every permission's words (`INFOPLIST_KEY_NS…UsageDescription` in the project).
+- CI builds the Release configuration for a device, unsigned, after the tests.
+
+What only the Apple account can do:
+
+1. Set the team (`DEVELOPMENT_TEAM`) and keep or change the bundle id (`ai.localghost.app`).
+2. Make the app record in App Store Connect; answer the privacy questions as "data not
+   collected" (it goes to the person's own box, which the makers never see).
+3. Raise `MARKETING_VERSION` (0.1 now) and `CURRENT_PROJECT_VERSION` for each upload.
+4. Product › Archive in Xcode, then Distribute › App Store Connect, and TestFlight from there.
+5. Screenshots and the store text. A reviewer cannot use the app without a box: the review
+   notes need a way in (a demo box reachable from Apple's network, or a video of enrolment).
+

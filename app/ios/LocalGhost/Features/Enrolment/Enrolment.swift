@@ -224,7 +224,7 @@ struct KeychainCredentialStore: CredentialStoring {
   func save(_ credentials: EnrolmentCredentials) throws {
     let data = try JSONEncoder().encode(credentials)
     var attributes = baseQuery
-    attributes[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+    attributes[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
     attributes[kSecAttrSynchronizable as String] = false
     attributes[kSecValueData as String] = data
 
