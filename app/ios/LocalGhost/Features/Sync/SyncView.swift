@@ -5,6 +5,7 @@ struct SyncView: View {
   @Environment(GhostTheme.self) private var theme
   @Environment(\.scenePhase) private var scenePhase
   let model: PhotoSyncModel
+  let data: DeviceDataModel
   let onPermissions: () -> Void
 
   var body: some View {
@@ -15,7 +16,7 @@ struct SyncView: View {
           Text("Your photos and videos go to your box exactly as shot, oldest first from where the box says this iPhone got to. The box says which ones it already has, and those are not sent again.")
             .font(theme.font(.callout))
             .foregroundStyle(theme.textDim)
-          Text("Only while the app is open and in front: leaving it stops the run, and the next one carries on. There is no background sync on iOS yet, and the calendar, contacts, health and the location trail are not sent from this iPhone yet.")
+          Text("Only while the app is open and in front: leaving it stops the run, and the next one carries on. There is no background sync on iOS yet, and Health and the location trail are not sent from this iPhone yet.")
             .font(theme.font(.caption))
             .foregroundStyle(theme.textDim)
 
@@ -46,6 +47,26 @@ struct SyncView: View {
           }
 
           status
+
+          TerminalSectionLabel(text: "Calendar").padding(.top, 12)
+          Text("A year back and a year ahead, replacing what the box held for that window from this iPhone. Read only: nothing is written to the calendar.")
+            .font(theme.font(.caption))
+            .foregroundStyle(theme.textDim)
+          accessButton(data.calendarAccess, allow: { await data.askCalendar() }, send: { await data.sendCalendar() },
+            sendTitle: "Send the calendar", what: "the calendar")
+          if let line = data.calendarLine {
+            Text(line).font(theme.font(.callout)).foregroundStyle(line.hasPrefix(">") ? theme.accent : theme.warning)
+          }
+
+          TerminalSectionLabel(text: "Contacts").padding(.top, 12)
+          Text("Every contact, replacing this iPhone's on the box. Read only: nothing is written to the contacts.")
+            .font(theme.font(.caption))
+            .foregroundStyle(theme.textDim)
+          accessButton(data.contactsAccess, allow: { await data.askContacts() }, send: { await data.sendContacts() },
+            sendTitle: "Send the contacts", what: "the contacts")
+          if let line = data.contactsLine {
+            Text(line).font(theme.font(.callout)).foregroundStyle(line.hasPrefix(">") ? theme.accent : theme.warning)
+          }
         }
         .padding(20)
         .frame(maxWidth: 700, alignment: .leading)
@@ -53,7 +74,27 @@ struct SyncView: View {
       }
     }
     .onChange(of: scenePhase) { _, phase in
-      if phase == .active { model.refreshAccess() }
+      if phase == .active {
+        model.refreshAccess()
+        data.refreshAccess()
+      }
+    }
+  }
+
+  @ViewBuilder
+  private func accessButton(
+    _ access: LibraryAccess, allow: @escaping () async -> Void, send: @escaping () async -> Void,
+    sendTitle: String, what: String
+  ) -> some View {
+    switch access {
+    case .notAsked:
+      GhostButton(title: "Allow \(what)", wrapsTitle: true) { Task { await allow() } }
+    case .denied, .restricted:
+      GhostErrorBanner(message: "LocalGhost may not read \(what). Change it in the iPhone's Settings.")
+      GhostButton(title: "Permissions", wrapsTitle: true, action: onPermissions)
+    case .all, .limited:
+      GhostButton(title: sendTitle, wrapsTitle: true) { Task { await send() } }
+        .disabled(data.working)
     }
   }
 
