@@ -5,6 +5,7 @@ import SwiftUI
 struct NotificationsView: View {
   @Environment(GhostTheme.self) private var theme
   let model: NotificationsModel
+  let background: BackgroundModel
   let onOpenStatus: () -> Void
 
   var body: some View {
@@ -12,9 +13,19 @@ struct NotificationsView: View {
       ScrollView {
         VStack(alignment: .leading, spacing: 14) {
           TerminalSectionLabel(text: "From the box")
-          Text("The last week, newest first. A tap opens it. Nothing is pushed through a third party: this iPhone asks the box, and only while the app is open.")
+          Text("The last week, newest first. A tap opens it. Nothing is pushed through a third party: this iPhone asks the box.")
             .font(theme.font(.caption))
             .foregroundStyle(theme.textDim)
+
+          Toggle(isOn: Binding(get: { background.notify }, set: { on in Task { await background.setNotify(on) } })) {
+            Text("Show them on this iPhone").font(theme.font(.callout))
+          }
+          .tint(theme.accent)
+          .accessibilityIdentifier("notifications.onPhone")
+          Text("iOS wakes the app now and then to ask the box what is new, as often as it decides, usually within the hour. It works while the session from the last unlock lasts (two days).")
+            .font(theme.font(.caption))
+            .foregroundStyle(theme.textDim)
+          if let message = background.message { GhostErrorBanner(message: message) }
 
           muteSection
 
