@@ -36,7 +36,8 @@ struct MarketsTests {
     #expect(model.rows[1].price == 3500)
     #expect(model.rows[1].change == -1.0)
     #expect(model.sparks["BTC"] == [1, 2, 3])
-    #expect(model.marketLine == "CRYPTO50 1234.6 +0.4%")
+    // String(format:locale:) groups thousands for en_GB, as Home's market line does
+    #expect(model.marketLine == "CRYPTO50 1,234.6 +0.4%")
   }
 
   @Test
