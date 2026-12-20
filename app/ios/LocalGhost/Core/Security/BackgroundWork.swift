@@ -14,8 +14,8 @@ import UserNotifications
 @MainActor
 @Observable
 final class BackgroundModel {
-  static let notifyKey = "settings.notify-on-phone"
-  static let syncKey = "settings.sync-in-background"
+  nonisolated static let notifyKey = "settings.notify-on-phone"
+  nonisolated static let syncKey = "settings.sync-in-background"
 
   /// Show the box's notifications on this iPhone, checked in the background.
   private(set) var notify: Bool
