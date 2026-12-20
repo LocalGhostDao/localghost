@@ -148,6 +148,12 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
   says so. An answer from the box that arrives afterwards changes nothing: a status read or a
   refusal from the old session is dropped, Home's retired cache writes nothing, and a key
   renewal that was on its way keeps none of what it is answered (`BoxModel.stillEnrolled`).
+- **Readable after the first unlock.** Everything in the Keychain (the enrolment, the session,
+  the device key and its certificate) is `AfterFirstUnlockThisDeviceOnly`: readable once the
+  iPhone has been unlocked after it started, so the background work can reach the box, and still
+  never in a backup or on another device. What an earlier build wrote unlocked-only is moved on
+  the first launch (`KeychainMigration`); a key made in the Secure Enclave cannot be moved and is
+  replaced at the next daily key renewal.
 - **Reinstalling forgets too.** Keychain items outlive the app on iOS; the first launch after an
   install deletes whatever an earlier install left there (`InstallMark`).
 

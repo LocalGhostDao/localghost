@@ -13,6 +13,8 @@ struct LocalGhostApp: App {
       keyring: KeychainDeviceKeyring(),
       sessions: KeychainSessionStore()
     )
+    // what an earlier build wrote unlocked-only becomes readable after the first unlock, once
+    KeychainMigration.run()
   }
 
   var body: some Scene {
