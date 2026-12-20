@@ -10,6 +10,7 @@ struct IntegrationsView: View {
   private let held: [(link: HomeLink, glyph: String, title: String, what: String)] = [
     (.calendar, "▤", "Calendar", "The events a phone sent the box: the next thirty days, and a search."),
     (.contacts, "☏", "Contacts", "The people a phone sent the box, starred first."),
+    (.feeds, "≡", "News feeds", "The feeds the box pulls its news from: add, switch off, remove."),
   ]
 
   var body: some View {
@@ -35,7 +36,7 @@ struct IntegrationsView: View {
               }
             }
           }
-          TerminalSectionLabel(text: "Held from a phone").padding(.top, 8)
+          TerminalSectionLabel(text: "Kept on the box").padding(.top, 8)
           ForEach(held, id: \.title) { item in
             row(glyph: item.glyph, title: item.title, what: item.what, state: nil, well: true) { onOpen(item.link) }
           }
