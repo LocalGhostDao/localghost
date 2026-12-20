@@ -289,6 +289,21 @@ nonisolated final class BoxClient: BoxCalls, Sendable {
     return try await answer(for: request)
   }
 
+  /// GET for the bytes themselves (a thumbnail, a preview): the same pin, bearer and refusals.
+  func bytes(_ path: String, timeout: TimeInterval? = nil) async throws -> Data {
+    let request = try makeRequest("GET", path, body: nil, timeout: timeout)
+    let data: Data
+    let response: URLResponse
+    do {
+      (data, response) = try await session.data(for: request)
+    } catch let error as URLError {
+      if error.code == .cancelled, Task.isCancelled { throw CancellationError() }
+      throw BoxChannelError.unreachable(Self.describe(error))
+    }
+    try Self.validate(response, onRefused: refused)
+    return data
+  }
+
   func post<Body: Encodable & Sendable, Answer: Decodable & Sendable>(
     _ path: String,
     body: Body,

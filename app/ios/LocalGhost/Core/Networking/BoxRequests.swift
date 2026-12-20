@@ -8,6 +8,8 @@ protocol BoxRequesting: Sendable {
   func postJSON<Body: Encodable & Sendable, Answer: Decodable & Sendable>(
     _ path: String, body: Body
   ) async throws -> Answer
+  /// The bytes of a picture, not JSON.
+  func getData(_ path: String) async throws -> Data
 }
 
 extension BoxClient: BoxRequesting {
@@ -19,6 +21,10 @@ extension BoxClient: BoxRequesting {
     _ path: String, body: Body
   ) async throws -> Answer {
     try await post(path, body: body)
+  }
+
+  func getData(_ path: String) async throws -> Data {
+    try await bytes(path)
   }
 }
 

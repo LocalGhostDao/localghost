@@ -142,6 +142,9 @@ private nonisolated struct SettingsTestChannel: SignedInCalls {
   func postJSON<Body: Encodable & Sendable, Answer: Decodable & Sendable>(_: String, body _: Body) async throws -> Answer {
     throw BoxChannelError.appearsDown
   }
+  func getData(_: String) async throws -> Data {
+    throw BoxChannelError.appearsDown
+  }
   let reply: @MainActor @Sendable () async throws -> BoxLockAnswer
   func lockBox() async throws -> BoxLockAnswer { try await reply() }
   func streamChat(_: ChatRequest) -> AsyncThrowingStream<ChatEvent, Error> {

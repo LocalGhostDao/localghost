@@ -103,6 +103,8 @@ struct AppShellView: View {
   @State private var cryptoModel: CryptoModel
   @State private var newsModel: NewsModel
   @State private var memoriesModel: MemoriesModel
+  @State private var galleryModel: GalleryModel
+  @State private var frameImages: FrameImages
 
   let preferences: AppPreferences
 
@@ -130,6 +132,8 @@ struct AppShellView: View {
     _cryptoModel = State(initialValue: CryptoModel(client: { try boxModel.authenticatedClient() }))
     _newsModel = State(initialValue: NewsModel(client: { try boxModel.authenticatedClient() }))
     _memoriesModel = State(initialValue: MemoriesModel(client: { try boxModel.authenticatedClient() }))
+    _galleryModel = State(initialValue: GalleryModel(client: { try boxModel.authenticatedClient() }))
+    _frameImages = State(initialValue: FrameImages(client: { try boxModel.authenticatedClient() }))
     _homeModel = State(initialValue: HomeModel(
       client: { try boxModel.authenticatedClient() },
       location: { location.latestAndRefresh() },
@@ -267,6 +271,9 @@ struct AppShellView: View {
           .id(id)
       case .weather:
         WeatherDetailView(weather: homeModel.weather)
+      case .day(let date):
+        DayScreen(date: date, images: frameImages, client: { try boxModel.authenticatedClient() })
+          .id(date)
       default:
         PendingFeatureView(label: homeDetailTitle(homeDetail))
       }
@@ -305,6 +312,8 @@ struct AppShellView: View {
         PermissionsView(model: permissionsModel)
       case .memories:
         MemoriesView(model: memoriesModel)
+      case .gallery:
+        GalleryView(model: galleryModel, images: frameImages)
       case .integrations:
         IntegrationsView(onOpen: openHomeLink)
       case .notifications:
@@ -349,7 +358,7 @@ struct AppShellView: View {
     case .memory(let id):
       select(.memories)
       Task { await memoriesModel.focus(id) }
-    case .memories, .day:
+    case .memories:
       memoriesModel.close()
       select(.memories)
     default:
@@ -364,7 +373,8 @@ struct AppShellView: View {
     case .calendar: "CALENDAR"
     case .contacts: "CONTACTS"
     case .news, .story: "NEWS"
-    case .memories, .day, .memory: "MEMORIES"
+    case .memories, .memory: "MEMORIES"
+    case .day(let date): date
     }
   }
 

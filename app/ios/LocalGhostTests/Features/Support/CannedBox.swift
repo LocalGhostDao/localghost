@@ -40,6 +40,15 @@ nonisolated final class CannedBox: BoxRequesting, @unchecked Sendable {
     return try reply("POST", path, body: String(decoding: try encoder.encode(body), as: UTF8.self))
   }
 
+  func getData(_ path: String) async throws -> Data {
+    let answer: Result<Data, Error>? = lock.withLock {
+      recorded.append(Call(method: "GET", path: path, body: ""))
+      return answers["GET \(path)"]
+    }
+    guard let answer else { throw BoxChannelError.unexpected(404) }
+    return try answer.get()
+  }
+
   private func reply<Answer: Decodable>(_ method: String, _ path: String, body: String) throws -> Answer {
     let answer: Result<Data, Error>? = lock.withLock {
       recorded.append(Call(method: method, path: path, body: body))
