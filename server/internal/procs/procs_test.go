@@ -69,9 +69,17 @@ func TestKillStraysEndsWhatRunsFromThePrefix(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer func() { _ = bystander.Process.Kill(); _, _ = bystander.Process.Wait() }()
+	// The stray must be visible as what it runs before it is looked for. On GitHub's runners the
+	// scan sometimes found nothing (since 22 November 2026, never reproduced locally); this says
+	// what /proc showed instead of only "strays = []".
+	want := filepath.Join(bin, "llama-server")
+	seen := waitForExe(stray.Process.Pid, want, 2*time.Second)
+	if seen != want {
+		t.Fatalf("/proc/%d/exe = %q after 2s, want %q", stray.Process.Pid, seen, want)
+	}
 	names := KillStrays(bin+"/", 2*time.Second)
 	if len(names) != 1 || !strings.HasPrefix(names[0], "llama-server[") {
-		t.Fatalf("strays = %v, want the one llama-server", names)
+		t.Fatalf("strays = %v, want the one llama-server (exe %q)", names, seen)
 	}
 	done := make(chan error, 1)
 	go func() { done <- stray.Wait() }()
@@ -190,5 +198,24 @@ func TestKillStraysMatchingSparesTheEmbedder(t *testing.T) {
 	}
 	if !HasFlag([]string{"--port=18080"}, "--port", "18080") || HasFlag([]string{"--port"}, "--port", "18080") {
 		t.Fatal("HasFlag forms")
+	}
+}
+
+// waitForExe polls a process's executable until it is want or the time is up, and answers the
+// last thing read ("" when it could not be read, with the error).
+func waitForExe(pid int, want string, within time.Duration) string {
+	deadline := time.Now().Add(within)
+	last := ""
+	for {
+		exe, err := os.Readlink("/proc/" + strconv.Itoa(pid) + "/exe")
+		if err != nil {
+			last = "unreadable: " + err.Error()
+		} else {
+			last = strings.TrimSuffix(exe, " (deleted)")
+		}
+		if last == want || time.Now().After(deadline) {
+			return last
+		}
+		time.Sleep(20 * time.Millisecond)
 	}
 }
