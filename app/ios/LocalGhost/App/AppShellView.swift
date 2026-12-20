@@ -98,6 +98,8 @@ struct AppShellView: View {
   @State private var homeLocation: HomeLocationSource
   @State private var permissionsModel: PermissionsModel
   @State private var notificationsModel: NotificationsModel
+  @State private var calendarModel: CalendarModel
+  @State private var contactsModel: ContactsModel
 
   let preferences: AppPreferences
 
@@ -120,6 +122,8 @@ struct AppShellView: View {
     _permissionsModel = State(initialValue: PermissionsModel(client: .live(location: location)))
     _chatModel = State(initialValue: ChatModel(client: { try boxModel.authenticatedClient() }))
     _notificationsModel = State(initialValue: NotificationsModel(client: { try boxModel.authenticatedClient() }))
+    _calendarModel = State(initialValue: CalendarModel(client: { try boxModel.authenticatedClient() }))
+    _contactsModel = State(initialValue: ContactsModel(client: { try boxModel.authenticatedClient() }))
     _homeModel = State(initialValue: HomeModel(
       client: { try boxModel.authenticatedClient() },
       location: { location.latestAndRefresh() },
@@ -240,7 +244,14 @@ struct AppShellView: View {
   @ViewBuilder
   private var destinationView: some View {
     if let homeDetail {
-      PendingFeatureView(label: homeDetailTitle(homeDetail))
+      switch homeDetail {
+      case .calendar:
+        CalendarView(model: calendarModel)
+      case .contacts:
+        ContactsView(model: contactsModel)
+      default:
+        PendingFeatureView(label: homeDetailTitle(homeDetail))
+      }
     } else {
       switch destination {
       case .home:
@@ -274,6 +285,8 @@ struct AppShellView: View {
         )
       case .permissions:
         PermissionsView(model: permissionsModel)
+      case .integrations:
+        IntegrationsView(onOpen: openHomeLink)
       case .notifications:
         NotificationsView(model: notificationsModel, onOpenStatus: { select(.boxStatus) })
       case .glossary:
@@ -325,6 +338,7 @@ struct AppShellView: View {
     case .crypto, .coin: "CRYPTO"
     case .weather: "WEATHER"
     case .calendar: "CALENDAR"
+    case .contacts: "CONTACTS"
     case .news, .story: "NEWS"
     case .memories, .day, .memory: "MEMORIES"
     }
