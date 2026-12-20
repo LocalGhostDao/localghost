@@ -74,6 +74,15 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
   for an hour, a day, a week or until turned back on (`/v1/notifications/mute`, scope `*`).
   Only while the app is open: there is no background check on iOS yet, so nothing appears on the
   lock screen.
+- **Crypto, a coin, News, Weather** (`Features/Markets`), opened from HOME's cards. CRYPTO is
+  Coinbase's rank list (first hundred) priced by the box: its fast lane, else its minute blend,
+  else the list's own price (Android's `HomeText.merge`), each row with its week as a line
+  (`/v1/rates/sparks`), the fast lane asked every five seconds while on screen. A coin's page
+  (`/v1/coins/info`): its price, a line over a day, a week or a month (`/v1/rates/series`), what
+  it is, and the markets the price was blended from, with why any was left out. NEWS is the
+  box's stories, most reported first, with the brief on top; a story shows its outlets'
+  headlines, which open in the browser (http and https only). WEATHER is Home's forecast in
+  full: now, the next day hour by hour, the days ahead.
 - **Integrations, Calendar, Contacts** (`Features/Integrations`). INTEGRATIONS lists what is on
   iOS so far. CALENDAR is what the box holds of a phone's calendar (`GET /v1/calendar`): the next
   thirty days by day, or what a search finds; HOME's NEXT card opens it. CONTACTS is the box's

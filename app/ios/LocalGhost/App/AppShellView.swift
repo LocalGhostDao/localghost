@@ -100,6 +100,8 @@ struct AppShellView: View {
   @State private var notificationsModel: NotificationsModel
   @State private var calendarModel: CalendarModel
   @State private var contactsModel: ContactsModel
+  @State private var cryptoModel: CryptoModel
+  @State private var newsModel: NewsModel
 
   let preferences: AppPreferences
 
@@ -124,6 +126,8 @@ struct AppShellView: View {
     _notificationsModel = State(initialValue: NotificationsModel(client: { try boxModel.authenticatedClient() }))
     _calendarModel = State(initialValue: CalendarModel(client: { try boxModel.authenticatedClient() }))
     _contactsModel = State(initialValue: ContactsModel(client: { try boxModel.authenticatedClient() }))
+    _cryptoModel = State(initialValue: CryptoModel(client: { try boxModel.authenticatedClient() }))
+    _newsModel = State(initialValue: NewsModel(client: { try boxModel.authenticatedClient() }))
     _homeModel = State(initialValue: HomeModel(
       client: { try boxModel.authenticatedClient() },
       location: { location.latestAndRefresh() },
@@ -249,6 +253,18 @@ struct AppShellView: View {
         CalendarView(model: calendarModel)
       case .contacts:
         ContactsView(model: contactsModel)
+      case .crypto:
+        CryptoView(model: cryptoModel, onOpenCoin: { self.homeDetail = .coin($0) })
+      case .coin(let symbol):
+        CoinScreen(symbol: symbol, client: { try boxModel.authenticatedClient() })
+          .id(symbol)
+      case .news:
+        NewsView(model: newsModel)
+      case .story(let id):
+        NewsView(model: newsModel, focus: id)
+          .id(id)
+      case .weather:
+        WeatherDetailView(weather: homeModel.weather)
       default:
         PendingFeatureView(label: homeDetailTitle(homeDetail))
       }
