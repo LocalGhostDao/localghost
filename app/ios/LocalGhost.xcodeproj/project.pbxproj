@@ -63,6 +63,10 @@
 		F41405DE925BE57A1CC10A60 /* MemoriesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4644CE4E935DD256DD7FE9FF /* MemoriesModel.swift */; };
 		F17C5D80D0CAACBAAB5DB8C1 /* MemoriesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6971A00A2D6D3A30AB40AA4 /* MemoriesView.swift */; };
 		86923710703DB1DEB2E0A1B7 /* MemoriesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E1458BD1A352FEBF81856A0 /* MemoriesTests.swift */; };
+		0D5580C40F45CB4FBEFC3F65 /* GalleryAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9C8D1D84EB9FE9DE400B7FE /* GalleryAPI.swift */; };
+		1AB8625BEDF0C4DCBFDD1CB7 /* GalleryModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10C3288FA0E6801FA4E12239 /* GalleryModels.swift */; };
+		878B63C24A2294FE303EDD2F /* GalleryViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D24D59CD0E85AA5D2462BE25 /* GalleryViews.swift */; };
+		E9E743270CB1C1D0ED34B17E /* GalleryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F83037034FD4DA17B11BEE3 /* GalleryTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -134,6 +138,10 @@
 		4644CE4E935DD256DD7FE9FF /* MemoriesModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoriesModel.swift; sourceTree = "<group>"; };
 		D6971A00A2D6D3A30AB40AA4 /* MemoriesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoriesView.swift; sourceTree = "<group>"; };
 		1E1458BD1A352FEBF81856A0 /* MemoriesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoriesTests.swift; sourceTree = "<group>"; };
+		B9C8D1D84EB9FE9DE400B7FE /* GalleryAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalleryAPI.swift; sourceTree = "<group>"; };
+		10C3288FA0E6801FA4E12239 /* GalleryModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalleryModels.swift; sourceTree = "<group>"; };
+		D24D59CD0E85AA5D2462BE25 /* GalleryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalleryViews.swift; sourceTree = "<group>"; };
+		2F83037034FD4DA17B11BEE3 /* GalleryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalleryTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -254,6 +262,7 @@
 				4670B985D457019C6D040952 /* Integrations */,
 				CC4814FD4E8B77D4F2FCA316 /* Markets */,
 				5F1E59F2D087B83CD7EB6E75 /* Memories */,
+				17509CA6A1A812196B3E7D07 /* Gallery */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -337,6 +346,7 @@
 				D07CB315FDCB784DB548B535 /* Integrations */,
 				8A456EC92721D034E0684124 /* Markets */,
 				44EB19320C3C615501EAD41E /* Memories */,
+				82ED7440D8F3586B176937AA /* Gallery */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -514,6 +524,24 @@
 			path = Memories;
 			sourceTree = "<group>";
 		};
+		17509CA6A1A812196B3E7D07 /* Gallery */ = {
+			isa = PBXGroup;
+			children = (
+				B9C8D1D84EB9FE9DE400B7FE /* GalleryAPI.swift */,
+				10C3288FA0E6801FA4E12239 /* GalleryModels.swift */,
+				D24D59CD0E85AA5D2462BE25 /* GalleryViews.swift */,
+			);
+			path = Gallery;
+			sourceTree = "<group>";
+		};
+		82ED7440D8F3586B176937AA /* Gallery */ = {
+			isa = PBXGroup;
+			children = (
+				2F83037034FD4DA17B11BEE3 /* GalleryTests.swift */,
+			);
+			path = Gallery;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -614,6 +642,9 @@
 			files = (
 				F79F6DB0FAE24A4EA057ED93 /* PermissionsView.swift in Sources */,
 				B61307B2EADC422EAF60C911 /* PermissionsModel.swift in Sources */,
+				878B63C24A2294FE303EDD2F /* GalleryViews.swift in Sources */,
+				1AB8625BEDF0C4DCBFDD1CB7 /* GalleryModels.swift in Sources */,
+				0D5580C40F45CB4FBEFC3F65 /* GalleryAPI.swift in Sources */,
 				F17C5D80D0CAACBAAB5DB8C1 /* MemoriesView.swift in Sources */,
 				F41405DE925BE57A1CC10A60 /* MemoriesModel.swift in Sources */,
 				80BEFA3C9FDDE8553444FCE3 /* MemoriesAPI.swift in Sources */,
@@ -662,6 +693,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F769EDD9E6C0400BA369C6D3 /* PermissionsTests.swift in Sources */,
+				E9E743270CB1C1D0ED34B17E /* GalleryTests.swift in Sources */,
 				86923710703DB1DEB2E0A1B7 /* MemoriesTests.swift in Sources */,
 				722A2246D23169835B083DFA /* MarketsTests.swift in Sources */,
 				A3DC93F2DB68A8818CC91E50 /* CalendarContactsTests.swift in Sources */,

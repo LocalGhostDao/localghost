@@ -74,6 +74,13 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
   for an hour, a day, a week or until turned back on (`/v1/notifications/mute`, scope `*`).
   Only while the app is open: there is no background check on iOS yet, so nothing appears on the
   lock screen.
+- **Gallery and a day** (`Features/Gallery`). GALLERY is what the box archived, newest first,
+  sixty at a time (`/v1/frames/list`, the cursor is the last row's time and hash), three across;
+  a tap opens the larger picture (`/v1/frames/preview`) with its place, what the box saw in it
+  and its tags. A clip shows its still: playing it is not on iOS yet. The pictures come over the
+  pinned channel (`BoxClient.bytes`) and are kept in memory only (`FrameImages`, 400 at most):
+  nothing of the archive is written to this iPhone's disk. A day (`/v1/day?d=`, opened from
+  HOME's FOR YOU) is what the box wrote of it, with its photos and what the sheet counted.
 - **Memories** (`Features/Memories`). What the box distilled and what the person wrote
   (`GET /v1/memories`), by kind as Android's chips; under "all" a day or an outing that is part
   of a trip shows by the trip, unless it is marked. A filter over every word. Writing one
@@ -126,7 +133,7 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
 - **Reinstalling forgets too.** Keychain items outlive the app on iOS; the first launch after an
   install deletes whatever an earlier install left there (`InstallMark`).
 
-Not built yet: the gallery, the map, memories, mail, health, check-in, phrases, sync, the box's
+Not built yet: the map, mail, health, check-in, phrases, sync, the box's
 other screens, background notifications, uploads, the chat's web search. None of it has been
 tried against a box.
 
