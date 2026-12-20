@@ -55,6 +55,10 @@
 		0C2110EBF08C79DA6C8CE1CC /* CalendarContactsViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC006C4E5F83ABA21D03A8B1 /* CalendarContactsViews.swift */; };
 		EB3841903BF23D9BE3E209C4 /* IntegrationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AB52A4F7B1568A1AE36D109 /* IntegrationsView.swift */; };
 		A3DC93F2DB68A8818CC91E50 /* CalendarContactsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C598521CD735BFB6A95A6D6 /* CalendarContactsTests.swift */; };
+		E3DEDD3AA39D93769D534E5A /* MarketsAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6678B9DFEED10D5EA4589F0C /* MarketsAPI.swift */; };
+		8B50CD48A6E1612AFDA12496 /* MarketsModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 976ED665C87669448D28AF36 /* MarketsModels.swift */; };
+		7B09111B8F5E0F1AC3035588 /* MarketsViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB7090D284A1B97A6BEB4327 /* MarketsViews.swift */; };
+		722A2246D23169835B083DFA /* MarketsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B12855C0B458E08CA70D3AB1 /* MarketsTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -118,6 +122,10 @@
 		EC006C4E5F83ABA21D03A8B1 /* CalendarContactsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarContactsViews.swift; sourceTree = "<group>"; };
 		3AB52A4F7B1568A1AE36D109 /* IntegrationsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntegrationsView.swift; sourceTree = "<group>"; };
 		5C598521CD735BFB6A95A6D6 /* CalendarContactsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarContactsTests.swift; sourceTree = "<group>"; };
+		6678B9DFEED10D5EA4589F0C /* MarketsAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarketsAPI.swift; sourceTree = "<group>"; };
+		976ED665C87669448D28AF36 /* MarketsModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarketsModels.swift; sourceTree = "<group>"; };
+		AB7090D284A1B97A6BEB4327 /* MarketsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarketsViews.swift; sourceTree = "<group>"; };
+		B12855C0B458E08CA70D3AB1 /* MarketsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarketsTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -236,6 +244,7 @@
 				D35261A3711F0E9C8DF6046D /* AppLock */,
 				4A4DDEA545BA4812C3349AA3 /* Notifications */,
 				4670B985D457019C6D040952 /* Integrations */,
+				CC4814FD4E8B77D4F2FCA316 /* Markets */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -317,6 +326,7 @@
 				EA131D17BA5EAEDC32C4B2BD /* Notifications */,
 				80DC909B2C300C4755184473 /* Support */,
 				D07CB315FDCB784DB548B535 /* Integrations */,
+				8A456EC92721D034E0684124 /* Markets */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -458,6 +468,24 @@
 			path = Integrations;
 			sourceTree = "<group>";
 		};
+		CC4814FD4E8B77D4F2FCA316 /* Markets */ = {
+			isa = PBXGroup;
+			children = (
+				6678B9DFEED10D5EA4589F0C /* MarketsAPI.swift */,
+				976ED665C87669448D28AF36 /* MarketsModels.swift */,
+				AB7090D284A1B97A6BEB4327 /* MarketsViews.swift */,
+			);
+			path = Markets;
+			sourceTree = "<group>";
+		};
+		8A456EC92721D034E0684124 /* Markets */ = {
+			isa = PBXGroup;
+			children = (
+				B12855C0B458E08CA70D3AB1 /* MarketsTests.swift */,
+			);
+			path = Markets;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -558,6 +586,9 @@
 			files = (
 				F79F6DB0FAE24A4EA057ED93 /* PermissionsView.swift in Sources */,
 				B61307B2EADC422EAF60C911 /* PermissionsModel.swift in Sources */,
+				7B09111B8F5E0F1AC3035588 /* MarketsViews.swift in Sources */,
+				8B50CD48A6E1612AFDA12496 /* MarketsModels.swift in Sources */,
+				E3DEDD3AA39D93769D534E5A /* MarketsAPI.swift in Sources */,
 				EB3841903BF23D9BE3E209C4 /* IntegrationsView.swift in Sources */,
 				0C2110EBF08C79DA6C8CE1CC /* CalendarContactsViews.swift in Sources */,
 				961BE64C6CEFC8A98D4A05D5 /* CalendarContactsModels.swift in Sources */,
@@ -600,6 +631,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F769EDD9E6C0400BA369C6D3 /* PermissionsTests.swift in Sources */,
+				722A2246D23169835B083DFA /* MarketsTests.swift in Sources */,
 				A3DC93F2DB68A8818CC91E50 /* CalendarContactsTests.swift in Sources */,
 				B2EE5AF655B83328DF4CE1ED /* CannedBox.swift in Sources */,
 				BC75570EE5723EE0299F3792 /* NotificationsTests.swift in Sources */,
