@@ -97,8 +97,13 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
   box's stories, most reported first, with the brief on top; a story shows its outlets'
   headlines, which open in the browser (http and https only). WEATHER is Home's forecast in
   full: now, the next day hour by hour, the days ahead.
-- **Integrations, Calendar, Contacts** (`Features/Integrations`). INTEGRATIONS lists what is on
-  iOS so far. CALENDAR is what the box holds of a phone's calendar (`GET /v1/calendar`): the next
+- **Integrations, Calendar, Contacts** (`Features/Integrations`). INTEGRATIONS lists what the box
+  draws on (`/v1/sources`), each with its state and its page: where it draws from, the screen it
+  opens, and the fetch that brings it from the mirror (`/v1/sources/fetch`, behind a
+  confirmation; the page follows a running fetch every five seconds). NEWS FEEDS switches,
+  removes (two taps) and adds the feeds the box pulls (`/v1/news/feeds`, https only). WIKIPEDIA
+  searches the box's own copy and opens an article whole (`/v1/wiki`); the question never leaves
+  the box. CALENDAR is what the box holds of a phone's calendar (`GET /v1/calendar`): the next
   thirty days by day, or what a search finds; HOME's NEXT card opens it. CONTACTS is the box's
   contacts (`GET /v1/contacts`), starred first, a tap shows the numbers, addresses and birthday.
   Each can be dropped from the box after a confirmation (`/forget`). This iPhone does not send
