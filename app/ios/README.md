@@ -74,6 +74,13 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
   for an hour, a day, a week or until turned back on (`/v1/notifications/mute`, scope `*`).
   Only while the app is open: there is no background check on iOS yet, so nothing appears on the
   lock screen.
+- **Memories** (`Features/Memories`). What the box distilled and what the person wrote
+  (`GET /v1/memories`), by kind as Android's chips; under "all" a day or an outing that is part
+  of a trip shows by the trip, unless it is marked. A filter over every word. Writing one
+  (`/add`), rewriting (`/edit`), marking ◆ (`/anchor`) and deleting for good after a second tap
+  (`/delete`), with the box's limits (160 and 2,000 characters) checked first. Opening a page
+  tells the box (`/open`) and lists what it is linked to and why, and a trip's parts
+  (`?part_of=`). HOME's FOR YOU opens a memory by id.
 - **Crypto, a coin, News, Weather** (`Features/Markets`), opened from HOME's cards. CRYPTO is
   Coinbase's rank list (first hundred) priced by the box: its fast lane, else its minute blend,
   else the list's own price (Android's `HomeText.merge`), each row with its week as a line

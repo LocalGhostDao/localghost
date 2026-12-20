@@ -102,6 +102,7 @@ struct AppShellView: View {
   @State private var contactsModel: ContactsModel
   @State private var cryptoModel: CryptoModel
   @State private var newsModel: NewsModel
+  @State private var memoriesModel: MemoriesModel
 
   let preferences: AppPreferences
 
@@ -128,6 +129,7 @@ struct AppShellView: View {
     _contactsModel = State(initialValue: ContactsModel(client: { try boxModel.authenticatedClient() }))
     _cryptoModel = State(initialValue: CryptoModel(client: { try boxModel.authenticatedClient() }))
     _newsModel = State(initialValue: NewsModel(client: { try boxModel.authenticatedClient() }))
+    _memoriesModel = State(initialValue: MemoriesModel(client: { try boxModel.authenticatedClient() }))
     _homeModel = State(initialValue: HomeModel(
       client: { try boxModel.authenticatedClient() },
       location: { location.latestAndRefresh() },
@@ -301,6 +303,8 @@ struct AppShellView: View {
         )
       case .permissions:
         PermissionsView(model: permissionsModel)
+      case .memories:
+        MemoriesView(model: memoriesModel)
       case .integrations:
         IntegrationsView(onOpen: openHomeLink)
       case .notifications:
@@ -342,7 +346,11 @@ struct AppShellView: View {
 
   private func openHomeLink(_ link: HomeLink) {
     switch link {
-    case .memories, .day, .memory:
+    case .memory(let id):
+      select(.memories)
+      Task { await memoriesModel.focus(id) }
+    case .memories, .day:
+      memoriesModel.close()
       select(.memories)
     default:
       homeDetail = link

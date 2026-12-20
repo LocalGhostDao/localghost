@@ -59,6 +59,10 @@
 		8B50CD48A6E1612AFDA12496 /* MarketsModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 976ED665C87669448D28AF36 /* MarketsModels.swift */; };
 		7B09111B8F5E0F1AC3035588 /* MarketsViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB7090D284A1B97A6BEB4327 /* MarketsViews.swift */; };
 		722A2246D23169835B083DFA /* MarketsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B12855C0B458E08CA70D3AB1 /* MarketsTests.swift */; };
+		80BEFA3C9FDDE8553444FCE3 /* MemoriesAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 909F7D2D574A1980BA0C7380 /* MemoriesAPI.swift */; };
+		F41405DE925BE57A1CC10A60 /* MemoriesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4644CE4E935DD256DD7FE9FF /* MemoriesModel.swift */; };
+		F17C5D80D0CAACBAAB5DB8C1 /* MemoriesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6971A00A2D6D3A30AB40AA4 /* MemoriesView.swift */; };
+		86923710703DB1DEB2E0A1B7 /* MemoriesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E1458BD1A352FEBF81856A0 /* MemoriesTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -126,6 +130,10 @@
 		976ED665C87669448D28AF36 /* MarketsModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarketsModels.swift; sourceTree = "<group>"; };
 		AB7090D284A1B97A6BEB4327 /* MarketsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarketsViews.swift; sourceTree = "<group>"; };
 		B12855C0B458E08CA70D3AB1 /* MarketsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarketsTests.swift; sourceTree = "<group>"; };
+		909F7D2D574A1980BA0C7380 /* MemoriesAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoriesAPI.swift; sourceTree = "<group>"; };
+		4644CE4E935DD256DD7FE9FF /* MemoriesModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoriesModel.swift; sourceTree = "<group>"; };
+		D6971A00A2D6D3A30AB40AA4 /* MemoriesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoriesView.swift; sourceTree = "<group>"; };
+		1E1458BD1A352FEBF81856A0 /* MemoriesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoriesTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -245,6 +253,7 @@
 				4A4DDEA545BA4812C3349AA3 /* Notifications */,
 				4670B985D457019C6D040952 /* Integrations */,
 				CC4814FD4E8B77D4F2FCA316 /* Markets */,
+				5F1E59F2D087B83CD7EB6E75 /* Memories */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -327,6 +336,7 @@
 				80DC909B2C300C4755184473 /* Support */,
 				D07CB315FDCB784DB548B535 /* Integrations */,
 				8A456EC92721D034E0684124 /* Markets */,
+				44EB19320C3C615501EAD41E /* Memories */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -486,6 +496,24 @@
 			path = Markets;
 			sourceTree = "<group>";
 		};
+		5F1E59F2D087B83CD7EB6E75 /* Memories */ = {
+			isa = PBXGroup;
+			children = (
+				909F7D2D574A1980BA0C7380 /* MemoriesAPI.swift */,
+				4644CE4E935DD256DD7FE9FF /* MemoriesModel.swift */,
+				D6971A00A2D6D3A30AB40AA4 /* MemoriesView.swift */,
+			);
+			path = Memories;
+			sourceTree = "<group>";
+		};
+		44EB19320C3C615501EAD41E /* Memories */ = {
+			isa = PBXGroup;
+			children = (
+				1E1458BD1A352FEBF81856A0 /* MemoriesTests.swift */,
+			);
+			path = Memories;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -586,6 +614,9 @@
 			files = (
 				F79F6DB0FAE24A4EA057ED93 /* PermissionsView.swift in Sources */,
 				B61307B2EADC422EAF60C911 /* PermissionsModel.swift in Sources */,
+				F17C5D80D0CAACBAAB5DB8C1 /* MemoriesView.swift in Sources */,
+				F41405DE925BE57A1CC10A60 /* MemoriesModel.swift in Sources */,
+				80BEFA3C9FDDE8553444FCE3 /* MemoriesAPI.swift in Sources */,
 				7B09111B8F5E0F1AC3035588 /* MarketsViews.swift in Sources */,
 				8B50CD48A6E1612AFDA12496 /* MarketsModels.swift in Sources */,
 				E3DEDD3AA39D93769D534E5A /* MarketsAPI.swift in Sources */,
@@ -631,6 +662,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F769EDD9E6C0400BA369C6D3 /* PermissionsTests.swift in Sources */,
+				86923710703DB1DEB2E0A1B7 /* MemoriesTests.swift in Sources */,
 				722A2246D23169835B083DFA /* MarketsTests.swift in Sources */,
 				A3DC93F2DB68A8818CC91E50 /* CalendarContactsTests.swift in Sources */,
 				B2EE5AF655B83328DF4CE1ED /* CannedBox.swift in Sources */,
