@@ -166,6 +166,10 @@ nonisolated enum BackgroundTasks {
           client: { try HeadlessBox.client() },
           post: { await LocalNotifications.post($0) }
         )
+        // the trail's waiting points go on the same wake
+        if UserDefaults.standard.bool(forKey: TrailRecorder.enabledKey) {
+          await TrailRecorder.shared.send(client: { try HeadlessBox.client() })
+        }
         schedule()
         handle.task.setTaskCompleted(success: ok)
       }
@@ -190,7 +194,7 @@ nonisolated enum BackgroundTasks {
   /// Asks iOS for the next of each switched-on task. iOS decides when; the simulator never runs
   /// them (submitting there fails, and that is ignored).
   static func schedule(defaults: UserDefaults = .standard, now: Date = Date()) {
-    if defaults.bool(forKey: BackgroundModel.notifyKey) {
+    if defaults.bool(forKey: BackgroundModel.notifyKey) || defaults.bool(forKey: TrailRecorder.enabledKey) {
       let check = BGAppRefreshTaskRequest(identifier: checkID)
       check.earliestBeginDate = now.addingTimeInterval(15 * 60)
       try? BGTaskScheduler.shared.submit(check)

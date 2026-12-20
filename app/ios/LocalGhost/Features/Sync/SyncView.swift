@@ -8,6 +8,8 @@ struct SyncView: View {
   let data: DeviceDataModel
   let background: BackgroundModel
   let health: HealthModel
+  let trail: TrailRecorder
+  let client: @MainActor () throws -> any BoxRequesting
   let onPermissions: () -> Void
 
   var body: some View {
@@ -18,7 +20,7 @@ struct SyncView: View {
           Text("Your photos and videos go to your box exactly as shot, oldest first from where the box says this iPhone got to. The box says which ones it already has, and those are not sent again.")
             .font(theme.font(.callout))
             .foregroundStyle(theme.textDim)
-          Text("A run started here stops when the app leaves the screen, and the next one carries on. The location trail is not sent from this iPhone yet.")
+          Text("A run started here stops when the app leaves the screen, and the next one carries on.")
             .font(theme.font(.caption))
             .foregroundStyle(theme.textDim)
 
@@ -78,6 +80,29 @@ struct SyncView: View {
           accessButton(data.contactsAccess, allow: { await data.askContacts() }, send: { await data.sendContacts() },
             sendTitle: "Send the contacts", what: "the contacts")
           if let line = data.contactsLine {
+            Text(line).font(theme.font(.callout)).foregroundStyle(line.hasPrefix(">") ? theme.accent : theme.warning)
+          }
+
+          TerminalSectionLabel(text: "Location trail").padding(.top, 12)
+          Toggle(isOn: Binding(get: { trail.enabled }, set: { trail.setEnabled($0) })) {
+            Text("Keep a trail of where this iPhone goes").font(theme.font(.callout))
+          }
+          .tint(theme.accent)
+          .accessibilityIdentifier("sync.trail")
+          Text("iOS wakes the app when the phone has moved about half a kilometre, and when it arrives at or leaves a place: coarse between stops, light on the battery. It needs location Always; with While Using it records only while the app is open. The points wait on this iPhone until the box has them, and go with the background check.")
+            .font(theme.font(.caption))
+            .foregroundStyle(theme.textDim)
+          if trail.enabled {
+            if trail.authorization != .authorizedAlways {
+              Text("Location is not Always for LocalGhost: the trail has gaps while the app is closed.")
+                .font(theme.font(.caption))
+                .foregroundStyle(theme.warning)
+            }
+            GhostButton(title: "Send the trail now (\(trail.waiting) waiting)", wrapsTitle: true) {
+              Task { await trail.send(client: client) }
+            }
+          }
+          if let line = trail.line {
             Text(line).font(theme.font(.callout)).foregroundStyle(line.hasPrefix(">") ? theme.accent : theme.warning)
           }
 

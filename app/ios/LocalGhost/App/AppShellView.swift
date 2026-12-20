@@ -340,7 +340,11 @@ struct AppShellView: View {
       case .memories:
         MemoriesView(model: memoriesModel)
       case .sync:
-        SyncView(model: syncModel, data: deviceDataModel, background: backgroundModel, health: healthModel, onPermissions: { select(.permissions) })
+        SyncView(
+          model: syncModel, data: deviceDataModel, background: backgroundModel, health: healthModel,
+          trail: TrailRecorder.shared, client: { try boxModel.authenticatedClient() },
+          onPermissions: { select(.permissions) }
+        )
       case .gallery:
         GalleryView(model: galleryModel, images: frameImages)
       case .integrations:
