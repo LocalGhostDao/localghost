@@ -1,4 +1,5 @@
 import AVFoundation
+import Photos
 import CoreLocation
 import Foundation
 import Observation
@@ -7,6 +8,7 @@ import UIKit
 nonisolated enum AppPermission: String, CaseIterable, Identifiable, Sendable {
   case camera
   case location
+  case photos
   case localNetwork
 
   var id: Self { self }
@@ -14,6 +16,7 @@ nonisolated enum AppPermission: String, CaseIterable, Identifiable, Sendable {
     switch self {
     case .camera: "Camera"
     case .location: "Location while using the app"
+    case .photos: "Photos and videos"
     case .localNetwork: "Local network"
     }
   }
@@ -21,6 +24,7 @@ nonisolated enum AppPermission: String, CaseIterable, Identifiable, Sendable {
     switch self {
     case .camera: "Scan the enrolment QR on your box. Camera images are not sent to the box or saved."
     case .location: "Ask your box for weather near you, to roughly a kilometre. Coordinates stay in memory and go only to your box. No background trail is recorded."
+    case .photos: "Send your photos and videos to your box, exactly as shot, when you tap Send in SYNC. They go nowhere else."
     case .localNetwork: "Reach your paired box on your network. iOS asks when a local connection needs it."
     }
   }
@@ -30,6 +34,8 @@ nonisolated enum PermissionAccess: Equatable, Sendable {
   case notAsked
   case allowed
   case approximate
+  /// Photos: only the ones the person chose.
+  case chosen
   case denied
   case restricted
   case unavailable
@@ -40,6 +46,7 @@ nonisolated enum PermissionAccess: Equatable, Sendable {
     case .notAsked: "Not asked"
     case .allowed: "Allowed"
     case .approximate: "Allowed · approximate"
+    case .chosen: "Allowed · chosen photos"
     case .denied: "Denied"
     case .restricted: "Restricted"
     case .unavailable: "Unavailable"
@@ -49,7 +56,7 @@ nonisolated enum PermissionAccess: Equatable, Sendable {
   var action: String? {
     switch self {
     case .notAsked: "Allow"
-    case .denied, .allowed, .approximate, .systemSettings: "Open app settings"
+    case .denied, .allowed, .approximate, .chosen, .systemSettings: "Open app settings"
     case .restricted, .unavailable: nil
     }
   }
@@ -63,6 +70,17 @@ nonisolated enum PermissionAccess: Equatable, Sendable {
     case .denied: return .denied
     case .restricted: return .restricted
     @unknown default: return .restricted
+    }
+  }
+
+  static func photos(_ status: PHAuthorizationStatus) -> Self {
+    switch status {
+    case .notDetermined: .notAsked
+    case .authorized: .allowed
+    case .limited: .chosen
+    case .denied: .denied
+    case .restricted: .restricted
+    @unknown default: .restricted
     }
   }
 
@@ -93,6 +111,8 @@ struct PermissionClient {
                          available: UIImagePickerController.isSourceTypeAvailable(.camera))
         case .location:
           return .location(location.authorizationStatus, accuracy: location.accuracyAuthorization)
+        case .photos:
+          return .photos(PHPhotoLibrary.authorizationStatus(for: .readWrite))
         case .localNetwork:
           // A successful box request is not an OS permission query. Do not infer this grant.
           return .systemSettings
@@ -102,6 +122,7 @@ struct PermissionClient {
         switch permission {
         case .camera: _ = await AVCaptureDevice.requestAccess(for: .video)
         case .location: location.requestPermission()
+        case .photos: _ = await PHPhotoLibrary.requestAuthorization(for: .readWrite)
         case .localNetwork: break
         }
       },

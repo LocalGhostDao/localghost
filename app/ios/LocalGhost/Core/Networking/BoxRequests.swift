@@ -10,6 +10,8 @@ protocol BoxRequesting: Sendable {
   ) async throws -> Answer
   /// The bytes of a picture, not JSON.
   func getData(_ path: String) async throws -> Data
+  /// A file sent as it is, with its own content type and headers.
+  func uploadFile(_ path: String, file: URL, contentType: String, headers: [String: String]) async throws
 }
 
 extension BoxClient: BoxRequesting {
@@ -25,6 +27,10 @@ extension BoxClient: BoxRequesting {
 
   func getData(_ path: String) async throws -> Data {
     try await bytes(path)
+  }
+
+  func uploadFile(_ path: String, file: URL, contentType: String, headers: [String: String]) async throws {
+    try await upload(path, fromFile: file, contentType: contentType, headers: headers)
   }
 }
 

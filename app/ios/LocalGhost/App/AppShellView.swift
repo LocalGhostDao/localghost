@@ -108,6 +108,7 @@ struct AppShellView: View {
   @State private var sourcesModel: SourcesModel
   @State private var feedsModel: NewsFeedsModel
   @State private var wikiModel: WikiModel
+  @State private var syncModel: PhotoSyncModel
 
   let preferences: AppPreferences
 
@@ -140,6 +141,7 @@ struct AppShellView: View {
     _sourcesModel = State(initialValue: SourcesModel(client: { try boxModel.authenticatedClient() }))
     _feedsModel = State(initialValue: NewsFeedsModel(client: { try boxModel.authenticatedClient() }))
     _wikiModel = State(initialValue: WikiModel(client: { try boxModel.authenticatedClient() }))
+    _syncModel = State(initialValue: PhotoSyncModel(client: { try boxModel.authenticatedClient() }))
     _homeModel = State(initialValue: HomeModel(
       client: { try boxModel.authenticatedClient() },
       location: { location.latestAndRefresh() },
@@ -245,6 +247,10 @@ struct AppShellView: View {
       homeLocation.start()
       await chatModel.start()
     }
+    .onDisappear {
+      // locked or forgotten: a run in flight goes no further
+      syncModel.stop()
+    }
     .onChange(of: preferences.weatherLocation) { _, enabled in
       homeLocation.setEnabled(enabled)
     }
@@ -325,6 +331,8 @@ struct AppShellView: View {
         PermissionsView(model: permissionsModel)
       case .memories:
         MemoriesView(model: memoriesModel)
+      case .sync:
+        SyncView(model: syncModel, onPermissions: { select(.permissions) })
       case .gallery:
         GalleryView(model: galleryModel, images: frameImages)
       case .integrations:
