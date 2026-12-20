@@ -136,6 +136,12 @@ private actor SettingsLockGate {
 }
 
 private nonisolated struct SettingsTestChannel: SignedInCalls {
+  func getJSON<Answer: Decodable & Sendable>(_: String) async throws -> Answer {
+    throw BoxChannelError.appearsDown
+  }
+  func postJSON<Body: Encodable & Sendable, Answer: Decodable & Sendable>(_: String, body _: Body) async throws -> Answer {
+    throw BoxChannelError.appearsDown
+  }
   let reply: @MainActor @Sendable () async throws -> BoxLockAnswer
   func lockBox() async throws -> BoxLockAnswer { try await reply() }
   func streamChat(_: ChatRequest) -> AsyncThrowingStream<ChatEvent, Error> {
