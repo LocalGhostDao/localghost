@@ -159,8 +159,8 @@ nonisolated enum LiveHealth {
     for (id, name, unit) in averages {
       // Health keeps body fat as a fraction; the box takes per cent
       let scale = id == .bodyFatPercentage ? 100.0 : 1.0
-      parts.append(try await daily(id, name: name, unit: unit, options: .discreteAverage, from: anchor, to: to) {
-        $0.averageQuantity().map { quantity in quantity.doubleValue(for: $1) * scale }
+      parts.append(try await daily(id, name: name, unit: unit, options: .discreteAverage, from: anchor, to: to) { statistics, measure in
+        statistics.averageQuantity().map { $0.doubleValue(for: measure) * scale }
       })
     }
     parts.append(try await daily(.heartRate, name: "hr_avg", unit: "count/min", options: .discreteAverage, from: anchor, to: to) {
