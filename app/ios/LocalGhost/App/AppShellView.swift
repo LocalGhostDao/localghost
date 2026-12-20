@@ -105,6 +105,9 @@ struct AppShellView: View {
   @State private var memoriesModel: MemoriesModel
   @State private var galleryModel: GalleryModel
   @State private var frameImages: FrameImages
+  @State private var sourcesModel: SourcesModel
+  @State private var feedsModel: NewsFeedsModel
+  @State private var wikiModel: WikiModel
 
   let preferences: AppPreferences
 
@@ -134,6 +137,9 @@ struct AppShellView: View {
     _memoriesModel = State(initialValue: MemoriesModel(client: { try boxModel.authenticatedClient() }))
     _galleryModel = State(initialValue: GalleryModel(client: { try boxModel.authenticatedClient() }))
     _frameImages = State(initialValue: FrameImages(client: { try boxModel.authenticatedClient() }))
+    _sourcesModel = State(initialValue: SourcesModel(client: { try boxModel.authenticatedClient() }))
+    _feedsModel = State(initialValue: NewsFeedsModel(client: { try boxModel.authenticatedClient() }))
+    _wikiModel = State(initialValue: WikiModel(client: { try boxModel.authenticatedClient() }))
     _homeModel = State(initialValue: HomeModel(
       client: { try boxModel.authenticatedClient() },
       location: { location.latestAndRefresh() },
@@ -274,6 +280,13 @@ struct AppShellView: View {
       case .day(let date):
         DayScreen(date: date, images: frameImages, client: { try boxModel.authenticatedClient() })
           .id(date)
+      case .source(let id):
+        SourceDetailView(model: sourcesModel, id: id, onOpen: openHomeLink)
+          .id(id)
+      case .feeds:
+        NewsFeedsView(model: feedsModel)
+      case .wikipedia:
+        WikipediaView(model: wikiModel)
       default:
         PendingFeatureView(label: homeDetailTitle(homeDetail))
       }
@@ -315,7 +328,7 @@ struct AppShellView: View {
       case .gallery:
         GalleryView(model: galleryModel, images: frameImages)
       case .integrations:
-        IntegrationsView(onOpen: openHomeLink)
+        IntegrationsView(model: sourcesModel, onOpen: openHomeLink)
       case .notifications:
         NotificationsView(model: notificationsModel, onOpenStatus: { select(.boxStatus) })
       case .glossary:
@@ -375,6 +388,9 @@ struct AppShellView: View {
     case .news, .story: "NEWS"
     case .memories, .memory: "MEMORIES"
     case .day(let date): date
+    case .wikipedia: "WIKIPEDIA"
+    case .feeds: "NEWS FEEDS"
+    case .source: "INTEGRATIONS"
     }
   }
 

@@ -11,6 +11,9 @@ nonisolated enum HomeLink: Sendable, Equatable {
   case memories
   case day(String)
   case memory(Int64)
+  case wikipedia
+  case feeds
+  case source(String)
 }
 
 @MainActor
