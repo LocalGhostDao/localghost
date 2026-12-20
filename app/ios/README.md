@@ -67,6 +67,16 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
   A link in an answer is text; a source opens only as http or https. A copied answer stays on
   this device and expires in ten minutes. No web search, attachments or voice yet.
 - **Box status.** `GET /v1/status`: the daemons and the datastores.
+- **Notifications** (`Features/Notifications`). What the box's daemons said in the last week,
+  newest first (`GET /v1/notifications/list`). A tap opens the whole of it and tells the box it
+  was seen; an ask is answered with one of the choices it offers; ✕ then `[ delete? ]` deletes
+  it on the box; an alert about a service links to Box Status. Everything can be muted on the box
+  for an hour, a day, a week or until turned back on (`/v1/notifications/mute`, scope `*`).
+  Only while the app is open: there is no background check on iOS yet, so nothing appears on the
+  lock screen.
+- **Plain JSON calls** (`Core/Networking/BoxRequests.swift`). The screens after Home and the chat
+  go through `BoxRequesting` (`getJSON`, `postJSON`) on the same pinned channel; the tests answer
+  them from a table of the box's JSON (`CannedBox`).
 - **Settings** (`Features/Settings`). This device's enrolment address, box fingerprint, session
   deadline and device-key state (certificate expiry on iOS 18+); weather location (coordinates
   rounded to two decimal places before retention or sending), public feed
@@ -95,7 +105,7 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
   install deletes whatever an earlier install left there (`InstallMark`).
 
 Not built yet: the gallery, the map, memories, mail, health, check-in, phrases, sync, the box's
-other screens, notifications, uploads, the chat's web search. None of it has been
+other screens, background notifications, uploads, the chat's web search. None of it has been
 tried against a box.
 
 ## Where things are

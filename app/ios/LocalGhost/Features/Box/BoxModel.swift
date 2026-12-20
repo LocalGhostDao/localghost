@@ -500,8 +500,9 @@ struct KeyRenewalAbandoned: Error {}
 /// Makes the calls to the box over the identity whose key has the tag (the tests give their own).
 typealias BoxConnect = @MainActor (EnrolmentCredentials, String, String?) throws -> any BoxCalls
 
-/// What the signed-in screens ask of the box: the chat's calls and Home's.
-typealias SignedInCalls = ChatCalling & HomeServing & SettingsServing
+/// What the signed-in screens ask of the box: the chat's calls, Home's, Settings', and plain JSON
+/// calls for the screens after them (BoxRequesting).
+typealias SignedInCalls = ChatCalling & HomeServing & SettingsServing & BoxRequesting
 
 /// Makes the signed-in channel: the credentials, the key's tag, the session's bearer, and what to
 /// call when the box refuses a call (the tests give their own).

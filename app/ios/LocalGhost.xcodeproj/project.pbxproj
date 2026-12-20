@@ -44,6 +44,12 @@
 		0488E820BA7DA8251F615FB1 /* AppLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3735DD66AD237ECA4393A899 /* AppLock.swift */; };
 		54DE61A65961F8ADD3787F8B /* AppLockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14BC08D91307433E06D83600 /* AppLockView.swift */; };
 		EEFA17454D4AAB7F6349932F /* AppLockTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53B6ED3BC70E5CC77D8C9209 /* AppLockTests.swift */; };
+		7BC2098405B24DB720167E79 /* BoxRequests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7236AB8FBFCBCF4A5C2766A0 /* BoxRequests.swift */; };
+		435254BD7B08282CFA530846 /* NotificationsAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F350B4682BF29BB09E12922 /* NotificationsAPI.swift */; };
+		87E03C1E48033C4F89E7720F /* NotificationsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E430FADE3CB35851C6CFF7C3 /* NotificationsModel.swift */; };
+		81478222F4B2FC8F44952027 /* NotificationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F48B57F92005FC809B66657C /* NotificationsView.swift */; };
+		BC75570EE5723EE0299F3792 /* NotificationsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEC4182F7CF4C39BEDEF2BAF /* NotificationsTests.swift */; };
+		B2EE5AF655B83328DF4CE1ED /* CannedBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = F054FAA9F1D993B4680E9118 /* CannedBox.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -96,6 +102,12 @@
 		3735DD66AD237ECA4393A899 /* AppLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLock.swift; sourceTree = "<group>"; };
 		14BC08D91307433E06D83600 /* AppLockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLockView.swift; sourceTree = "<group>"; };
 		53B6ED3BC70E5CC77D8C9209 /* AppLockTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLockTests.swift; sourceTree = "<group>"; };
+		7236AB8FBFCBCF4A5C2766A0 /* BoxRequests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoxRequests.swift; sourceTree = "<group>"; };
+		0F350B4682BF29BB09E12922 /* NotificationsAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationsAPI.swift; sourceTree = "<group>"; };
+		E430FADE3CB35851C6CFF7C3 /* NotificationsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationsModel.swift; sourceTree = "<group>"; };
+		F48B57F92005FC809B66657C /* NotificationsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationsView.swift; sourceTree = "<group>"; };
+		FEC4182F7CF4C39BEDEF2BAF /* NotificationsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationsTests.swift; sourceTree = "<group>"; };
+		F054FAA9F1D993B4680E9118 /* CannedBox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CannedBox.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -179,6 +191,7 @@
 				A3000000000000000000000C /* BoxChannel.swift */,
 				A30000000000000000000011 /* ChatAPI.swift */,
 				A30000000000000000000012 /* HomeAPI.swift */,
+				7236AB8FBFCBCF4A5C2766A0 /* BoxRequests.swift */,
 			);
 			path = Networking;
 			sourceTree = "<group>";
@@ -211,6 +224,7 @@
 				B70000000000000000000012 /* Glossary */,
 				B7000000000000000000000E /* Home */,
 				D35261A3711F0E9C8DF6046D /* AppLock */,
+				4A4DDEA545BA4812C3349AA3 /* Notifications */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -289,6 +303,8 @@
 				B70000000000000000000010 /* Home */,
 				B70000000000000000000013 /* StaticContent */,
 				70ACC2CBAC98D95BDC2882F1 /* AppLock */,
+				EA131D17BA5EAEDC32C4B2BD /* Notifications */,
+				80DC909B2C300C4755184473 /* Support */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -383,6 +399,32 @@
 				53B6ED3BC70E5CC77D8C9209 /* AppLockTests.swift */,
 			);
 			path = AppLock;
+			sourceTree = "<group>";
+		};
+		4A4DDEA545BA4812C3349AA3 /* Notifications */ = {
+			isa = PBXGroup;
+			children = (
+				0F350B4682BF29BB09E12922 /* NotificationsAPI.swift */,
+				E430FADE3CB35851C6CFF7C3 /* NotificationsModel.swift */,
+				F48B57F92005FC809B66657C /* NotificationsView.swift */,
+			);
+			path = Notifications;
+			sourceTree = "<group>";
+		};
+		EA131D17BA5EAEDC32C4B2BD /* Notifications */ = {
+			isa = PBXGroup;
+			children = (
+				FEC4182F7CF4C39BEDEF2BAF /* NotificationsTests.swift */,
+			);
+			path = Notifications;
+			sourceTree = "<group>";
+		};
+		80DC909B2C300C4755184473 /* Support */ = {
+			isa = PBXGroup;
+			children = (
+				F054FAA9F1D993B4680E9118 /* CannedBox.swift */,
+			);
+			path = Support;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -485,6 +527,10 @@
 			files = (
 				F79F6DB0FAE24A4EA057ED93 /* PermissionsView.swift in Sources */,
 				B61307B2EADC422EAF60C911 /* PermissionsModel.swift in Sources */,
+				81478222F4B2FC8F44952027 /* NotificationsView.swift in Sources */,
+				87E03C1E48033C4F89E7720F /* NotificationsModel.swift in Sources */,
+				435254BD7B08282CFA530846 /* NotificationsAPI.swift in Sources */,
+				7BC2098405B24DB720167E79 /* BoxRequests.swift in Sources */,
 				54DE61A65961F8ADD3787F8B /* AppLockView.swift in Sources */,
 				0488E820BA7DA8251F615FB1 /* AppLock.swift in Sources */,
 				413352675A4C4907A4E57609 /* SettingsView.swift in Sources */,
@@ -519,6 +565,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				F769EDD9E6C0400BA369C6D3 /* PermissionsTests.swift in Sources */,
+				B2EE5AF655B83328DF4CE1ED /* CannedBox.swift in Sources */,
+				BC75570EE5723EE0299F3792 /* NotificationsTests.swift in Sources */,
 				EEFA17454D4AAB7F6349932F /* AppLockTests.swift in Sources */,
 				816B642615414832B3BC6940 /* SettingsTests.swift in Sources */,
 				A20000000000000000000003 /* AppPhaseTests.swift in Sources */,

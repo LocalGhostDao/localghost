@@ -97,6 +97,7 @@ struct AppShellView: View {
   @State private var homeModel: HomeModel
   @State private var homeLocation: HomeLocationSource
   @State private var permissionsModel: PermissionsModel
+  @State private var notificationsModel: NotificationsModel
 
   let preferences: AppPreferences
 
@@ -118,6 +119,7 @@ struct AppShellView: View {
     _homeLocation = State(initialValue: location)
     _permissionsModel = State(initialValue: PermissionsModel(client: .live(location: location)))
     _chatModel = State(initialValue: ChatModel(client: { try boxModel.authenticatedClient() }))
+    _notificationsModel = State(initialValue: NotificationsModel(client: { try boxModel.authenticatedClient() }))
     _homeModel = State(initialValue: HomeModel(
       client: { try boxModel.authenticatedClient() },
       location: { location.latestAndRefresh() },
@@ -272,6 +274,8 @@ struct AppShellView: View {
         )
       case .permissions:
         PermissionsView(model: permissionsModel)
+      case .notifications:
+        NotificationsView(model: notificationsModel, onOpenStatus: { select(.boxStatus) })
       case .glossary:
         GlossaryView()
       case .about:
