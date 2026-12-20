@@ -110,6 +110,7 @@ struct AppShellView: View {
   @State private var wikiModel: WikiModel
   @State private var syncModel: PhotoSyncModel
   @State private var deviceDataModel: DeviceDataModel
+  @State private var backgroundModel = BackgroundModel()
 
   let preferences: AppPreferences
 
@@ -337,13 +338,13 @@ struct AppShellView: View {
       case .memories:
         MemoriesView(model: memoriesModel)
       case .sync:
-        SyncView(model: syncModel, data: deviceDataModel, onPermissions: { select(.permissions) })
+        SyncView(model: syncModel, data: deviceDataModel, background: backgroundModel, onPermissions: { select(.permissions) })
       case .gallery:
         GalleryView(model: galleryModel, images: frameImages)
       case .integrations:
         IntegrationsView(model: sourcesModel, onOpen: openHomeLink)
       case .notifications:
-        NotificationsView(model: notificationsModel, onOpenStatus: { select(.boxStatus) })
+        NotificationsView(model: notificationsModel, background: backgroundModel, onOpenStatus: { select(.boxStatus) })
       case .glossary:
         GlossaryView()
       case .about:

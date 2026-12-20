@@ -6,6 +6,7 @@ struct SyncView: View {
   @Environment(\.scenePhase) private var scenePhase
   let model: PhotoSyncModel
   let data: DeviceDataModel
+  let background: BackgroundModel
   let onPermissions: () -> Void
 
   var body: some View {
@@ -16,7 +17,7 @@ struct SyncView: View {
           Text("Your photos and videos go to your box exactly as shot, oldest first from where the box says this iPhone got to. The box says which ones it already has, and those are not sent again.")
             .font(theme.font(.callout))
             .foregroundStyle(theme.textDim)
-          Text("Only while the app is open and in front: leaving it stops the run, and the next one carries on. There is no background sync on iOS yet, and Health and the location trail are not sent from this iPhone yet.")
+          Text("A run started here stops when the app leaves the screen, and the next one carries on. Health and the location trail are not sent from this iPhone yet.")
             .font(theme.font(.caption))
             .foregroundStyle(theme.textDim)
 
@@ -47,6 +48,17 @@ struct SyncView: View {
           }
 
           status
+
+          if model.access.canRead {
+            Toggle(isOn: Binding(get: { background.sync }, set: { background.setSync($0) })) {
+              Text("Also send them in the background").font(theme.font(.callout))
+            }
+            .tint(theme.accent)
+            .accessibilityIdentifier("sync.background")
+            Text("iOS runs it when the phone is idle, often overnight on charge, while the session from the last unlock lasts (two days).")
+              .font(theme.font(.caption))
+              .foregroundStyle(theme.textDim)
+          }
 
           TerminalSectionLabel(text: "Calendar").padding(.top, 12)
           Text("A year back and a year ahead, replacing what the box held for that window from this iPhone. Read only: nothing is written to the calendar.")

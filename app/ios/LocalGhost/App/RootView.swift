@@ -99,7 +99,10 @@ struct RootView: View {
     }
     .onChange(of: scenePhase) { _, now in
       // Android locks on every stop (AuthGate.onStop). Setup is not gated: there is nothing yet.
-      if now == .background { appLock.lock() }
+      if now == .background {
+        appLock.lock()
+        BackgroundTasks.schedule()
+      }
     }
   }
 

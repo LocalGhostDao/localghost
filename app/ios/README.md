@@ -83,10 +83,10 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
   (`BoxClient.upload`, `/v1/frames/upload` with `X-Ghost-Taken`), deleted as soon as it is sent.
   The cursor goes back to the box after each batch, never past now, and never past a file that
   would not go. Only while the app is open and in front; locking stops it. With limited access,
-  only the chosen photos. The calendar (a year either side, `/v1/calendar/upload`) and the
+  only the chosen photos; with SYNC's switch on, the same run happens in the background. The calendar (a year either side, `/v1/calendar/upload`) and the
   contacts (all of them, `/v1/contacts/upload`) go on their own taps, read only, under this
   iPhone's device name; iOS's string ids become the box's numeric ones by hashing (`StableID`).
-  Not sent from iOS yet: Health, the location trail, voice notes, and nothing in the background.
+  Not sent from iOS yet: Health, the location trail and voice notes.
 - **Gallery and a day** (`Features/Gallery`). GALLERY is what the box archived, newest first,
   sixty at a time (`/v1/frames/list`, the cursor is the last row's time and hash), three across;
   a tap opens the larger picture (`/v1/frames/preview`) with its place, what the box saw in it
@@ -148,6 +148,13 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
   says so. An answer from the box that arrives afterwards changes nothing: a status read or a
   refusal from the old session is dropped, Home's retired cache writes nothing, and a key
   renewal that was on its way keeps none of what it is answered (`BoxModel.stillEnrolled`).
+- **In the background** (`Core/Security/BackgroundWork.swift`, `Info.plist`). Two tasks, each the
+  person's choice and off until turned on: the notification check (`BGAppRefreshTask`,
+  `GET /v1/notifications`, the box's per-device push batch, shown as iOS notifications grouped by
+  daemon; the switch is on NOTIFICATIONS and asks iOS first) and the photo sync
+  (`BGProcessingTask`, the same run as SYNC's button; the switch is on SYNC). iOS decides when
+  they run. They reach the box with the stored enrolment, key and session (`HeadlessBox`), so
+  they stop when the session from the last unlock ends (two days) until the box is opened again.
 - **Readable after the first unlock.** Everything in the Keychain (the enrolment, the session,
   the device key and its certificate) is `AfterFirstUnlockThisDeviceOnly`: readable once the
   iPhone has been unlocked after it started, so the background work can reach the box, and still
@@ -157,7 +164,7 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
 - **Reinstalling forgets too.** Keychain items outlive the app on iOS; the first launch after an
   install deletes whatever an earlier install left there (`InstallMark`).
 
-Not built yet: the map, mail, health, check-in, phrases, background sync, the box's
+Not built yet: the map, mail, health, check-in, phrases, the box's
 other screens, background notifications, uploads, the chat's web search. None of it has been
 tried against a box.
 

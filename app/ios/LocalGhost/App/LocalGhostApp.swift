@@ -15,6 +15,8 @@ struct LocalGhostApp: App {
     )
     // what an earlier build wrote unlocked-only becomes readable after the first unlock, once
     KeychainMigration.run()
+    // before launch finishes, as iOS requires: the notification check and the background sync
+    BackgroundTasks.register()
   }
 
   var body: some Scene {
