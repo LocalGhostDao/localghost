@@ -13,6 +13,7 @@ nonisolated final class CannedBox: BoxRequesting, @unchecked Sendable {
   private let lock = NSLock()
   private var answers: [String: Result<Data, Error>] = [:]
   private var recorded: [Call] = []
+  private var uploadsAllowed: Int?
 
   init(_ answers: [String: String] = [:]) {
     for (key, json) in answers { self.answers[key] = .success(Data(json.utf8)) }
@@ -38,6 +39,28 @@ nonisolated final class CannedBox: BoxRequesting, @unchecked Sendable {
     let encoder = JSONEncoder()
     encoder.outputFormatting = [.sortedKeys]
     return try reply("POST", path, body: String(decoding: try encoder.encode(body), as: UTF8.self))
+  }
+
+  /// Uploads after the first n are refused as a box that is not answering.
+  func failUploads(after count: Int) {
+    lock.withLock { uploadsAllowed = count }
+  }
+
+  /// Recorded as UPLOAD, the body being "Header=value&… content-type size".
+  func uploadFile(_ path: String, file: URL, contentType: String, headers: [String: String]) async throws {
+    let size = (try? Data(contentsOf: file).count) ?? -1
+    let note = headers.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: "&")
+      + " \(contentType) \(size)"
+    let refused: Bool = lock.withLock {
+      recorded.append(Call(method: "UPLOAD", path: path, body: note))
+      guard let allowed = uploadsAllowed else { return false }
+      if allowed > 0 {
+        uploadsAllowed = allowed - 1
+        return false
+      }
+      return true
+    }
+    if refused { throw BoxChannelError.appearsDown }
   }
 
   func getData(_ path: String) async throws -> Data {

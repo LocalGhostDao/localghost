@@ -145,6 +145,9 @@ private nonisolated struct SettingsTestChannel: SignedInCalls {
   func getData(_: String) async throws -> Data {
     throw BoxChannelError.appearsDown
   }
+  func uploadFile(_: String, file _: URL, contentType _: String, headers _: [String: String]) async throws {
+    throw BoxChannelError.appearsDown
+  }
   let reply: @MainActor @Sendable () async throws -> BoxLockAnswer
   func lockBox() async throws -> BoxLockAnswer { try await reply() }
   func streamChat(_: ChatRequest) -> AsyncThrowingStream<ChatEvent, Error> {
@@ -197,6 +200,7 @@ nonisolated final class SettingsLayoutTests: XCTestCase {
         case .camera: .denied
         case .location: .approximate
         case .localNetwork: .systemSettings
+        case .photos: .notAsked
         }
       }, request: { _ in XCTFail("Rendering must not request permission") },
       openSettings: { XCTFail("Rendering must not open Settings"); return false }

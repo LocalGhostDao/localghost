@@ -22,7 +22,7 @@ struct PermissionsView: View {
 
           TerminalSectionLabel(text: "Not used on iOS yet")
             .padding(.top, 6)
-          Text("Photos and files, microphone, contacts, calendar, Health, and notifications are not requested by this build. Their sync and capture features are not available yet.")
+          Text("Files, microphone, contacts, calendar, Health, and notifications are not requested by this build. Their sync and capture features are not available yet.")
             .font(theme.font(.callout))
             .foregroundStyle(theme.textDim)
           Text("The app does not request background location or track you across other apps. Background sync is not available yet.")

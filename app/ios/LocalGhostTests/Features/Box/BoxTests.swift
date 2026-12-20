@@ -899,6 +899,9 @@ private nonisolated final class QuietChannel: ChatCalling, HomeServing, Settings
   func getData(_: String) async throws -> Data {
     throw BoxChannelError.appearsDown
   }
+  func uploadFile(_: String, file _: URL, contentType _: String, headers _: [String: String]) async throws {
+    throw BoxChannelError.appearsDown
+  }
   func lockBox() async throws -> BoxLockAnswer { BoxLockAnswer(locked: true, error: nil) }
 
   func streamChat(_: ChatRequest) -> AsyncThrowingStream<ChatEvent, Error> {

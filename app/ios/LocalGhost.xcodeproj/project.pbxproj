@@ -70,6 +70,9 @@
 		BFA0B3D2131078A38640A5E7 /* SourcesAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9B4D05D454FA4D13759F741 /* SourcesAPI.swift */; };
 		DB384BD55771778A790A757D /* SourcesModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6375EBB461B16B5D36D3EADB /* SourcesModels.swift */; };
 		6CA399D4FA80839101C38372 /* SourcesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FBC0D0B156B8DC8917E3731 /* SourcesTests.swift */; };
+		C1EC407AB6FCB48AB5B7F948 /* PhotoSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61131B944B9859F7FEDA01AE /* PhotoSync.swift */; };
+		9023E895FCB1489A42871A97 /* SyncView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75F2A11CE6E16FAA2AA29561 /* SyncView.swift */; };
+		43ACDB39F06FF2ED67724F1E /* PhotoSyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD659C8AD1A5A5486187B997 /* PhotoSyncTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -148,6 +151,9 @@
 		C9B4D05D454FA4D13759F741 /* SourcesAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourcesAPI.swift; sourceTree = "<group>"; };
 		6375EBB461B16B5D36D3EADB /* SourcesModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourcesModels.swift; sourceTree = "<group>"; };
 		0FBC0D0B156B8DC8917E3731 /* SourcesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourcesTests.swift; sourceTree = "<group>"; };
+		61131B944B9859F7FEDA01AE /* PhotoSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoSync.swift; sourceTree = "<group>"; };
+		75F2A11CE6E16FAA2AA29561 /* SyncView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncView.swift; sourceTree = "<group>"; };
+		FD659C8AD1A5A5486187B997 /* PhotoSyncTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoSyncTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -269,6 +275,7 @@
 				CC4814FD4E8B77D4F2FCA316 /* Markets */,
 				5F1E59F2D087B83CD7EB6E75 /* Memories */,
 				17509CA6A1A812196B3E7D07 /* Gallery */,
+				FB86BC50736A90ED874424E6 /* Sync */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -353,6 +360,7 @@
 				8A456EC92721D034E0684124 /* Markets */,
 				44EB19320C3C615501EAD41E /* Memories */,
 				82ED7440D8F3586B176937AA /* Gallery */,
+				2D59210FE7F65D6BA6B8B2FB /* Sync */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -551,6 +559,23 @@
 			path = Gallery;
 			sourceTree = "<group>";
 		};
+		FB86BC50736A90ED874424E6 /* Sync */ = {
+			isa = PBXGroup;
+			children = (
+				61131B944B9859F7FEDA01AE /* PhotoSync.swift */,
+				75F2A11CE6E16FAA2AA29561 /* SyncView.swift */,
+			);
+			path = Sync;
+			sourceTree = "<group>";
+		};
+		2D59210FE7F65D6BA6B8B2FB /* Sync */ = {
+			isa = PBXGroup;
+			children = (
+				FD659C8AD1A5A5486187B997 /* PhotoSyncTests.swift */,
+			);
+			path = Sync;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -651,6 +676,8 @@
 			files = (
 				F79F6DB0FAE24A4EA057ED93 /* PermissionsView.swift in Sources */,
 				B61307B2EADC422EAF60C911 /* PermissionsModel.swift in Sources */,
+				9023E895FCB1489A42871A97 /* SyncView.swift in Sources */,
+				C1EC407AB6FCB48AB5B7F948 /* PhotoSync.swift in Sources */,
 				DB384BD55771778A790A757D /* SourcesModels.swift in Sources */,
 				BFA0B3D2131078A38640A5E7 /* SourcesAPI.swift in Sources */,
 				878B63C24A2294FE303EDD2F /* GalleryViews.swift in Sources */,
@@ -704,6 +731,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F769EDD9E6C0400BA369C6D3 /* PermissionsTests.swift in Sources */,
+				43ACDB39F06FF2ED67724F1E /* PhotoSyncTests.swift in Sources */,
 				6CA399D4FA80839101C38372 /* SourcesTests.swift in Sources */,
 				E9E743270CB1C1D0ED34B17E /* GalleryTests.swift in Sources */,
 				86923710703DB1DEB2E0A1B7 /* MemoriesTests.swift in Sources */,
@@ -854,6 +882,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = LocalGhost;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Scan the enrolment QR shown by your LocalGhost box.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Send your photos and videos to your LocalGhost box when you tap Send in SYNC.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Open LocalGhost with Face ID instead of typing your passcode.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Show weather for your current area; the fix is sent only to your LocalGhost box.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Reach your LocalGhost box on your own network.";
@@ -890,6 +919,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = LocalGhost;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Scan the enrolment QR shown by your LocalGhost box.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Send your photos and videos to your LocalGhost box when you tap Send in SYNC.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Open LocalGhost with Face ID instead of typing your passcode.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Show weather for your current area; the fix is sent only to your LocalGhost box.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Reach your LocalGhost box on your own network.";
