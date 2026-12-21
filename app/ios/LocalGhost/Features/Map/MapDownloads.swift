@@ -87,7 +87,7 @@ final class MapDownloadsModel {
     self.store = store
   }
 
-  static func size(_ bytes: Int64) -> String {
+  nonisolated static func size(_ bytes: Int64) -> String {
     bytes < 1_000_000_000 ? "\(max(bytes / 1_000_000, bytes > 0 ? 1 : 0)) MB" : String(format: "%.1f GB", Double(bytes) / 1e9)
   }
 
