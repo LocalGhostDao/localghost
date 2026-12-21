@@ -83,6 +83,15 @@ final class TrailStore {
   func clear() {
     try? FileManager.default.removeItem(at: file)
   }
+
+  /// Points the person deleted on the map: they must not reach the box after it let them go.
+  func forget(_ clocks: Set<Int64>) {
+    let all = pending()
+    let rest = all.filter { !clocks.contains($0.ts) }
+    guard rest.count != all.count else { return }
+    clear()
+    append(rest)
+  }
 }
 
 private nonisolated struct TrailBatch: Encodable, Sendable {
@@ -177,6 +186,14 @@ final class TrailRecorder: NSObject, CLLocationManagerDelegate {
       manager.stopMonitoringSignificantLocationChanges()
       manager.stopMonitoringVisits()
     }
+  }
+
+  /// What this iPhone holds that the box has not taken, for the map.
+  var points: [TrailPoint] { store.pending() }
+
+  func forget(_ clocks: Set<Int64>) {
+    store.forget(clocks)
+    waiting = store.pending().count
   }
 
   /// The box is being forgotten: recording stops, the points that waited for it go, and so does

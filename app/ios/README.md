@@ -190,6 +190,12 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
   too. The Met Office key is set beside it.
 - **Where a notification leads** (`NotificationLink`). A tap, in the list or outside the app, opens
   what it was about once the app is open.
+- **MAP** (`Features/Map`). Drawn by the app from what the box holds (the landmass, the coast, the
+  roads and the water cut from OpenStreetMap), never by a map service: a tile asked of anyone else
+  would say where the photos are. The base is drawn off the main thread as a picture and moved under
+  the fingers; photos, names, the trail, the day's route and "you" are drawn over it. A question the
+  box has about the trail is answered here, and a fix can be deleted once zoomed right in. Tiles are
+  kept on the iPhone, readable only while it is unlocked, and go when the box is forgotten.
 - **Readable after the first unlock.** Everything in the Keychain (the enrolment, the session,
   the device key and its certificate) is `AfterFirstUnlockThisDeviceOnly`: readable once the
   iPhone has been unlocked after it started, so the background work can reach the box, and still
@@ -199,7 +205,7 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
 - **Reinstalling forgets too.** Keychain items outlive the app on iOS; the first launch after an
   install deletes whatever an earlier install left there (`InstallMark`).
 
-Not built yet: the map, phrases, models, the chat's web search and attachments. None of it has been tried against a box.
+Not built yet: phrases, models, the chat's web search and attachments. None of it has been tried against a box.
 
 ## Where things are
 
@@ -219,6 +225,7 @@ LocalGhost/
     ├── Enrolment/        the QR link, the scanner, the setup screen
     ├── Glossary/         every word, plain and technical
     ├── Home/             Home, its cache, the position for the weather
+    ├── Map/                  the map, its tiles, the trail on it
     ├── Permissions/      OS access state, rationale and system-settings recovery
     ├── Settings/         phone preferences, enrolment state and confirmed session controls
     ├── Shadow/               what ghost.shadowd named, and its settings
