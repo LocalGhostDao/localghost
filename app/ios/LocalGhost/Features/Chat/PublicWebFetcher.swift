@@ -37,12 +37,15 @@ nonisolated struct PublicWebFetcher: WebFetching {
 }
 
 private nonisolated final class PublicRedirects: NSObject, URLSessionTaskDelegate, Sendable {
+  // the completion-handler form: Swift 6.3.3 crashes bridging the async one
   func urlSession(
-    _: URLSession, task: URLSessionTask, willPerformHTTPRedirection _: HTTPURLResponse, newRequest request: URLRequest
-  ) async -> URLRequest? {
+    _: URLSession, task: URLSessionTask, willPerformHTTPRedirection _: HTTPURLResponse, newRequest request: URLRequest,
+    completionHandler: @escaping @Sendable (URLRequest?) -> Void
+  ) {
     // the key of a search service follows nobody anywhere
-    guard task.originalRequest?.value(forHTTPHeaderField: "X-Subscription-Token") == nil,
-          let url = request.url, await HomePublicDestinationPolicy.allows(url) else { return nil }
-    return request
+    guard task.originalRequest?.value(forHTTPHeaderField: "X-Subscription-Token") == nil, let url = request.url else {
+      return completionHandler(nil)
+    }
+    Task { completionHandler(await HomePublicDestinationPolicy.allows(url) ? request : nil) }
   }
 }
