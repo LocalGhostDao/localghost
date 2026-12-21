@@ -141,7 +141,11 @@ struct AppShellView: View {
     let location = HomeLocationSource()
     _homeLocation = State(initialValue: location)
     _permissionsModel = State(initialValue: PermissionsModel(client: .live(location: location)))
-    _chatModel = State(initialValue: ChatModel(client: { try boxModel.authenticatedClient() }))
+    _chatModel = State(initialValue: ChatModel(
+      client: { try boxModel.authenticatedClient() }, web: WebSearch.shared,
+      engine: { WebEngine(braveKey: preferences.searchBrave ? SearchKey.load() : "") },
+      position: { preferences.weatherLocation ? location.latestAndRefresh() : nil }
+    ))
     _notificationsModel = State(initialValue: NotificationsModel(client: { try boxModel.authenticatedClient() }))
     _calendarModel = State(initialValue: CalendarModel(client: { try boxModel.authenticatedClient() }))
     _contactsModel = State(initialValue: ContactsModel(client: { try boxModel.authenticatedClient() }))
@@ -334,10 +338,11 @@ struct AppShellView: View {
           onOpen: openHomeLink
         )
       case .chat:
-        ChatView(model: chatModel)
+        ChatView(model: chatModel, client: client)
       case .chats:
         ChatHistoryView(
           model: chatModel,
+          onAudit: { follow(.shadow("chat:\($0)")) },
           onOpenConversation: { destination = .chat },
           onNewConversation: { destination = .chat }
         )
@@ -541,6 +546,18 @@ private struct AppTopBar: View {
         .disabled(chatModel.isGenerating)
         .accessibilityLabel(chatModel.incognito ? "Incognito on: not saved" : "Incognito off: saved on the box")
         .accessibilityIdentifier("chat.incognito")
+
+        Button { chatModel.setWebMode(chatModel.webMode.next) } label: {
+          VStack(spacing: 0) {
+            Text(chatModel.webMode == .off ? "○" : chatModel.webMode == .auto ? "◍" : "●")
+              .font(theme.font(.headline))
+            Text(chatModel.webMode == .off ? "no web" : chatModel.webMode == .auto ? "web auto" : "web on")
+              .font(theme.font(.caption2))
+          }
+          .foregroundStyle(chatModel.webMode == .on ? theme.accent : theme.textDim)
+        }
+        .accessibilityLabel("Web search: \(chatModel.webMode.rawValue)")
+        .accessibilityIdentifier("chat.web")
 
         Button { chatModel.cycleAnswerLength() } label: {
           VStack(spacing: 0) {

@@ -1,4 +1,6 @@
+import CoreGraphics
 import Foundation
+import ImageIO
 import Testing
 
 @testable import LocalGhost
@@ -485,5 +487,112 @@ private nonisolated final class AdoptedChatClient: ReplacementChatClient, @unche
     AsyncThrowingStream { continuation in
       continuation.yield(.chatID(73))
     }
+  }
+}
+
+private actor CannedSearch: WebSearching {
+  private(set) var asked: [[String]] = []
+
+  func search(
+    _ question: String, queries: [String], need _: String, all _: Bool, subject _: String, depth _: WebDepth, engine _: WebEngine
+  ) async -> [WebHit] {
+    asked.append(queries.isEmpty ? [question] : queries)
+    return [WebHit(title: "Found \(asked.count)", url: "https://example.org/\(asked.count)", snippet: "", paragraphs: ["words"])]
+  }
+}
+
+/// Plans a search, asks for a second round, then answers.
+private nonisolated final class PlanningClient: EmptyChatClient, @unchecked Sendable {
+  private let lock = NSLock()
+  private var requests: [ChatRequest] = []
+  private let plan: String
+  var sent: [ChatRequest] { lock.withLock { requests } }
+
+  init(plan: String) { self.plan = plan }
+
+  func planChat(prompt _: String, history _: [ChatHistoryTurn]) async throws -> ChatPlanAnswer {
+    try JSONDecoder().decode(ChatPlanAnswer.self, from: Data(plan.utf8))
+  }
+
+  override func streamChat(_ request: ChatRequest) -> AsyncThrowingStream<ChatEvent, Error> {
+    lock.withLock { requests.append(request) }
+    let events: [ChatEvent] = request.round == 1 && request.spare != nil
+      ? [.more(queries: ["third search"], why: "thin"), .done] : [.token("Yes."), .done]
+    return AsyncThrowingStream { continuation in
+      for event in events { continuation.yield(event) }
+      continuation.finish()
+    }
+  }
+}
+
+@MainActor
+struct ChatWebTests {
+  private func model(_ client: PlanningClient, _ search: CannedSearch) throws -> ChatModel {
+    let defaults = try #require(UserDefaults(suiteName: "chat-web-\(UUID().uuidString)"))
+    return ChatModel(client: { client }, preferences: defaults, web: search, position: { HomeLocation(latitude: 44.3, longitude: 23.8) })
+  }
+
+  private func finished(_ model: ChatModel) async {
+    for _ in 0..<500 where model.streaming { try? await Task.sleep(for: .milliseconds(10)) }
+  }
+
+  @Test func theBoxPlansThePhoneSearchesOnceMoreAndNoFurther() async throws {
+    let client = PlanningClient(plan: #"{"ok":true,"search":true,"need":"the year","queries":["first","second","spare"]}"#)
+    let search = CannedSearch()
+    let model = try model(client, search)
+    model.send("who built hagia sophia")
+    await finished(model)
+    #expect(await search.asked == [["first", "second"], ["third search"]])
+    #expect(client.sent.map(\.round) == [1, 2])
+    #expect(client.sent.first?.spare == ["spare"])
+    #expect(client.sent.last?.web?.count == 2)
+    #expect(client.sent.first?.here == ChatRequest.Here(lat: 44.3, lon: 23.8))
+    #expect(model.messages.last?.text == "Yes.")
+    #expect(model.messages.last?.sources.map(\.title) == ["Found 1", "Found 2"])
+    #expect(model.messages.last?.steps.contains("searches: first  ·  second") == true)
+  }
+
+  @Test func offMeansNothingIsAskedOrSearched() async throws {
+    let client = PlanningClient(plan: #"{"ok":true,"search":true,"queries":["first"]}"#)
+    let search = CannedSearch()
+    let model = try model(client, search)
+    model.setWebMode(.off)
+    model.send("latest android version?")
+    await finished(model)
+    #expect(await search.asked.isEmpty)
+    #expect(client.sent.first?.web == nil)
+    #expect(client.sent.first?.round == nil)
+  }
+
+  @Test func whatTheBoxHasIsNotSearchedFor() async throws {
+    let client = PlanningClient(plan: #"{"ok":true,"search":true,"queries":["btc price"],"boxHas":"its prices"}"#)
+    let search = CannedSearch()
+    let model = try model(client, search)
+    model.setWebMode(.on)
+    model.send("what is bitcoin worth?")
+    await finished(model)
+    #expect(await search.asked.isEmpty)
+    #expect(model.messages.last?.steps.contains("no web search: the box has this (its prices)") == true)
+  }
+}
+
+struct ChatPictureTests {
+  @Test func aPictureLosesItsSizeAndWhatTheCameraWrote() throws {
+    let space = try #require(CGColorSpace(name: CGColorSpace.sRGB))
+    let context = try #require(CGContext(
+      data: nil, width: 3200, height: 1600, bitsPerComponent: 8, bytesPerRow: 0, space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+    ))
+    let image = try #require(context.makeImage())
+    let raw = NSMutableData()
+    let destination = try #require(CGImageDestinationCreateWithData(raw, "public.jpeg" as CFString, 1, nil))
+    let place = [kCGImagePropertyGPSLatitude: 44.3, kCGImagePropertyGPSLatitudeRef: "N"] as [CFString: Any]
+    CGImageDestinationAddImage(destination, image, [kCGImagePropertyGPSDictionary: place] as CFDictionary)
+    #expect(CGImageDestinationFinalize(destination))
+    let small = try #require(ChatPicture.prepare(raw as Data))
+    let source = try #require(CGImageSourceCreateWithData(small as CFData, nil))
+    let properties = try #require(CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any])
+    #expect(properties[kCGImagePropertyPixelWidth] as? Int == 1600)
+    #expect(properties[kCGImagePropertyGPSDictionary] == nil)
+    #expect(ChatPicture.prepare(Data("not a picture".utf8)) == nil)
   }
 }

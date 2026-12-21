@@ -84,8 +84,8 @@ struct GalleryView: View {
   }
 }
 
-/// One frame, larger, with its place, what the box saw in it and its tags. A clip shows its
-/// still: the player is not on iOS yet.
+/// One frame, larger, with its place, what the box saw in it and its tags. A clip plays from the
+/// box as it is watched.
 struct FrameViewer: View {
   @Environment(GhostTheme.self) private var theme
   @Environment(\.dismiss) private var dismiss
@@ -99,9 +99,16 @@ struct FrameViewer: View {
           Button("‹ gallery") { dismiss() }
             .font(theme.font(.caption))
             .foregroundStyle(theme.accent)
-          FrameImageView(hash: frame.hash, size: .preview, images: images)
-            .aspectRatio(contentMode: .fit)
-            .frame(maxWidth: .infinity, minHeight: 240)
+          if frame.isVideo {
+            ClipPlayer(hash: frame.hash, client: images.client) {
+              FrameImageView(hash: frame.hash, size: .preview, images: images).aspectRatio(contentMode: .fit)
+            }
+            .frame(maxWidth: .infinity, minHeight: 280)
+          } else {
+            FrameImageView(hash: frame.hash, size: .preview, images: images)
+              .aspectRatio(contentMode: .fit)
+              .frame(maxWidth: .infinity, minHeight: 240)
+          }
           if frame.takenAt > 0 {
             Text(Date(timeIntervalSince1970: TimeInterval(frame.takenAt)).formatted(date: .long, time: .shortened))
               .font(theme.font(.caption))
@@ -120,7 +127,7 @@ struct FrameViewer: View {
             Text(frame.tags.joined(separator: " · ")).font(theme.font(.caption)).foregroundStyle(theme.textDim)
           }
           if frame.isVideo {
-            Text("A clip of \(Int(frame.duration.rounded())) s. Playing it is not on iOS yet.")
+            Text("A clip of \(Int(frame.duration.rounded())) s, played from the box and not kept here.")
               .font(theme.font(.caption))
               .foregroundStyle(theme.textDim)
           }

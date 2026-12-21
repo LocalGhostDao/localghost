@@ -193,6 +193,15 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
   the fingers; photos, names, the trail, the day's route and "you" are drawn over it. A question the
   box has about the trail is answered here, and a fix can be deleted once zoomed right in. Tiles are
   kept on the iPhone, readable only while it is unlocked, and go when the box is forgotten.
+- **The chat's web search** (`Features/Chat/Web*.swift`). The box never goes online; this iPhone does,
+  when the switch above the chat allows it. The box says what a question needs and writes the
+  searches, both sides hold them to the same rule (nothing in the first person, no address, no
+  phone number), DuckDuckGo or Brave with the person's own key answers, and the pages are read here
+  and handed over. A page is a stranger's: HTTPS and public addresses only, four hundred kilobytes
+  at most, and read in one pass whatever it is made of. A picture can be asked about (made small,
+  its place taken out), and a question asked aloud lands in the field as words.
+- **Clips** (`ClipPlayer.swift`). Played from the box a stretch at a time over the pinned channel;
+  nothing is written to the iPhone.
 - **Readable after the first unlock.** Everything in the Keychain (the enrolment, the session,
   the device key and its certificate) is `AfterFirstUnlockThisDeviceOnly`: readable once the
   iPhone has been unlocked after it started, so the background work can reach the box, and still
@@ -202,7 +211,7 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
 - **Reinstalling forgets too.** Keychain items outlive the app on iOS; the first launch after an
   install deletes whatever an earlier install left there (`InstallMark`).
 
-Not built yet: phrases, models, the chat's web search and attachments. None of it has been tried against a box.
+Not built yet: phrases, and a model on the iPhone itself. None of it has been tried against a box.
 
 ## Where things are
 

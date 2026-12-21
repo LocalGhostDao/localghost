@@ -1,5 +1,11 @@
 import Foundation
 
+nonisolated struct BoxRange: Sendable {
+  let data: Data
+  let total: Int64
+  let type: String
+}
+
 /// Plain JSON calls over the signed-in channel. The screens built after Home and the chat go
 /// through these two, so a new screen adds an extension on this protocol, not a new protocol that
 /// every fake channel in the tests has to grow.
@@ -24,9 +30,13 @@ protocol BoxRequesting: Sendable {
   func uploadForJSON<Answer: Decodable & Sendable>(
     _ path: String, file: URL, contentType: String, headers: [String: String], timeout: TimeInterval
   ) async throws -> Answer
+  /// A stretch of a file on the box.
+  func getRange(_ path: String, from: Int64, count: Int64) async throws -> BoxRange
 }
 
 extension BoxRequesting {
+  func getRange(_: String, from _: Int64, count _: Int64) async throws -> BoxRange { throw BoxChannelError.appearsDown }
+
   func getJSON<Answer: Decodable & Sendable>(_ path: String, timeout _: TimeInterval) async throws -> Answer {
     try await getJSON(path)
   }
@@ -45,6 +55,10 @@ extension BoxRequesting {
 }
 
 extension BoxClient: BoxRequesting {
+  func getRange(_ path: String, from: Int64, count: Int64) async throws -> BoxRange {
+    try await range(path, from: from, count: count)
+  }
+
   func getJSON<Answer: Decodable & Sendable>(_ path: String) async throws -> Answer {
     try await get(path)
   }

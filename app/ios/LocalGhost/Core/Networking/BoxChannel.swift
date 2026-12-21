@@ -349,6 +349,25 @@ nonisolated final class BoxClient: BoxCalls, Sendable {
     return data
   }
 
+  /// A stretch of a file (a clip being played), with the size of the whole.
+  func range(_ path: String, from: Int64, count: Int64) async throws -> BoxRange {
+    var request = try makeRequest("GET", path, body: nil, timeout: 60)
+    request.setValue("bytes=\(from)-\(from + max(count, 1) - 1)", forHTTPHeaderField: "Range")
+    let data: Data
+    let response: URLResponse
+    do {
+      (data, response) = try await session.data(for: request)
+    } catch let error as URLError {
+      if error.code == .cancelled, Task.isCancelled { throw CancellationError() }
+      throw BoxChannelError.unreachable(Self.describe(error))
+    }
+    try Self.validate(response, onRefused: refused)
+    guard let http = response as? HTTPURLResponse, http.statusCode == 206,
+          let total = http.value(forHTTPHeaderField: "Content-Range")?.split(separator: "/").last.flatMap({ Int64($0) })
+    else { throw BoxChannelError.malformed } // a whole clip in answer to a stretch is not held in memory
+    return BoxRange(data: data, total: total, type: http.value(forHTTPHeaderField: "Content-Type") ?? "")
+  }
+
   func post<Body: Encodable & Sendable, Answer: Decodable & Sendable>(
     _ path: String,
     body: Body,

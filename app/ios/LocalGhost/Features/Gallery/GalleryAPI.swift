@@ -132,7 +132,7 @@ extension BoxRequesting {
 final class FrameImages {
   private let cache = NSCache<NSString, UIImage>()
   private var inFlight: [String: Task<UIImage?, Never>] = [:]
-  private let client: @MainActor () throws -> any BoxRequesting
+  let client: @MainActor () throws -> any BoxRequesting
 
   init(client: @escaping @MainActor () throws -> any BoxRequesting) {
     self.client = client
