@@ -60,7 +60,11 @@ func TestKillStraysEndsWhatRunsFromThePrefix(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(bin, "llama-server"), src, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	stray := exec.Command(filepath.Join(bin, "llama-server"), "300")
+	// Called "sleep" in its arguments whatever its file is called: on Ubuntu 26.04 /bin/sleep is
+	// one binary for all of coreutils that goes by argv[0], and a copy run as "llama-server" said
+	// it knew no such program and was gone before the scan (GitHub's runners, from 22 November
+	// 2026 as they moved to that image; never on an older one).
+	stray := &exec.Cmd{Path: filepath.Join(bin, "llama-server"), Args: []string{"sleep", "300"}}
 	if err := stray.Start(); err != nil {
 		t.Fatal(err)
 	}
@@ -69,9 +73,7 @@ func TestKillStraysEndsWhatRunsFromThePrefix(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer func() { _ = bystander.Process.Kill(); _, _ = bystander.Process.Wait() }()
-	// The stray must be visible as what it runs before it is looked for. On GitHub's runners the
-	// scan sometimes found nothing (since 22 November 2026, never reproduced locally); this says
-	// what /proc showed instead of only "strays = []".
+	// The stray must be visible as what it runs before it is looked for.
 	want := filepath.Join(bin, "llama-server")
 	seen := waitForExe(stray.Process.Pid, want, 2*time.Second)
 	if seen != want {

@@ -4,7 +4,7 @@ package com.localghost.app.ui
  * THE KINDS OF MEMORY, as MEMORIES' chips: the anchors (the few the person marked as the ones
  * their life hangs on), me (from my note and the check-ins), what the box distilled (from the
  * chats and notes, my people, my places, what it noticed), each of those on its own, the trips,
- * the months, the days, the outings, and mine (written by hand). Pure, for the tests.
+ * the months, the days, the outings, my work (from my Anchor Terminal account and my public commits), and mine (written by hand). Pure, for the tests.
  * Under "all", a day or an outing that is part of something else (a trip, an outing away, a
  * month) is shown by the whole, not on its own, unless it is an anchor: a memory the person
  * marked is never one tap down. [shown] says which rows the list carries.
@@ -31,6 +31,8 @@ object MemoryKinds {
         Kind("months", "months", setOf("month")),
         Kind("days", "days", setOf("day", "episode")),
         Kind("outings", "outings", setOf("outing")),
+        // from the person's Anchor Terminal account and their public commits: their projects, their days at work, what they decided
+        Kind("work", "work", setOf("work")),
         Kind("yours", "written by me", setOf("user")),
     )
 

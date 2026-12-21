@@ -176,6 +176,24 @@ struct InstallMarkTests {
   }
 
   @Test
+  func anEnrolmentInUseSurvivesALaunchThatCannotReadThePreferences() throws {
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent("lg-mark-\(UUID().uuidString)")
+    defer { try? FileManager.default.removeItem(at: file) }
+    let credentials = MemoryCredentialStore(nil)
+    let keyring = RecordingKeyring()
+    let sessions = MemorySessionStore(nil)
+    let readable = try #require(UserDefaults(suiteName: "ai.localghost.tests.\(UUID().uuidString)"))
+    #expect(InstallMark.clearLeftovers(defaults: readable, credentials: credentials, keyring: keyring, sessions: sessions, file: file))
+    try credentials.save(EnrolmentFixture.credentials(tag: "in-use"))
+
+    // before the first unlock the preferences answer as if nothing had ever been set
+    let unreadable = try #require(UserDefaults(suiteName: "ai.localghost.tests.\(UUID().uuidString)"))
+    #expect(!InstallMark.clearLeftovers(defaults: unreadable, credentials: credentials, keyring: keyring, sessions: sessions, file: file))
+    #expect(try credentials.load()?.keyTag == "in-use")
+    #expect(keyring.removedAll == 1)
+  }
+
+  @Test
   func aClearingThatFailedIsTriedAgain() throws {
     let defaults = try #require(UserDefaults(suiteName: "ai.localghost.tests.\(UUID().uuidString)"))
     let keyring = RecordingKeyring()

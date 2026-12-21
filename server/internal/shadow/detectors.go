@@ -448,6 +448,7 @@ func Detect(db DB, now time.Time, lg *slog.Logger) error {
 			}
 		}
 	}
+	note("sweep", Sweep(db)) // what was deleted since the last pass is not quoted from here
 	_, err := ResetIfDue(db, now)
 	note("reset", err)
 	_, err = Capture(db, now)

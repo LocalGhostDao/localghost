@@ -90,6 +90,9 @@ final class BoxModel {
     homeCache: HomeCache = HomeCache(),
     forgetLeftovers: @escaping @MainActor (HomeCache) async throws -> Void = {
       try await SignedInLeftovers.clear(homeCache: $0)
+      // the trail's waiting points and the background's switches were the box's too
+      TrailRecorder.shared.forget()
+      BackgroundModel.forget()
     },
     now: @escaping () -> Date = { Date() },
     pollEvery: Duration = .seconds(1)

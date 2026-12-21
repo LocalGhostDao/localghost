@@ -12,7 +12,8 @@ struct LocalGhostApp: App {
       defaults: .standard,
       credentials: KeychainCredentialStore(),
       keyring: KeychainDeviceKeyring(),
-      sessions: KeychainSessionStore()
+      sessions: KeychainSessionStore(),
+      file: InstallMark.file
     )
     // what an earlier build wrote unlocked-only becomes readable after the first unlock, once
     KeychainMigration.run()

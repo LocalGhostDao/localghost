@@ -53,6 +53,19 @@ final class BackgroundModel {
     schedule()
   }
 
+  /// The box is being forgotten: both switches go back to off, and what its notifications said
+  /// leaves the iPhone's notification list.
+  static func forget(
+    defaults: UserDefaults = .standard,
+    clearShown: @MainActor () -> Void = { LocalNotifications.clearShown() },
+    schedule: @MainActor () -> Void = { BackgroundTasks.schedule() }
+  ) {
+    defaults.removeObject(forKey: notifyKey)
+    defaults.removeObject(forKey: syncKey)
+    clearShown()
+    schedule()
+  }
+
   func setSync(_ on: Bool) {
     sync = on
     defaults.set(on, forKey: Self.syncKey)
@@ -124,6 +137,11 @@ nonisolated enum LocalNotifications {
         done.resume(returning: granted)
       }
     }
+  }
+
+  static func clearShown() {
+    UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+    UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
   }
 
   /// Each notification as the box wrote it, grouped by the daemon that said it. iOS hides the

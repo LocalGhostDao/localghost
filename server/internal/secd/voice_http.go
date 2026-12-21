@@ -355,6 +355,7 @@ func (s *Server) handleVoiceDelete(w http.ResponseWriter, r *http.Request) {
 		s.appearsDown(w)
 		return
 	}
+	s.shadowForget(mounted, "voice:"+req.ID)
 	rel, found, err := s.notif.VoiceDelete(mounted, req.ID)
 	if err != nil {
 		secdLog.Warn("voice delete failed", "fn", "handleVoiceDelete", "err", err)

@@ -92,9 +92,12 @@ read_manifest() {
             why="$MIRROR did not answer (or redirected off https, which is refused)"
             continue
         fi
-        # VALIDSIG names the signing key and, last, its primary key: one of them must be the pinned one
+        # VALIDSIG names the signing key and, last, its primary key: one of them must be the pinned
+        # one. GOODSIG as well: for a signature by a key since REVOKED gpg exits 0 and still says
+        # VALIDSIG, with REVKEYSIG where GOODSIG would be (tried, 21 Dec 2026)
         if gpg --batch --homedir "$T/gnupg" --trust-model always --status-fd 1 \
                --verify "$T/MANIFEST.txt.asc" "$T/MANIFEST.txt" 2>/dev/null > "$T/status" &&
+           awk '$2 == "GOODSIG" { f = 1 } $2 == "EXPSIG" || $2 == "EXPKEYSIG" || $2 == "REVKEYSIG" { b = 1 } END { exit !(f && !b) }' "$T/status" &&
            awk '$2 == "VALIDSIG" { print $3; print $NF }' "$T/status" | grep -qx "$FPR"; then
             why=""
             break
