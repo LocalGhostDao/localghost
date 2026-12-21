@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -21,36 +22,25 @@ nonisolated func validatedChatSourceURL(_ raw: String) -> URL? {
 import UIKit
 
 struct ChatView: View {
-  private enum Notice: String, Identifiable {
-    case attachment
-    case microphone
-    case model
-    var id: Self { self }
-
-    var title: String {
-      switch self {
-      case .attachment: "ADD TO CHAT"
-      case .microphone: "ASK ALOUD"
-      case .model: "ON-PHONE MODELS"
-      }
-    }
-
-    var message: String {
-      switch self {
-      case .attachment: "Attachments are not on iOS yet. Nothing was added or sent."
-      case .microphone: "Voice questions are not on iOS yet. Nothing was recorded or sent."
-      case .model: "On-phone models are not on iOS yet. This chat uses synthd on your box."
-      }
-    }
-  }
-
   @Environment(GhostTheme.self) private var theme
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var draft = ""
-  @State private var notice: Notice?
   @State private var followTail = true
+  @State private var adding = false
+  @State private var pickingPhoto = false
+  @State private var pickingFile = false
+  @State private var takingPhoto = false
+  @State private var photoItem: PhotosPickerItem?
+  @State private var picture: Data?
+  @State private var pictureNote = ""
+  @State private var voice: VoiceQuestion
 
   let model: ChatModel
+
+  init(model: ChatModel, client: @escaping @MainActor () throws -> any BoxRequesting) {
+    self.model = model
+    _voice = State(initialValue: VoiceQuestion(client: client))
+  }
 
   var body: some View {
     GhostScreen {
@@ -73,13 +63,38 @@ struct ChatView: View {
       .safeAreaInset(edge: .bottom, spacing: 0) { composer }
     }
     .task { await model.start() }
-    .alert(item: $notice) { item in
-      Alert(
-        title: Text(item.title),
-        message: Text(item.message),
-        dismissButton: .default(Text("OK"))
-      )
+    .onDisappear { voice.drop() }
+    .confirmationDialog("Ask about a picture", isPresented: $adding, titleVisibility: .visible) {
+      Button("Photos") { pickingPhoto = true }
+      if UIImagePickerController.isSourceTypeAvailable(.camera) { Button("Camera") { takingPhoto = true } }
+      Button("Files") { pickingFile = true }
+    } message: {
+      Text("It goes to your box with the question, small and without its location, and is not kept there.")
     }
+    .photosPicker(isPresented: $pickingPhoto, selection: $photoItem, matching: .images)
+    .onChange(of: photoItem) { _, item in
+      guard let item else { return }
+      photoItem = nil
+      Task { take(try? await item.loadTransferable(type: Data.self)) }
+    }
+    .fileImporter(isPresented: $pickingFile, allowedContentTypes: [.image]) { result in
+      guard case .success(let url) = result else { return }
+      let opened = url.startAccessingSecurityScopedResource()
+      defer { if opened { url.stopAccessingSecurityScopedResource() } }
+      take(try? Data(contentsOf: url))
+    }
+    .fullScreenCover(isPresented: $takingPhoto) {
+      CameraShot { data in
+        takingPhoto = false
+        if let data { take(data) }
+      }
+      .ignoresSafeArea()
+    }
+  }
+
+  private func take(_ data: Data?) {
+    picture = data.flatMap(ChatPicture.prepare)
+    pictureNote = picture == nil ? "that picture could not be read" : ""
   }
 
   private var transcript: some View {
@@ -155,22 +170,33 @@ struct ChatView: View {
 
   private var composer: some View {
     VStack(alignment: .leading, spacing: 4) {
-      Button { notice = .model } label: {
-        HStack(spacing: 6) {
-          Text("▪").foregroundStyle(theme.accent)
-          Text("the box · synthd")
-          Text("▾").foregroundStyle(theme.textDim)
+      if let picture, let image = UIImage(data: picture) {
+        HStack(spacing: 10) {
+          Image(uiImage: image).resizable().scaledToFill().frame(width: 52, height: 52).clipped()
+          Text("asked about with your next question").font(theme.font(.caption)).foregroundStyle(theme.textDim)
+          Spacer()
+          Button("✕") { self.picture = nil }.foregroundStyle(theme.textDim).frame(width: 40, height: 40).accessibilityLabel("Remove the picture")
+        }
+        .padding(.horizontal, 8)
+      }
+      let line = voice.line.isEmpty ? pictureNote : voice.line
+      if !line.isEmpty {
+        HStack(spacing: 8) {
+          Text(line).foregroundStyle(line.hasPrefix("!") ? theme.warning : theme.textDim)
+          if voice.listening {
+            Capsule().fill(voice.speaking ? theme.accent : theme.border).frame(width: 6 + 54 * voice.level, height: 5)
+              .accessibilityHidden(true)
+          }
         }
         .font(theme.font(.caption))
-        .foregroundStyle(theme.text)
-        .padding(.horizontal, 12)
-        .frame(minHeight: 30)
-        .overlay { Capsule().stroke(theme.textDim, lineWidth: 1) }
+        .padding(.horizontal, 10)
+        .accessibilityIdentifier("chat.note")
       }
-      .accessibilityLabel("Model: the box, synthd")
-
       HStack(alignment: .bottom, spacing: 4) {
-        unavailableButton("+", item: .attachment, label: "Add to chat")
+        Button { adding = true } label: {
+          Text("+").font(theme.font(.title3)).foregroundStyle(theme.accent).frame(width: 40, height: 40)
+        }
+        .accessibilityLabel("Ask about a picture")
         TextField("query your index…", text: $draft, axis: .vertical)
           .font(theme.font(.body))
           .foregroundStyle(theme.text)
@@ -181,7 +207,23 @@ struct ChatView: View {
           .padding(.horizontal, 6)
           .padding(.vertical, 9)
           .accessibilityIdentifier("chat.composer")
-        unavailableButton("●", item: .microphone, label: "Ask aloud")
+        Button {
+          Task { await voice.tap { draft = draft.isEmpty ? $0 : draft + " " + $0 } }
+        } label: {
+          Group {
+            if voice.hearing {
+              Text("✕").foregroundStyle(theme.textDim)
+            } else if voice.listening {
+              Text("■").foregroundStyle(theme.warning)
+            } else {
+              Image(systemName: "mic").foregroundStyle(theme.accent)
+            }
+          }
+          .font(theme.font(.title3))
+          .frame(width: 40, height: 40)
+        }
+        .accessibilityLabel(voice.hearing ? "Drop the question" : voice.listening ? "Stop listening" : "Ask aloud")
+        .accessibilityIdentifier("chat.microphone")
         Button {
           model.isGenerating ? model.stop() : submit()
         } label: {
@@ -211,22 +253,15 @@ struct ChatView: View {
     model.isGenerating || (!draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && model.canSend)
   }
 
-  private func unavailableButton(_ glyph: String, item: Notice, label: String) -> some View {
-    Button { notice = item } label: {
-      Text(glyph)
-        .font(theme.font(.title3))
-        .foregroundStyle(theme.accent)
-        .frame(width: 40, height: 40)
-    }
-    .accessibilityLabel(label)
-  }
-
   private func submit() {
     let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !text.isEmpty, model.canSend else { return }
     draft = ""
     followTail = true
-    model.send(text)
+    voice.clearNote()
+    model.send(text, picture: picture)
+    picture = nil
+    pictureNote = ""
   }
 }
 
@@ -364,6 +399,11 @@ private struct ChatMessageView: View {
         }
       }
 
+      if let picture = message.picture, let image = UIImage(data: picture) {
+        Image(uiImage: image).resizable().scaledToFit().frame(maxWidth: 220, maxHeight: 220)
+          .accessibilityLabel("The picture asked about")
+      }
+
       if !message.text.isEmpty {
         messageText
         if message.state == .stopped {
@@ -490,6 +530,7 @@ struct ChatHistoryView: View {
   @State private var deleteArmedID: Int64?
 
   let model: ChatModel
+  var onAudit: ((Int64) -> Void)?
   let onOpenConversation: () -> Void
   let onNewConversation: () -> Void
 
@@ -641,6 +682,9 @@ struct ChatHistoryView: View {
             editingID = conversation.id
             editedTitle = conversation.title
             deleteArmedID = nil
+          }
+          if let onAudit {
+            Button("◑") { onAudit(conversation.id) }.accessibilityLabel("This chat's audit trail")
           }
           Button("✕") { armOrDelete(conversation.id) }
           Text("›").foregroundStyle(theme.accentDim)

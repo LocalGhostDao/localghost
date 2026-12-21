@@ -134,7 +134,27 @@ struct SettingsView: View {
             .tint(theme.accent)
             .accessibilityLabel("Thinking")
             .accessibilityIdentifier("settings.thinking")
-            explanation("Applies to your next question, including questions from Home. Deeper thinking asks the box for more reasoning and can take longer. Chat uses the model on your box; web search, voice and attachments are not available yet.")
+            explanation("Applies to your next question, including questions from Home. Deeper thinking asks the box for more reasoning and can take longer.")
+            Text("Web search").font(theme.font(.callout))
+            Picker("Web search", selection: Binding(get: { chat.webMode }, set: { chat.setWebMode($0) })) {
+              Text("Off").tag(ChatWebMode.off)
+              Text("When it helps").tag(ChatWebMode.auto)
+              Text("Every question").tag(ChatWebMode.on)
+            }
+            .labelsHidden()
+            .font(theme.font(.callout))
+            .tint(theme.accent)
+            .accessibilityLabel("Web search")
+            .accessibilityIdentifier("settings.web")
+            explanation("The box never goes online: this iPhone searches and hands it what it found. The search engine and the pages see the search words and this phone's address, never where you are. A search that speaks about you, or holds an e-mail address or a phone number, is not sent. Each one is shown under the answer.")
+            Toggle(isOn: Bindable(preferences).searchBrave) {
+              Text("Search with Brave").font(theme.font(.callout))
+            }
+            .accessibilityIdentifier("settings.brave")
+            if preferences.searchBrave { SearchKeyField() }
+            explanation(preferences.searchBrave
+              ? "Your own Brave Search API key, kept in this iPhone's Keychain; the box never sees it. DuckDuckGo answers when Brave does not."
+              : "DuckDuckGo, with no key and nothing to set up.")
           }
 
           settingsSection("Screen") {

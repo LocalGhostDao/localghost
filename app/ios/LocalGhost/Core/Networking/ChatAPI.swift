@@ -63,6 +63,22 @@ nonisolated struct ChatRequest: Encodable, Sendable, Equatable {
   let chatId: Int64
   let history: [ChatHistoryTurn]
   let length: String
+  /// A picture asked about (JPEG).
+  var imageB64: String? = nil
+  /// What the phone found on the web, and what the box reads it against.
+  var web: [WebHit]? = nil
+  var need: String? = nil
+  /// 1 on the first ask with findings, 2 after the box asked for more.
+  var round: Int? = nil
+  /// The plan's searches not run yet, for the box to ask for.
+  var spare: [String]? = nil
+  /// Where the phone is, for the box's own weather and map. It goes nowhere else.
+  var here: Here? = nil
+
+  nonisolated struct Here: Encodable, Sendable, Equatable {
+    let lat: Double
+    let lon: Double
+  }
 }
 
 nonisolated enum ChatEvent: Sendable, Equatable {
@@ -78,6 +94,8 @@ nonisolated enum ChatEvent: Sendable, Equatable {
 
 protocol ChatCalling: Sendable {
   func streamChat(_ request: ChatRequest) -> AsyncThrowingStream<ChatEvent, Error>
+  /// What the question needs from the web, and the searches that would find it.
+  func planChat(prompt: String, history: [ChatHistoryTurn]) async throws -> ChatPlanAnswer
   func chats(query: String, beforeUpdated: Int64, limit: Int) async throws -> [ChatSummary]
   func chatMessages(chatID: Int64, beforeID: Int64, limit: Int) async throws -> [SavedChatMessage]
   func stopChat(chatID: Int64) async throws -> Bool
@@ -85,7 +103,21 @@ protocol ChatCalling: Sendable {
   func deleteChat(chatID: Int64) async throws
 }
 
+extension ChatCalling {
+  func planChat(prompt _: String, history _: [ChatHistoryTurn]) async throws -> ChatPlanAnswer { throw BoxChannelError.unexpected(404) }
+}
+
+private nonisolated struct PlanChatBody: Encodable, Sendable {
+  let prompt: String
+  let history: [ChatHistoryTurn]
+}
+
 extension BoxClient: ChatCalling {
+  /// Nine seconds: a plan that takes longer than the search it saves is not worth waiting for.
+  func planChat(prompt: String, history: [ChatHistoryTurn]) async throws -> ChatPlanAnswer {
+    try await post("/v1/chat/plan", body: PlanChatBody(prompt: prompt, history: history), timeout: 9)
+  }
+
   func streamChat(_ request: ChatRequest) -> AsyncThrowingStream<ChatEvent, Error> {
     let lines = streamLines("/v1/chat", body: request)
     return AsyncThrowingStream { continuation in

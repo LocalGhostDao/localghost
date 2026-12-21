@@ -137,6 +137,14 @@
 		9617A841712A957F3F56319F /* MapStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2071A8287C0A73F0A34E7AB0 /* MapStore.swift */; };
 		EF6F724CFD76831FAC9F67BC /* MapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F317A535E44B8B59B520FDF /* MapView.swift */; };
 		1DD6A7302382DD97D0E362E1 /* MapModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27C59849B31885507ABC8903 /* MapModelTests.swift */; };
+		DB4024D8B01985612CF832D9 /* PublicWebFetcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89D5EF371C7FB63D748EA3BB /* PublicWebFetcher.swift */; };
+		C70E68C66530331A2A9B2C6E /* WebPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2130B812D9131B2E3997BFF /* WebPage.swift */; };
+		7A447345D0BC75193BFAA7A3 /* WebSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC18CC4E637BCD05FA63CF59 /* WebSearch.swift */; };
+		BF5CFC59E6E75829CFB75A94 /* WebWords.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49F17E452A080FE9E0591B39 /* WebWords.swift */; };
+		C995523F27EDA10D188E93C9 /* WebSearchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0905B36D718A44FD7DB888B /* WebSearchTests.swift */; };
+		B987BF845321072DBC207086 /* ChatPicture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45F74EEA0E1BBADB211E53D4 /* ChatPicture.swift */; };
+		1B7C965E2278ACDE7C8573E9 /* VoiceQuestion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 351E21712C2E952BA6140CAB /* VoiceQuestion.swift */; };
+		FAD3770D0A62501DB0DE2250 /* ClipPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EF5AED7BF109A126FBC6CB6 /* ClipPlayer.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -282,6 +290,14 @@
 		2071A8287C0A73F0A34E7AB0 /* MapStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapStore.swift; sourceTree = "<group>"; };
 		3F317A535E44B8B59B520FDF /* MapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapView.swift; sourceTree = "<group>"; };
 		27C59849B31885507ABC8903 /* MapModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapModelTests.swift; sourceTree = "<group>"; };
+		89D5EF371C7FB63D748EA3BB /* PublicWebFetcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PublicWebFetcher.swift; sourceTree = "<group>"; };
+		A2130B812D9131B2E3997BFF /* WebPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebPage.swift; sourceTree = "<group>"; };
+		DC18CC4E637BCD05FA63CF59 /* WebSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebSearch.swift; sourceTree = "<group>"; };
+		49F17E452A080FE9E0591B39 /* WebWords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebWords.swift; sourceTree = "<group>"; };
+		F0905B36D718A44FD7DB888B /* WebSearchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebSearchTests.swift; sourceTree = "<group>"; };
+		45F74EEA0E1BBADB211E53D4 /* ChatPicture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatPicture.swift; sourceTree = "<group>"; };
+		351E21712C2E952BA6140CAB /* VoiceQuestion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceQuestion.swift; sourceTree = "<group>"; };
+		8EF5AED7BF109A126FBC6CB6 /* ClipPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipPlayer.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -449,6 +465,12 @@
 			children = (
 				A30000000000000000000013 /* ChatModel.swift */,
 				A30000000000000000000014 /* ChatView.swift */,
+				89D5EF371C7FB63D748EA3BB /* PublicWebFetcher.swift */,
+				A2130B812D9131B2E3997BFF /* WebPage.swift */,
+				DC18CC4E637BCD05FA63CF59 /* WebSearch.swift */,
+				49F17E452A080FE9E0591B39 /* WebWords.swift */,
+				45F74EEA0E1BBADB211E53D4 /* ChatPicture.swift */,
+				351E21712C2E952BA6140CAB /* VoiceQuestion.swift */,
 			);
 			path = Chat;
 			sourceTree = "<group>";
@@ -539,6 +561,7 @@
 			isa = PBXGroup;
 			children = (
 				A30000000000000000000018 /* ChatTests.swift */,
+				F0905B36D718A44FD7DB888B /* WebSearchTests.swift */,
 			);
 			path = Chat;
 			sourceTree = "<group>";
@@ -703,6 +726,7 @@
 				B9C8D1D84EB9FE9DE400B7FE /* GalleryAPI.swift */,
 				10C3288FA0E6801FA4E12239 /* GalleryModels.swift */,
 				D24D59CD0E85AA5D2462BE25 /* GalleryViews.swift */,
+				8EF5AED7BF109A126FBC6CB6 /* ClipPlayer.swift */,
 			);
 			path = Gallery;
 			sourceTree = "<group>";
@@ -990,6 +1014,13 @@
 			files = (
 				F79F6DB0FAE24A4EA057ED93 /* PermissionsView.swift in Sources */,
 				B61307B2EADC422EAF60C911 /* PermissionsModel.swift in Sources */,
+				FAD3770D0A62501DB0DE2250 /* ClipPlayer.swift in Sources */,
+				1B7C965E2278ACDE7C8573E9 /* VoiceQuestion.swift in Sources */,
+				B987BF845321072DBC207086 /* ChatPicture.swift in Sources */,
+				BF5CFC59E6E75829CFB75A94 /* WebWords.swift in Sources */,
+				7A447345D0BC75193BFAA7A3 /* WebSearch.swift in Sources */,
+				C70E68C66530331A2A9B2C6E /* WebPage.swift in Sources */,
+				DB4024D8B01985612CF832D9 /* PublicWebFetcher.swift in Sources */,
 				EF6F724CFD76831FAC9F67BC /* MapView.swift in Sources */,
 				9617A841712A957F3F56319F /* MapStore.swift in Sources */,
 				3571ED40366A0083D9B5A4E1 /* MapRenderer.swift in Sources */,
@@ -1093,6 +1124,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F769EDD9E6C0400BA369C6D3 /* PermissionsTests.swift in Sources */,
+				C995523F27EDA10D188E93C9 /* WebSearchTests.swift in Sources */,
 				1DD6A7302382DD97D0E362E1 /* MapModelTests.swift in Sources */,
 				E0A51C24E57E13ABCD2D001C /* MapGeometryTests.swift in Sources */,
 				3E5C415B91623BF4D4F84847 /* ServerUpdatesTests.swift in Sources */,
@@ -1257,7 +1289,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = LocalGhost;
-				INFOPLIST_KEY_NSCameraUsageDescription = "Scan the enrolment QR shown by your LocalGhost box.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Scan the enrolment QR shown by your LocalGhost box, or take a picture to ask your box about.";
 				INFOPLIST_FILE = LocalGhost/Info.plist;
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record a voice note or ask a question aloud. It goes to your LocalGhost box, which works out the words.";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "Keep a trail of where you have been for your LocalGhost box, when you turn it on in SYNC. It goes to your box and nowhere else.";
@@ -1303,7 +1335,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = LocalGhost;
-				INFOPLIST_KEY_NSCameraUsageDescription = "Scan the enrolment QR shown by your LocalGhost box.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Scan the enrolment QR shown by your LocalGhost box, or take a picture to ask your box about.";
 				INFOPLIST_FILE = LocalGhost/Info.plist;
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record a voice note or ask a question aloud. It goes to your LocalGhost box, which works out the words.";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "Keep a trail of where you have been for your LocalGhost box, when you turn it on in SYNC. It goes to your box and nowhere else.";

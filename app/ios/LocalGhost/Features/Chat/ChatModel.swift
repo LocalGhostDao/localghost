@@ -61,6 +61,8 @@ nonisolated struct ChatMessage: Identifiable, Sendable, Equatable {
   var steps: [String]
   var state: ChatMessageState
   let timestamp: Int64
+  /// The picture that went with a question, while the chat is open. The box keeps none.
+  var picture: Data? = nil
 
   static func local(role: ChatRole, text: String, timestamp: Int64) -> Self {
     Self(
@@ -106,6 +108,7 @@ final class ChatModel {
   private(set) var thinking: ChatThinking
   private(set) var answerLength: ChatAnswerLength
   private(set) var conversationErrorMessage: String?
+  private(set) var webMode: ChatWebMode
 
   var canSend: Bool { !streaming && !watchingWriting }
   var isGenerating: Bool { streaming || watchingWriting }
@@ -115,6 +118,9 @@ final class ChatModel {
 
   private let makeClient: ClientFactory
   private let preferences: UserDefaults
+  private let web: (any WebSearching)?
+  private let engine: @MainActor () -> WebEngine
+  private let position: @MainActor () -> HomeLocation?
   private var streamTask: Task<Void, Never>?
   private var writingTask: Task<Void, Never>?
   private var stopTasks: [UUID: Task<Void, Never>] = [:]
@@ -127,10 +133,17 @@ final class ChatModel {
 
   init(
     client: @escaping ClientFactory,
-    preferences: UserDefaults = .standard
+    preferences: UserDefaults = .standard,
+    web: (any WebSearching)? = nil,
+    engine: @escaping @MainActor () -> WebEngine = { WebEngine() },
+    position: @escaping @MainActor () -> HomeLocation? = { nil }
   ) {
     makeClient = client
     self.preferences = preferences
+    self.web = web
+    self.engine = engine
+    self.position = position
+    webMode = ChatWebMode(rawValue: preferences.string(forKey: "chat.web") ?? "") ?? .auto
     thinking = ChatThinking(rawValue: preferences.string(forKey: "chat.thinking") ?? "") ?? .direct
     answerLength = ChatAnswerLength(
       rawValue: preferences.string(forKey: Self.answerLengthKey) ?? ""
@@ -302,13 +315,18 @@ final class ChatModel {
     preferences.set(value.rawValue, forKey: Self.answerLengthKey)
   }
 
+  func setWebMode(_ value: ChatWebMode) {
+    webMode = value
+    preferences.set(value.rawValue, forKey: "chat.web")
+  }
+
   func setThinking(_ value: ChatThinking) {
     thinking = value
     preferences.set(value.rawValue, forKey: "chat.thinking")
   }
 
   @discardableResult
-  func send(_ rawPrompt: String) -> Bool {
+  func send(_ rawPrompt: String, picture: Data? = nil) -> Bool {
     let prompt = rawPrompt.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !prompt.isEmpty else { return false }
     if streaming || watchingWriting { cancelVisibleGenerationForReplacement() }
@@ -323,13 +341,16 @@ final class ChatModel {
       )
     }
     let now = Int64(Date().timeIntervalSince1970 * 1_000)
-    messages.append(.local(role: .user, text: prompt, timestamp: now))
+    let earlier = messages.filter { $0.role == .user }.map(\.text)
+    var question = ChatMessage.local(role: .user, text: prompt, timestamp: now)
+    question.picture = picture
+    messages.append(question)
     var answer = ChatMessage.local(role: .assistant, text: "", timestamp: now + 1)
     answer.status = "retrieving from index…"
     answer.state = .writing
     messages.append(answer)
     let answerID = answer.id
-    let request = ChatRequest(
+    var request = ChatRequest(
       prompt: prompt,
       think: thinking.rawValue,
       incognito: incognito,
@@ -337,12 +358,15 @@ final class ChatModel {
       history: prior,
       length: answerLength.rawValue
     )
+    request.imageB64 = picture?.base64EncodedString()
+    request.here = position().map { ChatRequest.Here(lat: $0.latitude, lon: $0.longitude) }
+    let asked = request
     streaming = true
     errorMessage = nil
     lastTouchedAt = Date()
     tailRevision += 1
     streamTask = Task { [weak self] in
-      await self?.runStream(request, answerID: answerID, generation: generation)
+      await self?.runStream(asked, earlier: earlier, answerID: answerID, generation: generation)
     }
     return true
   }
@@ -451,20 +475,53 @@ final class ChatModel {
     tailRevision += 1
   }
 
-  private func runStream(_ request: ChatRequest, answerID: String, generation: Int) async {
+  private func runStream(_ asked: ChatRequest, earlier: [String], answerID: String, generation: Int) async {
+    var request = asked
     var sawDone = false
     do {
       let client = try makeClient()
-      for try await event in client.streamChat(request) {
-        try Task.checkCancellation()
-        guard generation == streamGeneration else { return }
-        apply(event, to: answerID)
-        if event == .done {
-          sawDone = true
-          break
-        }
-      }
+      let depth = WebDepth(answerLength), engine = engine()
+      let (hits, decision) = await lookUp(asked, earlier: earlier, client: client, depth: depth, engine: engine, answerID: answerID, generation: generation)
       guard generation == streamGeneration else { return }
+      var found = hits
+      if let decision, decision.search {
+        request.round = 1
+        request.web = found.isEmpty ? nil : found
+        request.need = decision.need.isEmpty ? nil : String(decision.need.prefix(400))
+        // the deep search ran every search already: nothing is left for a second round
+        request.spare = depth == .deep || decision.spare.isEmpty ? nil : decision.spare
+      }
+      while true {
+        var more: [String]?
+        sawDone = false
+        for try await event in client.streamChat(request) {
+          try Task.checkCancellation()
+          guard generation == streamGeneration else { return }
+          if case .more(let queries, _) = event, request.round == 1, web != nil {
+            more = QueryGuard.filter(queries)
+            tell("the box read the findings and wants more: \(queries.joined(separator: " · "))", answerID)
+            continue
+          }
+          apply(event, to: answerID)
+          if event == .done {
+            sawDone = true
+            break
+          }
+        }
+        guard generation == streamGeneration else { return }
+        guard let more, let web, let decision else { break }
+        // once, never a loop: the second round's findings beside the first's
+        let second = more.isEmpty ? [] : await web.search(
+          decision.question, queries: more, need: decision.need, all: true, subject: "", depth: depth, engine: engine
+        )
+        guard generation == streamGeneration else { return }
+        found = WebSearch.merge(found, second)
+        show(found, on: answerID)
+        tell("\(second.count) more found, asking your box again…", answerID)
+        request.web = found.isEmpty ? nil : found
+        request.spare = nil
+        request.round = 2
+      }
       finishStream(answerID: answerID, clean: sawDone)
       await refreshRecents()
     } catch is CancellationError {
@@ -472,6 +529,60 @@ final class ChatModel {
     } catch {
       guard generation == streamGeneration else { return }
       failStream(answerID: answerID, error: error)
+    }
+  }
+
+  /// The box says what the question needs, this phone looks it up. Nothing leaves when the web is
+  /// off, when the box holds the answer itself, or when the searches would carry the person's own
+  /// details; every search is shown before it goes and stays in the trail under the answer.
+  private func lookUp(
+    _ asked: ChatRequest, earlier: [String], client: any ChatCalling, depth: WebDepth, engine: WebEngine, answerID: String, generation: Int
+  ) async -> ([WebHit], WebDecision?) {
+    guard let web else { return ([], nil) }
+    let mode = webMode, length = answerLength
+    var plan: ChatPlan?
+    if WebWords.shouldAskPlan(mode, asked.prompt) {
+      tell("asking your box what to look for…", answerID)
+      let turns = asked.history.suffix(4).map { ChatHistoryTurn(role: $0.role, content: String($0.content.prefix(600))) }
+      plan = (try? await client.planChat(prompt: String(asked.prompt.prefix(4000)), history: turns))?.plan
+      guard generation == streamGeneration else { return ([], nil) }
+    }
+    var decision = WebDecision.make(mode: mode, length: length, question: asked.prompt, earlier: earlier, plan: plan)
+    decision.spare = plan?.spare ?? []
+    for note in decision.notes { tell(note, answerID) }
+    guard decision.search else {
+      tell("asking your box…", answerID)
+      return ([], decision)
+    }
+    tell("searching the web on this phone" + (engine.brave ? " (Brave)" : "") + (decision.need.isEmpty ? "" : " for: \(decision.need)") + "…", answerID)
+    let queries = depth == .deep ? plan?.queries ?? [] : plan?.first ?? []
+    if !queries.isEmpty { tell("searches: " + queries.joined(separator: "  ·  "), answerID) }
+    let hits = await web.search(
+      decision.question, queries: queries, need: decision.need, all: depth == .deep,
+      subject: plan.flatMap { $0.queries.count > 2 ? $0.queries[2] : nil } ?? "", depth: depth, engine: engine
+    )
+    guard generation == streamGeneration else { return ([], nil) }
+    show(hits, on: answerID)
+    let read = hits.count { !$0.paragraphs.isEmpty || !$0.excerpt.isEmpty }
+    tell(hits.isEmpty ? "nothing found on the web, asking your box…" : "\(hits.count) found, \(read) read on this phone, asking your box…", answerID)
+    return (hits, decision)
+  }
+
+  /// What is happening right now, in the answer's place, and a line of its trail.
+  private func tell(_ words: String, _ answerID: String) {
+    guard let index = messages.firstIndex(where: { $0.id == answerID }) else { return }
+    appendStep(words, at: index)
+    if messages[index].text.isEmpty { messages[index].status = words }
+    tailRevision += 1
+  }
+
+  private func show(_ hits: [WebHit], on answerID: String) {
+    guard let index = messages.firstIndex(where: { $0.id == answerID }) else { return }
+    messages[index].sources = hits.enumerated().map { i, hit in
+      ChatSource(
+        n: i + 1, title: hit.title, url: hit.url, kind: hit.kind, snippet: hit.snippet, excerpt: hit.excerpt,
+        source: hit.source, published: hit.published
+      )
     }
   }
 
@@ -502,7 +613,7 @@ final class ChatModel {
       let line = "the box asked for another web search\(suffix): \(queries.joined(separator: " · "))"
       appendStep(line, at: index)
       messages[index].status = ""
-      messages[index].text = "This answer needs another web search, which is not available on iOS yet."
+      messages[index].text = "The box asked for another web search, and this answer had none left. Ask again, or for a long answer."
       messages[index].state = .failed
     case .done:
       break
