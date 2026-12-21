@@ -119,6 +119,8 @@ struct AppShellView: View {
   @State private var deviceDataModel: DeviceDataModel
   @State private var backgroundModel = BackgroundModel()
   @State private var healthModel: HealthModel
+  @State private var mapModel: MapModel
+  @State private var mapDay = ""
 
   let preferences: AppPreferences
 
@@ -153,6 +155,12 @@ struct AppShellView: View {
     _wikiModel = State(initialValue: WikiModel(client: { try boxModel.authenticatedClient() }))
     _syncModel = State(initialValue: PhotoSyncModel(client: { try boxModel.authenticatedClient() }))
     _healthModel = State(initialValue: HealthModel(client: { try boxModel.authenticatedClient() }))
+    let trail = TrailRecorder.shared
+    _mapModel = State(initialValue: MapModel(
+      client: { try boxModel.authenticatedClient() },
+      waitingPoints: { trail.points }, forgetPoints: { trail.forget($0) },
+      sendTrail: { await trail.send(client: { try boxModel.authenticatedClient() }) }
+    ))
     _deviceDataModel = State(initialValue: DeviceDataModel(
       client: { try boxModel.authenticatedClient() },
       device: { (try? boxModel.settingsSnapshot())?.deviceName ?? "iPhone" }
@@ -362,6 +370,10 @@ struct AppShellView: View {
         CheckInView(client: client, onOpenDay: { homeDetail = .day($0) })
       case .health:
         HealthStatsView(client: client, onOpenDay: { homeDetail = .day($0) }, onSync: { select(.sync) })
+      case .map:
+        GhostMapView(
+          model: mapModel, day: mapDay, images: frameImages, client: client, onOpenDay: { homeDetail = .day($0) }
+        )
       case .mail:
         MailView(open: openMail, client: client).id(openMail)
       case .shadow:
@@ -450,7 +462,9 @@ struct AppShellView: View {
     case .nowhere, .notifications: select(.notifications)
     case .status: select(.boxStatus)
     case .checkIn: select(.checkIn)
-    case .map: select(.map)
+    case .map(let day):
+      select(.map)
+      mapDay = day
     case .memories: openHomeLink(.memories)
     case .memory(let id): openHomeLink(.memory(id))
     case .mail(let id):
@@ -468,6 +482,7 @@ struct AppShellView: View {
 
   private func select(_ newDestination: AppDestination) {
     homeDetail = nil
+    mapDay = ""
     openMail = 0
     openShadow = ""
     verifying = false
