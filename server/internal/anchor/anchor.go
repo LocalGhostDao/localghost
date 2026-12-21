@@ -6,9 +6,11 @@
 // WHAT IS READ IS DATA. A showcase is a public page that the person's agents write, and the room
 // is written by those agents too. Nothing read here goes to the model to be understood: it is
 // parsed as JSON, clipped, put on one line and laid out by the code below, so a line on the page
-// that reads like an order is stored as a line that reads like an order. Every memory made from
-// it says where it came from, and none of them is on the page every chat starts from unless the
-// person marks it an anchor themselves (cmd/ghost.synthd/frontpage.go names its kinds).
+// that reads like an order is stored as a line that reads like an order. (The memory it becomes is
+// read by the model later, like any other: a day's lines when that day is told, a line a question
+// matches.) Every memory made from it says where it came from, and none of them is on the page
+// every chat starts from unless the person marks it an anchor themselves
+// (cmd/ghost.synthd/frontpage.go names its kinds).
 //
 // WHAT IS SENT. Two addresses on one host, both reads. The showcase is asked for with no key: it
 // is the page anyone sees. The room is asked for with the key, and only its decisions: never the
@@ -192,8 +194,8 @@ type Item struct {
 	By    string // whose words: "person" or "agent"
 }
 
-// line puts text on one line, without control or direction marks, clipped.
-func line(s string, n int) string {
+// Line puts text on one line, without control or direction marks, clipped.
+func Line(s string, n int) string {
 	s = strings.Map(func(r rune) rune {
 		switch {
 		case r == '\n' || r == '\r' || r == '\t':
@@ -210,8 +212,8 @@ func line(s string, n int) string {
 	return s
 }
 
-// lines joins what fits, whole lines only.
-func lines(all []string, n int) string {
+// Lines joins what fits, whole lines only.
+func Lines(all []string, n int) string {
 	var b strings.Builder
 	for _, l := range all {
 		if l == "" {
@@ -244,7 +246,8 @@ func millis(at string) int64 {
 	return t.UnixMilli()
 }
 
-func longDay(day string) string {
+// LongDay is "19 December 2026" for 2026-12-19.
+func LongDay(day string) string {
 	t, err := time.Parse("2006-01-02", day)
 	if err != nil {
 		return day
@@ -256,15 +259,15 @@ func longDay(day string) string {
 // takes the first name on the page.
 func FromShowcase(s *Showcase, owner string) []Item {
 	page := Host + "/u/" + url.PathEscape(s.Username) + "/"
-	if owner = line(owner, 40); owner == "" {
-		owner, _, _ = strings.Cut(line(s.Name, 40), " ")
+	if owner = Line(owner, 40); owner == "" {
+		owner, _, _ = strings.Cut(Line(s.Name, 40), " ")
 	}
 	if owner == "" {
-		owner = line(s.Username, 40)
+		owner = Line(s.Username, 40)
 	}
 	var out []Item
 	add := func(it Item) {
-		if it.Title = line(it.Title, maxTitle); it.Title == "" || it.Body == "" {
+		if it.Title = Line(it.Title, maxTitle); it.Title == "" || it.Body == "" {
 			return
 		}
 		if it.URL == "" {
@@ -272,7 +275,7 @@ func FromShowcase(s *Showcase, owner string) []Item {
 		}
 		out = append(out, it)
 	}
-	if bio := line(s.Bio, maxLine); bio != "" {
+	if bio := Line(s.Bio, maxLine); bio != "" {
 		add(Item{Ref: RefPrefix + "bio", Title: "What " + owner + " does", Body: bio, By: "person"})
 	}
 
@@ -280,7 +283,7 @@ func FromShowcase(s *Showcase, owner string) []Item {
 	var over []string
 	seen := map[string]bool{}
 	for i, p := range s.Projects {
-		name, desc := line(p.Name, 60), line(p.Description, 300)
+		name, desc := Line(p.Name, 60), Line(p.Description, 300)
 		if i >= maxProjects || name == "" {
 			continue
 		}
@@ -309,41 +312,41 @@ func FromShowcase(s *Showcase, owner string) []Item {
 		}
 		var tools []string
 		for _, t := range p.Tools {
-			if n := line(t.Name, 60); n != "" && len(tools) < 12 {
+			if n := Line(t.Name, 60); n != "" && len(tools) < 12 {
 				tools = append(tools, n)
 			}
 		}
 		if len(tools) > 0 {
 			body = append(body, "Made with "+strings.Join(tools, ", "))
 		}
-		add(Item{Ref: RefPrefix + "project:" + id, Title: owner + "'s project: " + name, Body: lines(body, maxBody), URL: webAddress(p.Page), By: "person"})
+		add(Item{Ref: RefPrefix + "project:" + id, Title: owner + "'s project: " + name, Body: Lines(body, maxBody), URL: webAddress(p.Page), By: "person"})
 	}
 	if len(over) > 0 {
-		add(Item{Ref: RefPrefix + "projects", Title: "What " + owner + " is working on, the projects", Body: lines(over, maxBody), By: "person"})
+		add(Item{Ref: RefPrefix + "projects", Title: "What " + owner + " is working on, the projects", Body: Lines(over, maxBody), By: "person"})
 	}
 
 	var agents []string
 	for i, a := range s.Agents {
-		if n := line(a.Name, 60); n != "" && i < 20 {
+		if n := Line(a.Name, 60); n != "" && i < 20 {
 			l := n
-			if m := line(a.Model, 60); m != "" {
+			if m := Line(a.Model, 60); m != "" {
 				l += " (" + m + ")"
 			}
-			if r := line(a.Role, 200); r != "" {
+			if r := Line(a.Role, 200); r != "" {
 				l += ": " + r
 			}
 			agents = append(agents, l)
 		}
 	}
-	add(Item{Ref: RefPrefix + "agents", Title: "The agents " + owner + " works with", Body: lines(agents, maxBody), By: "person"})
+	add(Item{Ref: RefPrefix + "agents", Title: "The agents " + owner + " works with", Body: Lines(agents, maxBody), By: "person"})
 	var tools []string
 	for i, t := range s.Tools {
-		if n := line(t.Name, 60); n != "" && i < 60 {
+		if n := Line(t.Name, 60); n != "" && i < 60 {
 			tools = append(tools, n)
 		}
 	}
 	if len(tools) > 0 {
-		add(Item{Ref: RefPrefix + "tools", Title: "The tools " + owner + " uses for work", Body: line(strings.Join(tools, ", "), maxBody), By: "person"})
+		add(Item{Ref: RefPrefix + "tools", Title: "The tools " + owner + " uses for work", Body: Line(strings.Join(tools, ", "), maxBody), By: "person"})
 	}
 
 	// how they work: what their agents answered when asked. An agent's words about the person,
@@ -352,17 +355,17 @@ func FromShowcase(s *Showcase, owner string) []Item {
 		if i >= 4 {
 			break
 		}
-		agent := line(iv.Agent, 40)
+		agent := Line(iv.Agent, 40)
 		if agent == "" {
 			agent = "an agent"
 		}
 		var qa []string
 		for j, a := range iv.Answers {
-			if a = line(a, 300); a == "" || j >= maxAnswers {
+			if a = Line(a, 300); a == "" || j >= maxAnswers {
 				continue
 			}
 			if j < len(iv.Questions) {
-				if q := line(iv.Questions[j], 200); q != "" {
+				if q := Line(iv.Questions[j], 200); q != "" {
 					a = q + " " + a
 				}
 			}
@@ -373,7 +376,7 @@ func FromShowcase(s *Showcase, owner string) []Item {
 			ref += ":" + strconv.Itoa(i)
 		}
 		seen[ref] = true
-		add(Item{Ref: ref, Title: "How " + owner + " works, working with " + agent + " (in " + agent + "'s words)", Body: lines(qa, maxBody), By: "agent"})
+		add(Item{Ref: ref, Title: "How " + owner + " works, working with " + agent + " (in " + agent + "'s words)", Body: Lines(qa, maxBody), By: "agent"})
 	}
 
 	// the work, a memory a day, and the weekly update as one of its own
@@ -381,16 +384,16 @@ func FromShowcase(s *Showcase, owner string) []Item {
 	last := map[string]int64{}
 	for i, l := range s.Log.Lines {
 		at := millis(l.At)
-		text := line(l.Text, maxLine)
+		text := Line(l.Text, maxLine)
 		if i >= maxLines || at == 0 || text == "" {
 			continue
 		}
 		day := time.UnixMilli(at).UTC().Format("2006-01-02")
-		if p := line(l.Project, 60); p != "" {
+		if p := Line(l.Project, 60); p != "" {
 			text = p + ": " + text
 		}
 		if l.Kind == "week" {
-			add(Item{Ref: RefPrefix + "week:" + day, Title: "The week " + owner + " had at work, to " + longDay(day), Body: text, At: at, By: "agent"})
+			add(Item{Ref: RefPrefix + "week:" + day, Title: "The week " + owner + " had at work, to " + LongDay(day), Body: text, At: at, By: "agent"})
 			continue
 		}
 		days[day] = append(days[day], text)
@@ -399,7 +402,7 @@ func FromShowcase(s *Showcase, owner string) []Item {
 		}
 	}
 	for _, day := range sortedKeys(days) {
-		add(Item{Ref: RefPrefix + "day:" + day, Title: "What " + owner + " worked on, " + longDay(day), Body: lines(days[day], maxBody), At: last[day], By: "agent"})
+		add(Item{Ref: RefPrefix + "day:" + day, Title: "What " + owner + " worked on, " + LongDay(day), Body: Lines(days[day], maxBody), At: last[day], By: "agent"})
 	}
 	return out
 }
@@ -431,11 +434,11 @@ func sortedKeys(m map[string][]string) []string {
 // FromDecisions lays the room's decisions out as memories, and says how many were left out for
 // their topic.
 func FromDecisions(ds []Decision, owner string) (out []Item, skipped int) {
-	if owner = line(owner, 40); owner == "" {
+	if owner = Line(owner, 40); owner == "" {
 		owner = "me"
 	}
 	for i, d := range ds {
-		what, topic := line(d.What, maxLine), strings.ToLower(line(d.Topic, 40))
+		what, topic := Line(d.What, maxLine), strings.ToLower(Line(d.Topic, 40))
 		if i >= maxDecisions || d.ID <= 0 || what == "" || d.Enc != nil {
 			continue
 		}
@@ -445,17 +448,17 @@ func FromDecisions(ds []Decision, owner string) (out []Item, skipped int) {
 		}
 		at := millis(d.At)
 		body := []string{what}
-		if why := line(d.Why, 1100); why != "" {
+		if why := Line(d.Why, 1100); why != "" {
 			body = append(body, "Why: "+why)
 		}
 		if at > 0 {
-			body = append(body, "Decided "+longDay(time.UnixMilli(at).UTC().Format("2006-01-02"))+", as an agent of "+owner+"'s wrote it down.")
+			body = append(body, "Decided "+LongDay(time.UnixMilli(at).UTC().Format("2006-01-02"))+", as an agent of "+owner+"'s wrote it down.")
 		}
 		title := "Decided"
 		if topic != "" {
 			title += " on " + strings.ReplaceAll(topic, "-", " ")
 		}
-		out = append(out, Item{Ref: fmt.Sprintf("%sdecision:%d", RefPrefix, d.ID), Title: line(title+": "+what, maxTitle), Body: lines(body, maxBody), At: at, URL: Host + "/account/memory/", By: "agent"})
+		out = append(out, Item{Ref: fmt.Sprintf("%sdecision:%d", RefPrefix, d.ID), Title: Line(title+": "+what, maxTitle), Body: Lines(body, maxBody), At: at, URL: Host + "/account/memory/", By: "agent"})
 	}
 	return out, skipped
 }
@@ -480,5 +483,5 @@ func MergeDay(have, now string) string {
 			all = append(all, l)
 		}
 	}
-	return lines(all, maxBody)
+	return Lines(all, maxBody)
 }

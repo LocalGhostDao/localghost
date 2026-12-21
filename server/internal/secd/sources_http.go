@@ -169,7 +169,7 @@ func (s *Server) sources(mount, runDir string) []sourceDoc {
 		return ch
 	}
 	wikiCh, newsCh, feedsCh, weatherCh := ask("ghost.synthd", "wiki"), ask("ghost.synthd", "news"), ask("ghost.tallyd", "feeds"), ask("ghost.tallyd", "weather")
-	anchorCh := ask("ghost.synthd", "anchor")
+	anchorCh, githubCh := ask("ghost.synthd", "anchor"), ask("ghost.synthd", "github")
 
 	// WIKIPEDIA, from synthd
 	wikiA := <-wikiCh
@@ -431,9 +431,12 @@ func (s *Server) sources(mount, runDir string) []sourceDoc {
 	}
 	out = append(out, d)
 
-	// THE PERSON'S OWN WORK, from their Anchor Terminal account, once they link it (synthd)
+	// THE PERSON'S OWN WORK, from their Anchor Terminal account and their public commits, once
+	// they link them (synthd)
 	an := <-anchorCh
 	out = append(out, anchorSource(an.m, an.ok, time.Now()))
+	gh := <-githubCh
+	out = append(out, githubSource(gh.m, gh.ok, time.Now()))
 	return out
 }
 

@@ -1022,6 +1022,10 @@ func main() {
 		// rates: the box's market numbers (ghost.tallyd's), and convert amount= from= to=.
 		// anchor: the person's Anchor Terminal account, linked, read now or unlinked (anchor.go)
 		ctl.Handle("anchor", anchorCtl(mount, lg))
+		// recall: what a question finds by meaning, with the scores (meaning.go)
+		ctl.Handle("recall", recallCtl(mount, runDir))
+		// github: the person's public commits, the same way (github.go)
+		ctl.Handle("github", githubCtl(mount, lg))
 		// wiki: the box's own Wikipedia, and a title's lead (wikipedia.go)
 		ctl.Handle("wiki", wikiCtl)
 		// consolidate: what belongs together, together (consolidate.go). Without arguments, the
@@ -1161,8 +1165,9 @@ func main() {
 		go distillLoop(ctx, mountDir, runDir, lg)
 		// THE NEWS (news.go): the phone's feed bytes in, stories and two digests a day out
 		go newsLoop(ctx, mountDir, runDir, newsProduce, lg)
-		// WHAT I WORK ON (anchor.go): the person's Anchor Terminal account, once they link it
-		go anchorLoop(ctx, mountDir, lg)
+		// WHAT I WORK ON (anchor.go, github.go): the person's Anchor Terminal account and their
+		// public commits, once they link them
+		go workLoop(ctx, mountDir, lg)
 		// WIKIPEDIA (wikipedia.go): the mirror's file into the database, a slice a minute
 		go wikiImportLoop(ctx, mountDir, lg)
 	}
@@ -1209,6 +1214,8 @@ type ctxItem struct {
 	// max is the item's own cap on what the model sees, when its source's usual one is too
 	// small (the long answer's Wikipedia); 0 for the usual (sanitize)
 	max int
+	// mem is the memory it was made from, 0 for anything else
+	mem int64
 }
 
 // chatReply is the chat command's wire shape: the answer plus the transparency record.
@@ -1293,6 +1300,9 @@ func gatherContextFor(runDir, prompt string, l chatLength) []ctxItem {
 		}
 	}
 	out = append(out, wiki...)
+	// WHAT THE PERSON DECIDED, when the question comes close to it (meaning.go): last, next to the
+	// question, and outside the cap like the facts
+	out = withDecision(out, decisionItems(chatStore(filepath.Dir(runDir)), embedOn(runDir), prompt))
 	if len(out) > 0 {
 		slog.Info("context injected into chat", "fn", "gatherContext", "items", len(out))
 	}
@@ -1314,6 +1324,9 @@ func chatSteps(items []ctxItem, web []webHit, webNote string) []string {
 	for _, it := range items {
 		switch it.Source {
 		case "web":
+			continue
+		case "decision":
+			steps = append(steps, "close to something you decided"+onDate(it.When)+": "+clip(it.Snippet, 90))
 			continue
 		case "wikipedia":
 			if t, _, ok := strings.Cut(it.Snippet, ":"); ok {
@@ -1375,6 +1388,13 @@ func chatSteps(items []ctxItem, web []webHit, webNote string) []string {
 	return steps
 }
 
+func onDate(when string) string {
+	if when == "" {
+		return ""
+	}
+	return " on " + anchor.LongDay(when)
+}
+
 func plural2(n int, one, many string) string {
 	if n == 1 {
 		return one
@@ -1417,7 +1437,7 @@ func formatContext(items []ctxItem) string {
 	}
 	var b strings.Builder
 	b.WriteString("Context from my archive (found automatically, may be irrelevant):")
-	wrote := false
+	wrote, rule := false, false
 	for _, it := range items {
 		wrote = true
 		when := ""
@@ -1425,6 +1445,10 @@ func formatContext(items []ctxItem) string {
 			when = it.When + ", "
 		}
 		b.WriteString("\n- [" + when + it.Source + "] " + it.Snippet)
+		rule = rule || it.Source == "decision"
+	}
+	if rule {
+		b.WriteString("\n" + decisionRule)
 	}
 	if !wrote {
 		return ""
@@ -1899,6 +1923,12 @@ func distillLoop(ctx context.Context, mount, runDir string, lg *slog.Logger) {
 		} else if changed > 0 {
 			did["links"] = changed
 		}
+		// WHAT THEY MEAN (meaning.go), over the words as this pass left them
+		if vn, verr := meaningPass(db, embedOn(runDir), lg); verr != nil {
+			lg.Warn("meaning pass failed", "fn", "distillLoop", "err", verr)
+		} else if vn > 0 {
+			did["meaning"] = vn
+		}
 		// and what Box Status shows of this daemon: the pass, the Wikipedia file, the consolidation
 		if serr := hw.SaveSynthStatus(db, hw.SynthStatus{At: time.Now().Unix(), Pass: did, Wiki: wikiStatus(), ConsolidatedDay: setting(db, consolidateKey)}); serr != nil {
 			lg.Warn("status not written", "fn", "distillLoop", "err", serr)
@@ -2020,8 +2050,8 @@ var memDB *poltergres.ReadWrite
 // simply the newer. Then ONE HOP OUT: the best match brings its heaviest neighbour (links.go),
 // so a question about a person can come with the trip they were on, and a question about a day
 // with who was there, though the question named neither. Three at most: memories season the
-// chat, they do not flood it. Matching is by word (the emb column is still empty), which is
-// enough for "what did I decide about the boat" to find the boat.
+// chat, they do not flood it. The words find "what did I decide about the boat"; what shares no
+// word with the question is found by its meaning, beside them (meaning.go).
 //
 // What was matched is TOUCHED: the person asked about it, so it and its neighbourhood are warm
 // again. The neighbour brought along is not: it was not asked for.
@@ -2045,7 +2075,11 @@ func memoriesSourceN(runDir, prompt string, n int) []ctxItem {
 		memDB = poltergres.NewReadWrite(hw.SocketForMount(mount), cfg.Postgres.Port,
 			cfg.Postgres.RWUser, cfg.Postgres.RWPass, cfg.Postgres.Name)
 	}
-	out, err := memoriesForN(memDB, terms, time.Now().UnixMilli(), n)
+	var close []memCand
+	if all, floor, asked := allNear(memDB, embedOn(runDir), prompt); asked {
+		close = memoriesByID(memDB, closest(all, floor, meaningNear))
+	}
+	out, err := memoriesByBoth(memDB, terms, close, time.Now().UnixMilli(), n)
 	if err != nil {
 		memDB = nil
 		return nil
@@ -2057,12 +2091,38 @@ func memoriesSourceN(runDir, prompt string, n int) []ctxItem {
 type memCand struct {
 	id       int64
 	kind     string
+	ref      string
 	title    string
 	body     string
 	created  int64
 	anchored bool
 	hits     int
 	weight   float64
+	sim      float64 // how close to the question by meaning, 0 when it was not found that way
+}
+
+// memCols and memCandOf are a memory as a match reads it.
+const memCols = "id, title, body, created_at, (anchored_at IS NOT NULL), kind, source_ref"
+
+func memCandOf(v []*string) (memCand, bool) {
+	if len(v) < 7 || v[0] == nil || v[1] == nil {
+		return memCand{}, false
+	}
+	c := memCand{title: *v[1], body: str(v[2]), anchored: str(v[4]) == "t", kind: str(v[5]), ref: str(v[6])}
+	c.id, _ = strconv.ParseInt(*v[0], 10, 64)
+	c.created, _ = strconv.ParseInt(str(v[3]), 10, 64)
+	return c, true
+}
+
+// count is how many of the question's words the memory holds.
+func (c *memCand) count(terms []string) {
+	low := strings.ToLower(c.title + " " + c.body)
+	c.hits = 0
+	for _, t := range terms {
+		if strings.Contains(low, t) {
+			c.hits++
+		}
+	}
 }
 
 // rankMemories orders the matches (pure, for the tests): the most words matched first, then the
@@ -2125,10 +2185,10 @@ func workSnippet(title, body string, terms []string) string {
 
 // memItem is a matched memory as the prompt and the trail have it.
 func memItem(c memCand, terms []string, why string, score float64) ctxItem {
-	it := ctxItem{When: memWhen(c.created), Source: "memory", Snippet: memSnippet(c.title, c.body), Why: why, Score: score}
+	it := ctxItem{When: memWhen(c.created), Source: "memory", Snippet: memSnippet(c.title, c.body), Why: why, Score: score, mem: c.id}
 	if c.kind == anchor.Kind {
 		it.Snippet, it.max = workSnippet(c.title, c.body, terms), workMax*4 // characters above, bytes in sanitize
-		it.Why += " , read from your Anchor Terminal account"
+		it.Why += " , " + workSource(c.ref)
 	}
 	return it
 }
@@ -2148,12 +2208,18 @@ func memoriesFor(db *poltergres.ReadWrite, terms []string, nowMs int64) ([]ctxIt
 
 // memoriesForN is memoriesFor with the number of best matches (at least one).
 func memoriesForN(db *poltergres.ReadWrite, terms []string, nowMs int64, top int) ([]ctxItem, error) {
+	return memoriesByBoth(db, terms, nil, nowMs, top)
+}
+
+// memoriesByBoth is the best matches by the question's words and by its meaning (close, the
+// nearest first; none when the embedder is not there), and the best one's heaviest neighbour.
+func memoriesByBoth(db *poltergres.ReadWrite, terms []string, close []memCand, nowMs int64, top int) ([]ctxItem, error) {
 	if top < 1 {
 		top = 1
 	}
 	var sb strings.Builder
 	args := make([]any, 0, len(terms))
-	sb.WriteString("SELECT id, title, body, created_at, (anchored_at IS NOT NULL), kind FROM memories WHERE NOT tombstoned AND (meta IS NULL OR NOT jsonb_exists(meta, 'doubt')) AND (")
+	sb.WriteString("SELECT " + memCols + " FROM memories WHERE NOT tombstoned AND (meta IS NULL OR NOT jsonb_exists(meta, 'doubt')) AND (")
 	for i, t := range terms {
 		if i > 0 {
 			sb.WriteString(" OR ")
@@ -2171,18 +2237,11 @@ func memoriesForN(db *poltergres.ReadWrite, terms []string, nowMs int64, top int
 	cands := make([]memCand, 0, len(rows.Vals))
 	ids := make([]int64, 0, len(rows.Vals))
 	for _, v := range rows.Vals {
-		if len(v) < 6 || v[0] == nil || v[1] == nil {
+		c, ok := memCandOf(v)
+		if !ok {
 			continue
 		}
-		c := memCand{title: *v[1], body: str(v[2]), anchored: str(v[4]) == "t", kind: str(v[5])}
-		c.id, _ = strconv.ParseInt(*v[0], 10, 64)
-		c.created, _ = strconv.ParseInt(str(v[3]), 10, 64)
-		low := strings.ToLower(c.title + " " + c.body)
-		for _, t := range terms {
-			if strings.Contains(low, t) {
-				c.hits++
-			}
-		}
+		c.count(terms)
 		cands = append(cands, c)
 		ids = append(ids, c.id)
 	}
@@ -2192,7 +2251,10 @@ func memoriesForN(db *poltergres.ReadWrite, terms []string, nowMs int64, top int
 			cands[i].weight = w[cands[i].id]
 		}
 	}
-	ranked := rankMemories(cands)
+	for i := range close {
+		close[i].count(terms)
+	}
+	ranked := fuseMemories(rankMemories(cands), close)
 	if len(ranked) > top {
 		ranked = ranked[:top]
 	}
@@ -2200,10 +2262,15 @@ func memoriesForN(db *poltergres.ReadWrite, terms []string, nowMs int64, top int
 	touched := make([]string, 0, top)
 	for _, c := range ranked {
 		why := "remembered , matched " + strconv.Itoa(c.hits) + " of your words"
+		if c.sim > 0 {
+			if why += " and close to what you mean"; c.hits == 0 {
+				why = "remembered , close to what you mean, though it shares none of your words"
+			}
+		}
 		if c.anchored {
 			why += " , one you marked as an anchor"
 		}
-		out = append(out, memItem(c, terms, why, float64(c.hits)/float64(len(terms))))
+		out = append(out, memItem(c, terms, why, max(float64(c.hits)/float64(len(terms)), c.sim)))
 		touched = append(touched, strconv.FormatInt(c.id, 10))
 	}
 	if len(ranked) == 0 {
@@ -2253,7 +2320,7 @@ func heaviestNeighbour(db *poltergres.ReadWrite, id int64, already []string, now
 	if len(others) == 0 {
 		return neighbour{}, false
 	}
-	rows, err := db.Query(`SELECT id, title, body, created_at, id::text, kind FROM memories
+	rows, err := db.Query(`SELECT `+memCols+` FROM memories
 		WHERE id = ANY($1::bigint[]) AND NOT tombstoned AND (meta IS NULL OR NOT jsonb_exists(meta, 'doubt'))
 		ORDER BY created_at DESC LIMIT 60`, "{"+strings.Join(others, ",")+"}")
 	if err != nil || len(rows.Vals) == 0 {
@@ -2262,13 +2329,11 @@ func heaviestNeighbour(db *poltergres.ReadWrite, id int64, already []string, now
 	ns := make([]neighbour, 0, len(rows.Vals))
 	ids := make([]int64, 0, len(rows.Vals))
 	for _, v := range rows.Vals {
-		if len(v) < 6 || v[0] == nil || v[1] == nil {
+		c, ok := memCandOf(v)
+		if !ok {
 			continue
 		}
-		n := neighbour{why: why[str(v[4])]}
-		n.id, _ = strconv.ParseInt(*v[0], 10, 64)
-		n.title, n.body, n.kind = *v[1], str(v[2]), str(v[5])
-		n.created, _ = strconv.ParseInt(str(v[3]), 10, 64)
+		n := neighbour{memCand: c, why: why[str(v[0])]}
 		ns = append(ns, n)
 		ids = append(ids, n.id)
 	}

@@ -310,6 +310,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/v1/shadow/threshold", s.handleShadowThreshold)  // a detector's threshold, inside its published bounds
 	mux.HandleFunc("/v1/shadow/mute", s.handleShadowMute)            // a detector muted, three days at most; it goes on recording
 	mux.HandleFunc("/v1/anchor", s.handleAnchor)                      // the person's Anchor Terminal account: what they work on, as memories
+	mux.HandleFunc("/v1/github", s.handleGitHub)                      // and their public commits
 	mux.HandleFunc("/v1/weather/metoffice", s.handleWeatherMetOffice) // the Met Office key and order for the box's own forecast
 	mux.HandleFunc("/v1/sources", s.handleSources)                   // what the box draws on, each with its state
 	mux.HandleFunc("/v1/sources/fetch", s.handleSourcesFetch)        // update.sh <step> from the mirror, started from the phone

@@ -58,6 +58,8 @@ fun SettingsScreen(
             Spacer(Modifier.height(16.dp))
             AnchorSection()
             Spacer(Modifier.height(16.dp))
+            GitHubSection()
+            Spacer(Modifier.height(16.dp))
             Spacer(Modifier.height(8.dp))
             GhostButton("LOCK BOX NOW", { askLock = true }, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(4.dp))
@@ -867,20 +869,8 @@ private fun AnchorSection() {
     Spacer(Modifier.height(4.dp))
     Text(if (!asked) "asking the box…" else AnchorText.line(st, System.currentTimeMillis() / 1000), color = GhostTextDim, style = MaterialTheme.typography.labelMedium)
     Spacer(Modifier.height(8.dp))
-    val field: @Composable (String, String, Boolean, (String) -> Unit) -> Unit = { value, hint, secret, onChange ->
-        androidx.compose.foundation.text.BasicTextField(value, { onChange(it.trim()) }, singleLine = true,
-            textStyle = MaterialTheme.typography.bodySmall.copy(color = GhostText),
-            cursorBrush = androidx.compose.ui.graphics.SolidColor(TerminalGreen),
-            visualTransformation = if (secret && value.isNotEmpty()) androidx.compose.ui.text.input.PasswordVisualTransformation()
-                else androidx.compose.ui.text.input.VisualTransformation.None,
-            decorationBox = { inner -> Box(Modifier.fillMaxWidth()
-                .border(1.dp, GhostBorder, androidx.compose.ui.graphics.RectangleShape).padding(8.dp)) {
-                if (value.isEmpty()) Text(hint, color = TerminalDim, style = MaterialTheme.typography.bodySmall); inner() } },
-            modifier = Modifier.fillMaxWidth())
-        Spacer(Modifier.height(6.dp))
-    }
-    field(user, "your name there (anchorterminal.com/u/<name>/)", false) { user = it }
-    field(key, if (st?.hasKey == true) "a new invite code (the box keeps the key it has)" else "an invite code, inv_… (optional: for what you decided)", true) { key = it }
+    AccountField(user, "your name there (anchorterminal.com/u/<name>/)", false) { user = it }
+    AccountField(key, if (st?.hasKey == true) "a new invite code (the box keeps the key it has)" else "an invite code, inv_… (optional: for what you decided)", true) { key = it }
     Row {
         val linked = !st?.user.isNullOrEmpty()
         val changed = key.isNotEmpty() || (user.isNotEmpty() && user != st?.user)
@@ -899,6 +889,78 @@ private fun AnchorSection() {
     }
     Spacer(Modifier.height(4.dp))
     Text(AnchorText.WHAT, color = TerminalDim, style = MaterialTheme.typography.labelSmall)
+}
+
+/** One line of an account's section: a name, or a key that is hidden as it is typed. */
+@Composable
+private fun AccountField(value: String, hint: String, secret: Boolean, onChange: (String) -> Unit) {
+    androidx.compose.foundation.text.BasicTextField(value, { onChange(it.trim()) }, singleLine = true,
+        textStyle = MaterialTheme.typography.bodySmall.copy(color = GhostText),
+        cursorBrush = androidx.compose.ui.graphics.SolidColor(TerminalGreen),
+        visualTransformation = if (secret && value.isNotEmpty()) androidx.compose.ui.text.input.PasswordVisualTransformation()
+            else androidx.compose.ui.text.input.VisualTransformation.None,
+        decorationBox = { inner -> Box(Modifier.fillMaxWidth()
+            .border(1.dp, GhostBorder, androidx.compose.ui.graphics.RectangleShape).padding(8.dp)) {
+            if (value.isEmpty()) Text(hint, color = TerminalDim, style = MaterialTheme.typography.bodySmall); inner() } },
+        modifier = Modifier.fillMaxWidth())
+    Spacer(Modifier.height(6.dp))
+}
+
+/** GITHUB: the person's public commits, read by the box with no key (server/docs/ANCHOR.md). */
+@Composable
+private fun GitHubSection() {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var st by remember { mutableStateOf<GitHubState?>(null) }
+    var asked by remember { mutableStateOf(false) }
+    var user by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf("") }
+    var askUnlink by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        st = com.localghost.app.net.BoxClient.gitHub(ctx)
+        asked = true
+        st?.let { if (user.isEmpty()) user = it.user }
+    }
+    fun act(done: String, block: suspend () -> Pair<GitHubState?, String>) {
+        if (busy) return
+        scope.launch {
+            busy = true; result = ""
+            val (after, why) = block()
+            busy = false
+            if (after != null) { st = after; user = after.user; result = done } else result = why
+        }
+    }
+    if (askUnlink) AskDialog(
+        title = "UNLINK GITHUB",
+        body = "The box forgets the name and deletes the memories made from your commits. The ones you rewrote stay.",
+        confirmLabel = "UNLINK",
+        onConfirm = { askUnlink = false; act("unlinked") { com.localghost.app.net.BoxClient.gitHubDo(ctx, forget = true) } },
+        onDismiss = { askUnlink = false },
+    )
+    Text("GITHUB", color = TerminalGreen, style = MaterialTheme.typography.labelMedium)
+    Spacer(Modifier.height(4.dp))
+    Text(if (!asked) "asking the box…" else GitHubText.line(st, System.currentTimeMillis() / 1000), color = GhostTextDim, style = MaterialTheme.typography.labelMedium)
+    Spacer(Modifier.height(8.dp))
+    AccountField(user, "your name there (github.com/<name>)", false) { user = it }
+    Row {
+        val linked = !st?.user.isNullOrEmpty()
+        val changed = user.isNotEmpty() && user != st?.user
+        GhostButton(if (busy) "READING…" else if (linked && !changed) "READ IT NOW" else "LINK", {
+            if (linked && !changed) act("read") { com.localghost.app.net.BoxClient.gitHubDo(ctx) }
+            else act("linked, and read") { com.localghost.app.net.BoxClient.gitHubDo(ctx, user) }
+        }, modifier = Modifier.weight(1f), enabled = busy || linked || user.isNotEmpty())
+        if (linked) {
+            Spacer(Modifier.width(8.dp))
+            GhostButton("UNLINK", { if (!busy) askUnlink = true }, modifier = Modifier.weight(1f))
+        }
+    }
+    if (result.isNotEmpty()) {
+        Spacer(Modifier.height(4.dp))
+        Text(result, color = GhostTextDim, style = MaterialTheme.typography.labelMedium)
+    }
+    Spacer(Modifier.height(4.dp))
+    Text(GitHubText.WHAT, color = TerminalDim, style = MaterialTheme.typography.labelSmall)
 }
 
 /** MAIL. The box's address is on LocalGhost's shared domain (a sender learns nothing about the

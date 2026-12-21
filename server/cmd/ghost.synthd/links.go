@@ -10,14 +10,15 @@ package main
 //	names    a person, and a day, an outing, a trip, a note or a fact whose words name them
 //	         (the name, an alias, or the first name when only one person has it)
 //	place    a place the person keeps going to, and the days, outings and trips that were there
-//	written  a note, a fact about me or about one of my people, a day's work (anchor.go), and
+//	written  a note, a fact about me or about one of my people, a day's work (worksync.go), and
 //	         the day it was written on
 //	month    a trip or an outing, and the month it happened in
 //
 // No model: every link is a thing the box can point at, and the memory's page says which. What
 // this does NOT draw is the link the post opens with, two things that are alike in meaning and
-// share no word (four men who ate too much, in four cities); that one needs the meanings, the
-// emb column, which is still empty. docs/MEMORY.md says so.
+// share no word (four men who ate too much, in four cities). The meanings are there now (the emb
+// column, meaning.go) and a question is matched by them; no link is drawn from them yet, because
+// "alike" is a score and not something the box can point at. docs/MEMORY.md says so.
 //
 // The table is made equal to what was derived, every pass: a memory that went (deleted by the
 // person, folded into another, dissolved with its trip) loses its links here if it had not
@@ -427,7 +428,7 @@ func loadMemNodes(db *poltergres.ReadWrite, loc *time.Location) ([]memNode, map[
 				n.day = time.UnixMilli(n.created).In(loc).Format("2006-01-02")
 			}
 		case anchor.Kind:
-			n.day = anchor.DayOf(n.ref) // a day's work, and the day it was done (anchor.go)
+			n.day = workDay(n.ref) // a day's work, and the day it was done (worksync.go)
 		}
 		nodes = append(nodes, n)
 	}

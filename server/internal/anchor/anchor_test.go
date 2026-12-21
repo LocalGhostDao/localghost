@@ -127,10 +127,10 @@ func TestDecisions(t *testing.T) {
 }
 
 func TestLineAndMerge(t *testing.T) {
-	if g := line("a\u202eb\x00\x1b[31m\nc\ufffd  d", 50); g != "ab[31m c d" {
+	if g := Line("a\u202eb\x00\x1b[31m\nc\ufffd  d", 50); g != "ab[31m c d" {
 		t.Errorf("%q", g)
 	}
-	if g := line(strings.Repeat("ș", 30), 10); len([]rune(g)) != 10 || !strings.HasSuffix(g, "…") {
+	if g := Line(strings.Repeat("ș", 30), 10); len([]rune(g)) != 10 || !strings.HasSuffix(g, "…") {
 		t.Errorf("%q", g)
 	}
 	if g := MergeDay("A: one\nB: two", "C: three\nA: one"); g != "C: three\nA: one\nB: two" {

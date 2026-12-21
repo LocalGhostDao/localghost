@@ -23,6 +23,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/LocalGhostDao/localghost/server/internal/anchor"
+	"github.com/LocalGhostDao/localghost/server/internal/commits"
 	"github.com/LocalGhostDao/localghost/server/internal/hw"
 	"github.com/LocalGhostDao/localghost/server/internal/oracle"
 	"github.com/LocalGhostDao/localghost/server/internal/poltergres"
@@ -76,6 +78,11 @@ type dayFacts struct {
 	// the year is known. Like the calendar, it colours a day the box knows something of; a
 	// day with nothing else stays empty
 	Birthdays []string `json:"birthdays,omitempty"`
+	// the day's work, once an account of the person's is linked (worksync.go): what their agents
+	// wrote down there, in the agents' words, and what they committed in public, a line for each
+	// repository. Like the calendar, it colours a day the box knows something of
+	Logged    []string `json:"logged,omitempty"`
+	Committed []string `json:"committed,omitempty"`
 	// the outing this day is part of
 	Outing     string `json:"outing,omitempty"`
 	OutingDay  int    `json:"outingDay,omitempty"`
@@ -486,6 +493,7 @@ func gatherDayFacts(db *poltergres.ReadWrite, mount, day string) *dayFacts {
 			}
 		}
 	}
+	f.Logged, f.Committed = dayWork(db, day)
 	// the outing this day belongs to
 	if rows, err := db.Query(`SELECT title, (meta->>'start')::bigint, (meta->>'end')::bigint, coalesce((meta->>'away')::boolean, false)
 		FROM memories WHERE kind = 'outing' AND NOT tombstoned AND (meta->>'start')::bigint < $1 AND (meta->>'end')::bigint >= $2 ORDER BY (meta->>'start')::bigint LIMIT 1`, s1, s0); err == nil && len(rows.Vals) == 1 {
@@ -502,6 +510,51 @@ func gatherDayFacts(db *poltergres.ReadWrite, mount, day string) *dayFacts {
 		}
 	}
 	return f
+}
+
+const (
+	dayWorkLines = 8   // of each account, on a day's sheet
+	dayWorkLine  = 260 // characters of a line
+)
+
+// dayWork is what the memories of the person's work say of a day: their agents' lines and their
+// own commits.
+func dayWork(db *poltergres.ReadWrite, day string) (logged, committed []string) {
+	rows, err := db.Query("SELECT source_ref, body FROM memories WHERE kind = $1 AND source_ref IN ($2, $3) AND NOT tombstoned",
+		anchor.Kind, anchor.RefPrefix+"day:"+day, commits.RefPrefix+"day:"+day)
+	if err != nil {
+		return nil, nil
+	}
+	for _, v := range rows.Vals {
+		if len(v) < 2 || v[0] == nil || v[1] == nil {
+			continue
+		}
+		var ls []string
+		for _, l := range strings.Split(*v[1], "\n") {
+			if l = strings.TrimSpace(l); l != "" && len(ls) < dayWorkLines {
+				ls = append(ls, anchor.Line(l, dayWorkLine))
+			}
+		}
+		if strings.HasPrefix(*v[0], commits.RefPrefix) {
+			committed = ls
+		} else {
+			logged = ls
+		}
+	}
+	return logged, committed
+}
+
+// someOf is the first n of some lines in one sentence, each cut to size, without the stops that
+// would end it.
+func someOf(ls []string, n, size int) string {
+	if len(ls) > n {
+		ls = ls[:n]
+	}
+	out := make([]string, len(ls))
+	for i, l := range ls {
+		out[i] = strings.TrimRight(anchor.Line(l, size), ".")
+	}
+	return strings.Join(out, "; ")
 }
 
 func topKeys(m map[string]int, n int) []string {
@@ -634,6 +687,12 @@ func dayTemplate(f *dayFacts) string {
 	if len(f.Chats) > 0 {
 		parts = append(parts, fmt.Sprintf("You asked the box about %s.", joinAnd(f.Chats)))
 	}
+	if len(f.Logged) > 0 {
+		parts = append(parts, "At work, as your agents wrote it down: "+someOf(f.Logged, 3, 140)+".")
+	}
+	if len(f.Committed) > 0 {
+		parts = append(parts, "You committed to "+someOf(f.Committed, 3, 140)+".")
+	}
 	if len(f.Birthdays) > 0 {
 		parts = append(parts, "It was "+joinAnd(f.Birthdays)+".")
 	}
@@ -732,6 +791,12 @@ func (f *dayFacts) sheet() []string {
 	for _, c := range f.Chats {
 		s = append(s, "You started a chat with the box about: "+c)
 	}
+	for _, l := range f.Logged {
+		s = append(s, "Work done with your software agents that day, as an agent wrote it down (not where you were): "+l)
+	}
+	for _, c := range f.Committed {
+		s = append(s, "Code you committed that day, by repository: "+c)
+	}
 	for _, e := range f.Events {
 		s = append(s, "Your phone's calendar had (planned, not proof it happened): "+e)
 	}
@@ -793,6 +858,11 @@ func wordsTakenBack(oldJSON string, now *dayFacts) bool {
 			}
 		}
 		return false
+	}
+	// the day's work grows line by line while the day lasts, so a line that reads differently is
+	// not one taken back; the whole of it gone is (its memory deleted, the account unlinked)
+	if (len(old.Logged) > 0 && len(now.Logged) == 0) || (len(old.Committed) > 0 && len(now.Committed) == 0) {
+		return true
 	}
 	return gone(old.Notes, now.Notes) || gone(old.Spoken, now.Spoken) || gone(old.Chats, now.Chats) ||
 		gone(old.Events, now.Events) || gone(old.Birthdays, now.Birthdays) || (old.Why != "" && old.Why != now.Why)

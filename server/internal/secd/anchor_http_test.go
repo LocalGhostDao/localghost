@@ -39,3 +39,24 @@ func TestAnchorSourceRow(t *testing.T) {
 		t.Errorf("%q", d.From[1].Role)
 	}
 }
+
+func TestGitHubSourceRow(t *testing.T) {
+	now := time.Unix(1_800_000_000, 0)
+	for _, c := range [][4]string{
+		{`{"user":""}`, "off", "not linked", "give your name"},
+		{`{"user":"ada","state":{}}`, "partial", "not read yet", ""},
+		{`{"user":"ada","memories":1,"state":{"at":1799999000}}`, "ready", "ada's public commits · 1 memory of your work", "without a key"},
+		{`{"user":"ada","memories":9,"state":{"at":1799999000,"why":"GitHub did not answer: x"}}`, "partial", "9 memories", "GitHub did not answer"},
+	} {
+		var m map[string]any
+		if err := json.Unmarshal([]byte(c[0]), &m); err != nil {
+			t.Fatal(err)
+		}
+		if d := githubSource(m, true, now); d.State != c[1] || !strings.Contains(d.Line, c[2]) || !strings.Contains(d.Detail, c[3]) {
+			t.Errorf("%s: %+v", c[0], d)
+		}
+	}
+	if d := githubSource(nil, false, now); d.State != "unknown" {
+		t.Errorf("%+v", d)
+	}
+}

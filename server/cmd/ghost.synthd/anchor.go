@@ -5,13 +5,9 @@ package main
 // every six hours the box asks for their public showcase and, when it holds a key, for the
 // decisions standing in their room, and keeps what they say as memories of kind 'work'.
 //
-//	the page changed      the memory changes with it
-//	taken off the page    the memory goes; a day of work stays, since the page shows only the
-//	                      newest lines and an old day is not a deleted one
-//	deleted on the box    it stays deleted, whatever the page goes on saying
-//	edited on the box     the person's words stand
-//	an anchor             it stays even when its page is gone
-//	unlinked              everything goes but what the person edited
+// worksync.go has the rules for what becomes of a memory when the page changes. One is this page's
+// own: a day of work that is no longer on it stays, since the page shows only the newest lines
+// and an old day is not a deleted one.
 //
 // The box asks for itself, whatever network the phone is on, because the key is the box's: it is
 // kept in the vault, never read back, and never goes to the phone (an invite code typed there is
@@ -29,7 +25,6 @@ import (
 	"github.com/LocalGhostDao/localghost/server/internal/anchor"
 	"github.com/LocalGhostDao/localghost/server/internal/ctlsock"
 	"github.com/LocalGhostDao/localghost/server/internal/egress"
-	"github.com/LocalGhostDao/localghost/server/internal/hw"
 	"github.com/LocalGhostDao/localghost/server/internal/poltergres"
 )
 
@@ -37,8 +32,7 @@ const (
 	anchorUserKey  = "anchor_user"  // the account's name; "" is unlinked
 	anchorTokenKey = "anchor_token" // the key, when there is one; never read back
 	anchorStateKey = "anchor_state" // anchorState, how the last reading went
-	anchorEvery    = 6 * time.Hour
-	anchorPages    = 20 // pages of decisions read at most
+	anchorPages    = 20             // pages of decisions read at most
 )
 
 // anchorState is how the last reading went, for the phone and for Box Status.
@@ -71,9 +65,7 @@ var anchorMu sync.Mutex
 func anchorStatus(db *poltergres.ReadWrite) anchorDoc {
 	d := anchorDoc{User: setting(db, anchorUserKey), HasKey: setting(db, anchorTokenKey) != ""}
 	_ = json.Unmarshal([]byte(setting(db, anchorStateKey)), &d.State)
-	if rows, err := db.Query("SELECT count(*) FROM memories WHERE source_ref LIKE 'anchor:%' AND NOT tombstoned"); err == nil && len(rows.Vals) == 1 {
-		d.Memories, _ = strconv.Atoi(str(rows.Vals[0][0]))
-	}
+	d.Memories = workCount(db, anchor.RefPrefix)
 	return d
 }
 
@@ -150,9 +142,6 @@ func anchorPass(ctx context.Context, db *poltergres.ReadWrite, client anchorFetc
 	if err := setSetting(db, anchorStateKey, string(b)); err != nil {
 		return changed, err
 	}
-	if changed > 0 {
-		_ = setSetting(db, hw.FrontPageKey, "") // one of them may be an anchor on the page
-	}
 	// what was read is the person's: counts here, never words
 	lg.Info("anchor terminal read", "fn", "anchorPass", "changed", changed, "items", len(items), "showcaseOk", st.Showcase == "", "roomOk", st.Room == "", "decisions", st.Decisions, "leftOut", st.LeftOut)
 	return changed, nil
@@ -214,68 +203,14 @@ func (s anchorScope) covers(ref string) bool {
 	return s.showcase
 }
 
-// anchorSync brings the memories into line with what was read.
+// anchorSync brings the memories into line with what was read of the account.
 func anchorSync(db *poltergres.ReadWrite, items []anchor.Item, scope anchorScope, now time.Time) (int, error) {
-	rows, err := db.Query("SELECT id, source_ref, title, body, (user_edited OR tombstoned), (anchored_at IS NOT NULL) FROM memories WHERE source_ref LIKE 'anchor:%'")
-	if err != nil {
-		return 0, err
-	}
-	type kept struct {
-		id, title, body string
-		theirs          bool // edited or deleted by the person: not touched
-		anchored        bool
-	}
-	have := map[string]kept{}
-	for _, v := range rows.Vals {
-		if len(v) < 6 || v[0] == nil || v[1] == nil {
-			continue
+	return workSync(db, anchor.RefPrefix, "anchorterminal.com", items, scope.covers, func(ref, have, read string) string {
+		if d := anchor.DayOf(ref); d != "" && d == scope.oldest {
+			return anchor.MergeDay(have, read) // the first day the page shows may be there in part
 		}
-		have[*v[1]] = kept{id: *v[0], title: str(v[2]), body: str(v[3]), theirs: str(v[4]) == "t", anchored: str(v[5]) == "t"}
-	}
-	changed := 0
-	seen := map[string]bool{}
-	for _, it := range items {
-		if seen[it.Ref] {
-			continue
-		}
-		seen[it.Ref] = true
-		meta, _ := json.Marshal(map[string]any{"from": "anchorterminal.com", "url": it.URL, "by": it.By})
-		at := it.At
-		if at == 0 {
-			at = now.UnixMilli()
-		}
-		k, ok := have[it.Ref]
-		switch {
-		case !ok:
-			err = db.Exec("INSERT INTO memories (title, body, kind, source_ref, created_at, updated_at, meta) VALUES ($1,$2,$3,$4,$5,$6,$7::jsonb)",
-				it.Title, it.Body, anchor.Kind, it.Ref, at, now.UnixMilli(), string(meta))
-		case k.theirs:
-			continue
-		default:
-			if d := anchor.DayOf(it.Ref); d != "" && d == scope.oldest {
-				it.Body = anchor.MergeDay(k.body, it.Body)
-			}
-			if it.Title == k.title && it.Body == k.body {
-				continue
-			}
-			err = db.Exec("UPDATE memories SET title = $2, body = $3, updated_at = $4, meta = $5::jsonb WHERE id = $1 AND NOT user_edited AND NOT tombstoned",
-				k.id, it.Title, it.Body, now.UnixMilli(), string(meta))
-		}
-		if err != nil {
-			return changed, err
-		}
-		changed++
-	}
-	for ref, k := range have {
-		if seen[ref] || k.theirs || k.anchored || !scope.covers(ref) {
-			continue
-		}
-		if err := db.Exec("DELETE FROM memories WHERE id = $1 AND NOT user_edited AND NOT tombstoned AND anchored_at IS NULL", k.id); err != nil {
-			return changed, err
-		}
-		changed++
-	}
-	return changed, nil
+		return read
+	}, now)
 }
 
 // anchorForget unlinks: the key, the name, and every memory that came from there but the ones
@@ -286,10 +221,7 @@ func anchorForget(db *poltergres.ReadWrite) error {
 	if err := db.Exec("DELETE FROM settings WHERE key IN ($1, $2, $3)", anchorUserKey, anchorTokenKey, anchorStateKey); err != nil {
 		return err
 	}
-	if err := db.Exec("DELETE FROM memories WHERE source_ref LIKE 'anchor:%' AND (NOT user_edited OR tombstoned)"); err != nil {
-		return err
-	}
-	return setSetting(db, hw.FrontPageKey, "")
+	return workForget(db, anchor.RefPrefix)
 }
 
 // anchorLink keeps the account's name and, when one was given, its key. An invite code is swapped
@@ -341,32 +273,6 @@ func anchorLink(ctx context.Context, db *poltergres.ReadWrite, client anchorFetc
 	return "", nil
 }
 
-// anchorLoop reads the account when it is due.
-func anchorLoop(ctx context.Context, mount string, lg *slog.Logger) {
-	client := egress.New()
-	t := time.NewTicker(5 * time.Minute) // the look at the clock, not the reading
-	defer t.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-t.C:
-		}
-		db := chatStore(mount)
-		if db == nil {
-			continue
-		}
-		if d := anchorStatus(db); d.User == "" || !egress.Due(d.State.At, anchorEvery, time.Now()) {
-			continue
-		}
-		pctx, cancel := context.WithTimeout(ctx, 4*time.Minute)
-		if _, err := anchorPass(pctx, db, client, time.Now(), lg); err != nil {
-			lg.Warn("anchor terminal not read, tried again", "fn", "anchorLoop", "err", err)
-		}
-		cancel()
-	}
-}
-
 // anchorCtl is `ghost-cli ghost.synthd anchor` and what secd asks: with nothing, how it stands;
 // user= and key= link it, now=1 reads it now, forget=1 unlinks it. The key is never in an answer.
 func anchorCtl(mount string, lg *slog.Logger) func(json.RawMessage) (ctlsock.Response, error) {
@@ -385,10 +291,9 @@ func anchorCtl(mount string, lg *slog.Logger) func(json.RawMessage) (ctlsock.Res
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), 100*time.Second)
 		defer cancel()
-		on := func(v any) bool { return v != nil && v != false && v != "" && v != "0" && v != "false" && v != 0.0 }
-		read := on(a.Now)
+		read := asked(a.Now)
 		switch {
-		case on(a.Forget):
+		case asked(a.Forget):
 			if err := anchorForget(db); err != nil {
 				return ctlsock.Response{OK: false, Err: err.Error()}, nil
 			}

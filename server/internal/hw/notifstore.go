@@ -1697,7 +1697,7 @@ func (s *NotifStore) MemoryTombstone(slot int, id int64) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	rows, err := c.Query("UPDATE memories SET tombstoned = TRUE, anchored_at = NULL, updated_at = (extract(epoch from now())*1000)::bigint WHERE id = $1 AND NOT tombstoned RETURNING id", id)
+	rows, err := c.Query("UPDATE memories SET tombstoned = TRUE, anchored_at = NULL, emb = NULL, updated_at = (extract(epoch from now())*1000)::bigint WHERE id = $1 AND NOT tombstoned RETURNING id", id)
 	if err != nil {
 		return false, err
 	}
@@ -2506,6 +2506,8 @@ func DaemonSummaryFrom(c *poltergres.ReadWrite, name string) []DaemonKV {
 		add("yours (user-made)", one("SELECT count(*) FROM memories WHERE kind = 'user' AND NOT tombstoned")+
 			" · edited by hand "+one("SELECT count(*) FROM memories WHERE user_edited AND NOT tombstoned")+
 			" · deleted "+one("SELECT count(*) FROM memories WHERE tombstoned"))
+		// FOUND BY MEANING: how many have a vector (synthd's meaning pass)
+		add("found by meaning", one("SELECT count(*) FROM memories WHERE emb IS NOT NULL AND NOT tombstoned")+" of "+one("SELECT count(*) FROM memories WHERE NOT tombstoned")+" memories")
 		// WHAT IS KEPT TOGETHER: the links between memories (synthd's linking pass), the anchors
 		// (the person's marks, never the box's), and how many memories today's front page leads with
 		add("kept together", one("SELECT count(*) FROM memory_links")+" links"+
@@ -3067,8 +3069,8 @@ func leftText(secs int64) string {
 
 // synthDid is a pass's work in a line: "distilled 3 · outings 1 · trips 1", "" when it did nothing.
 func synthDid(pass map[string]int) string {
-	order := []string{"about", "checkins", "named", "distilled", "outings", "folded", "trips", "people", "places", "insights", "prose", "confirmed", "doubted", "days", "daysByModel", "months", "links"}
-	names := map[string]string{"months": "months", "links": "links redrawn", "about": "note", "checkins": "check-in facts", "named": "renamed", "distilled": "distilled", "outings": "outings",
+	order := []string{"about", "checkins", "named", "distilled", "outings", "folded", "trips", "people", "places", "insights", "prose", "confirmed", "doubted", "days", "daysByModel", "months", "links", "meaning"}
+	names := map[string]string{"months": "months", "links": "links redrawn", "meaning": "given a vector", "about": "note", "checkins": "check-in facts", "named": "renamed", "distilled": "distilled", "outings": "outings",
 		"folded": "people merged", "trips": "trips", "people": "people written", "places": "places", "insights": "noticed", "prose": "written",
 		"confirmed": "read again, confirmed", "doubted": "read again, in doubt", "days": "days", "daysByModel": "days by the model"}
 	var parts []string

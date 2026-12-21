@@ -115,8 +115,9 @@ INGESTION (each daemon writes its own tables, nobody else's)
 
 - On This Day filters with to_char() , a full frames scan, fine to ~1M frames, cached in reports
   regardless. Upgrade: STORED generated column mmdd + index, one ALTER, zero code changes.
-- memoriesSource uses ILIKE over all live memories , fine to ~50k memories. Upgrade: embeddings
-  into memories.emb (reserved) and semantic ranking (TODO 30c).
+- memoriesSource uses ILIKE over all live memories , fine to ~50k memories. Beside
+  it the meaning match (meaning.go) reads every live memory's vector, about a kilobyte each, and
+  hashes its words: some milliseconds a thousand. Upgrade when it shows: a pgvector column.
 - The link pass reads every live memory and every link each pass and diffs them in Go , a few
   thousand short rows, tens of milliseconds. Upgrade when it shows: only the memories changed
   since the last pass (updated_at), and their neighbours.

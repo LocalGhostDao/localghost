@@ -27,7 +27,7 @@ object AnchorText {
         return sb.toString()
     }
 
-    private fun ago(s: Long): String = when {
+    internal fun ago(s: Long): String = when {
         s < 120 -> "just now"
         s < 7200 -> "${s / 60} minutes ago"
         s < 48 * 3600 -> "${s / 3600} hours ago"

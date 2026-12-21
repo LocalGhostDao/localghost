@@ -425,6 +425,8 @@ func (s *Server) routes() []route {
 			Auth: true, Response: okDoc{}, Handler: s.handleWeatherMetOffice},
 		{Method: "POST", Path: "/v1/anchor", Summary: "The person's Anchor Terminal account: {user, key} links it (key an invite code inv_… or a token agt_…, or none for the public showcase alone), {now:true} reads it now, {forget:true} unlinks it and drops the memories it brought. GET says how it stands; the key is never read back.",
 			Auth: true, Request: anchorRequest{}, Response: okDoc{}, Handler: s.handleAnchor},
+		{Method: "POST", Path: "/v1/github", Summary: "The person's public commits on GitHub: {user} links the account by its name (no key), {now:true} reads it now, {forget:true} unlinks it and drops the memories it brought. GET says how it stands.",
+			Auth: true, Request: githubRequest{}, Response: okDoc{}, Handler: s.handleGitHub},
 		{Method: "GET", Path: "/v1/sources", Summary: "What the box draws on beyond the archive (Wikipedia, news, crypto, weather, maps and heights, speech), each with its state, and the fetch job running if any.",
 			Auth: true, Response: sourcesDoc{}, Handler: s.handleSources},
 		{Method: "POST", Path: "/v1/sources/fetch", Summary: "Start tools/update.sh <step> from the mirror (wiki, maps with an optional region, speech, engine, weights), one at a time; GET /v1/sources follows it.",

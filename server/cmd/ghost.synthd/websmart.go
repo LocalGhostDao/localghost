@@ -198,18 +198,26 @@ const (
 
 // embedVia asks searchd for unit vectors. nil when searchd or its embedder is not there.
 func embedVia(runDir string, texts []string) [][]float32 {
-	c := ctlsock.NewClientTimeout("ghost.searchd", runDir, 20*time.Second)
+	vecs, _ := embedWithin(runDir, texts, 20*time.Second)
+	return vecs
+}
+
+// embedWithin is embedVia with how long to wait, and the name of the model that made the vectors:
+// vectors kept for later are only comparable with vectors of the same one.
+func embedWithin(runDir string, texts []string, wait time.Duration) (vecs [][]float32, model string) {
+	c := ctlsock.NewClientTimeout("ghost.searchd", runDir, wait)
 	resp, err := c.Call("embed", map[string]any{"texts": texts})
 	if err != nil || !resp.OK {
-		return nil
+		return nil, ""
 	}
 	var out struct {
 		Vectors [][]float32 `json:"vectors"`
+		Model   string      `json:"model"`
 	}
 	if json.Unmarshal(resp.Data, &out) != nil || len(out.Vectors) != len(texts) {
-		return nil
+		return nil, ""
 	}
-	return out.Vectors
+	return out.Vectors, out.Model
 }
 
 func dot(a, b []float32) float64 {

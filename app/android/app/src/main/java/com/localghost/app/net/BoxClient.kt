@@ -1292,6 +1292,30 @@ object BoxClient {
         if (r.optBoolean("ok")) anchorOf(r) to "" else null to r.optString("why", "the box said no")
     } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { null to (e.message ?: "the box did not answer") }
 
+    // --- THE PERSON'S PUBLIC COMMITS (SETTINGS › YOUR BOX) ---
+    private fun gitHubOf(o: JSONObject): com.localghost.app.ui.GitHubState {
+        val a = o.optJSONObject("github") ?: JSONObject()
+        val s = a.optJSONObject("state") ?: JSONObject()
+        return com.localghost.app.ui.GitHubState(a.optString("user"), a.optInt("memories"), s.optLong("at"), s.optString("why"))
+    }
+
+    suspend fun gitHub(ctx: Context): com.localghost.app.ui.GitHubState? = try {
+        val r = BoxHttp.getJson(ctx, "/v1/github", readTimeoutMs = 15_000)
+        if (r.optBoolean("ok")) gitHubOf(r) else null
+    } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
+
+    /** Link the account called [user], read it now, or [forget] it; the state after, or null with why. */
+    suspend fun gitHubDo(ctx: Context, user: String = "", forget: Boolean = false): Pair<com.localghost.app.ui.GitHubState?, String> = try {
+        val q = JSONObject()
+        when {
+            forget -> q.put("forget", true)
+            user.isNotEmpty() -> q.put("user", user)
+            else -> q.put("now", true)
+        }
+        val r = BoxHttp.postJson(ctx, "/v1/github", q, readTimeoutMs = 120_000)
+        if (r.optBoolean("ok")) gitHubOf(r) to "" else null to r.optString("why", "the box said no")
+    } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { null to (e.message ?: "the box did not answer") }
+
     // --- THE WEATHER where the phone is, from the box's daily pull ---
     data class WeatherDay(val date: String, val code: Int, val maxC: Double, val minC: Double, val rainPct: Int,
                           val precipMm: Double = 0.0, val sunrise: String = "", val sunset: String = "")
