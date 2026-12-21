@@ -153,7 +153,7 @@ func sub(m map[string]any, k string) map[string]any {
 func (s *Server) sources(mount, runDir string) []sourceDoc {
 	var out []sourceDoc
 
-	// the four daemon asks at once: each is a control-socket round trip of up to five seconds,
+	// the daemon asks at once: each is a control-socket round trip of up to five seconds,
 	// and in a row they were the page's twenty-second worst case (the feeds one builds a whole
 	// monitor report); together the page waits for the slowest alone
 	type asked struct {
@@ -169,6 +169,7 @@ func (s *Server) sources(mount, runDir string) []sourceDoc {
 		return ch
 	}
 	wikiCh, newsCh, feedsCh, weatherCh := ask("ghost.synthd", "wiki"), ask("ghost.synthd", "news"), ask("ghost.tallyd", "feeds"), ask("ghost.tallyd", "weather")
+	anchorCh := ask("ghost.synthd", "anchor")
 
 	// WIKIPEDIA, from synthd
 	wikiA := <-wikiCh
@@ -429,6 +430,10 @@ func (s *Server) sources(mount, runDir string) []sourceDoc {
 		d.State, d.Line = "unknown", "ghost.voiced has not said"
 	}
 	out = append(out, d)
+
+	// THE PERSON'S OWN WORK, from their Anchor Terminal account, once they link it (synthd)
+	an := <-anchorCh
+	out = append(out, anchorSource(an.m, an.ok, time.Now()))
 	return out
 }
 

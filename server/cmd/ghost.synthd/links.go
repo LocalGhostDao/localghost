@@ -10,7 +10,8 @@ package main
 //	names    a person, and a day, an outing, a trip, a note or a fact whose words name them
 //	         (the name, an alias, or the first name when only one person has it)
 //	place    a place the person keeps going to, and the days, outings and trips that were there
-//	written  a note, a fact about me or about one of my people, and the day it was written on
+//	written  a note, a fact about me or about one of my people, a day's work (anchor.go), and
+//	         the day it was written on
 //	month    a trip or an outing, and the month it happened in
 //
 // No model: every link is a thing the box can point at, and the memory's page says which. What
@@ -32,6 +33,7 @@ import (
 	"time"
 	"unicode"
 
+	"github.com/LocalGhostDao/localghost/server/internal/anchor"
 	"github.com/LocalGhostDao/localghost/server/internal/poltergres"
 )
 
@@ -424,6 +426,8 @@ func loadMemNodes(db *poltergres.ReadWrite, loc *time.Location) ([]memNode, map[
 			if n.created > 0 {
 				n.day = time.UnixMilli(n.created).In(loc).Format("2006-01-02")
 			}
+		case anchor.Kind:
+			n.day = anchor.DayOf(n.ref) // a day's work, and the day it was done (anchor.go)
 		}
 		nodes = append(nodes, n)
 	}

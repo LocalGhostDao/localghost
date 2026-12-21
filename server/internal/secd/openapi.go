@@ -423,6 +423,8 @@ func (s *Server) routes() []route {
 			Auth: true, Response: okDoc{}, Handler: s.handleContactsForget},
 		{Method: "POST", Path: "/v1/weather/metoffice", Summary: "The Met Office DataHub key and order for the box's own forecast ({key, order}; a key of \"\" forgets them); GET says whether one is set, the model's last pull, and where the box thinks home is for the order's region.",
 			Auth: true, Response: okDoc{}, Handler: s.handleWeatherMetOffice},
+		{Method: "POST", Path: "/v1/anchor", Summary: "The person's Anchor Terminal account: {user, key} links it (key an invite code inv_… or a token agt_…, or none for the public showcase alone), {now:true} reads it now, {forget:true} unlinks it and drops the memories it brought. GET says how it stands; the key is never read back.",
+			Auth: true, Request: anchorRequest{}, Response: okDoc{}, Handler: s.handleAnchor},
 		{Method: "GET", Path: "/v1/sources", Summary: "What the box draws on beyond the archive (Wikipedia, news, crypto, weather, maps and heights, speech), each with its state, and the fetch job running if any.",
 			Auth: true, Response: sourcesDoc{}, Handler: s.handleSources},
 		{Method: "POST", Path: "/v1/sources/fetch", Summary: "Start tools/update.sh <step> from the mirror (wiki, maps with an optional region, speech, engine, weights), one at a time; GET /v1/sources follows it.",

@@ -99,6 +99,11 @@ and releases, Wikipedia's API only on a box that has not taken the local copy, a
 website for its page. Never a map tile, never a photo, never a note, never your trail, never a
 position.
 
+One request is yours and not everybody's, and it is off until you turn it on: link your Anchor
+Terminal account and the box asks anchorterminal.com for your showcase, and with a key for your
+decisions there, every six hours ([docs/ANCHOR.md](server/docs/ANCHOR.md)). That site then sees the
+box's address beside your account's name. The box only reads.
+
 One kind of thing leaves the phone, and only when you ask the chat a question the box cannot
 answer from what it holds: the question's words. A web search goes to DuckDuckGo, or to Brave with
 your own key; with it, a "who is" or "what is" question asks Wikipedia's summary API, unless the

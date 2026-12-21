@@ -1266,6 +1266,32 @@ object BoxClient {
         if (r.optBoolean("ok")) metOfficeOf(r) to "" else null to r.optString("why", "the box said no")
     } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { null to (e.message ?: "the box did not answer") }
 
+    // --- THE PERSON'S ANCHOR TERMINAL ACCOUNT (SETTINGS › YOUR BOX) ---
+    private fun anchorOf(o: JSONObject): com.localghost.app.ui.AnchorState {
+        val a = o.optJSONObject("anchor") ?: JSONObject()
+        val s = a.optJSONObject("state") ?: JSONObject()
+        return com.localghost.app.ui.AnchorState(a.optString("user"), a.optBoolean("hasKey"), a.optInt("memories"),
+            s.optLong("at"), s.optString("showcase"), s.optString("room"), s.optInt("decisions"), s.optInt("leftOut"))
+    }
+
+    suspend fun anchor(ctx: Context): com.localghost.app.ui.AnchorState? = try {
+        val r = BoxHttp.getJson(ctx, "/v1/anchor", readTimeoutMs = 15_000)
+        if (r.optBoolean("ok")) anchorOf(r) else null
+    } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
+
+    /** Link ([user], with a [key] or without), read it now, or [forget] it; the state after, or
+     *  null with why. The box asks the site itself, so this can take a minute. */
+    suspend fun anchorDo(ctx: Context, user: String = "", key: String = "", forget: Boolean = false): Pair<com.localghost.app.ui.AnchorState?, String> = try {
+        val q = JSONObject()
+        when {
+            forget -> q.put("forget", true)
+            user.isNotEmpty() || key.isNotEmpty() -> q.put("user", user).put("key", key)
+            else -> q.put("now", true)
+        }
+        val r = BoxHttp.postJson(ctx, "/v1/anchor", q, readTimeoutMs = 120_000)
+        if (r.optBoolean("ok")) anchorOf(r) to "" else null to r.optString("why", "the box said no")
+    } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { null to (e.message ?: "the box did not answer") }
+
     // --- THE WEATHER where the phone is, from the box's daily pull ---
     data class WeatherDay(val date: String, val code: Int, val maxC: Double, val minC: Double, val rainPct: Int,
                           val precipMm: Double = 0.0, val sunrise: String = "", val sunset: String = "")

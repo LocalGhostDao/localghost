@@ -2501,7 +2501,8 @@ func DaemonSummaryFrom(c *poltergres.ReadWrite, name string) []DaemonKV {
 			" · distilled "+one("SELECT count(*) FROM memories WHERE kind = 'distilled' AND NOT tombstoned")+
 			" · about me "+one("SELECT count(*) FROM memories WHERE kind = 'me' AND NOT tombstoned")+
 			" · places "+one("SELECT count(*) FROM memories WHERE kind = 'place' AND NOT tombstoned")+
-			" · noticed "+one("SELECT count(*) FROM memories WHERE kind = 'insight' AND NOT tombstoned"))
+			" · noticed "+one("SELECT count(*) FROM memories WHERE kind = 'insight' AND NOT tombstoned")+
+			" · work "+one("SELECT count(*) FROM memories WHERE kind = 'work' AND NOT tombstoned"))
 		add("yours (user-made)", one("SELECT count(*) FROM memories WHERE kind = 'user' AND NOT tombstoned")+
 			" · edited by hand "+one("SELECT count(*) FROM memories WHERE user_edited AND NOT tombstoned")+
 			" · deleted "+one("SELECT count(*) FROM memories WHERE tombstoned"))

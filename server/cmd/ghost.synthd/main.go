@@ -40,6 +40,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/LocalGhostDao/localghost/server/internal/anchor"
 	"github.com/LocalGhostDao/localghost/server/internal/feeds"
 	"github.com/LocalGhostDao/localghost/server/internal/harden"
 	"github.com/LocalGhostDao/localghost/server/internal/hw"
@@ -1019,6 +1020,8 @@ func main() {
 			return ctlsock.Response{OK: true, Data: data}, nil
 		})
 		// rates: the box's market numbers (ghost.tallyd's), and convert amount= from= to=.
+		// anchor: the person's Anchor Terminal account, linked, read now or unlinked (anchor.go)
+		ctl.Handle("anchor", anchorCtl(mount, lg))
 		// wiki: the box's own Wikipedia, and a title's lead (wikipedia.go)
 		ctl.Handle("wiki", wikiCtl)
 		// consolidate: what belongs together, together (consolidate.go). Without arguments, the
@@ -1158,6 +1161,8 @@ func main() {
 		go distillLoop(ctx, mountDir, runDir, lg)
 		// THE NEWS (news.go): the phone's feed bytes in, stories and two digests a day out
 		go newsLoop(ctx, mountDir, runDir, newsProduce, lg)
+		// WHAT I WORK ON (anchor.go): the person's Anchor Terminal account, once they link it
+		go anchorLoop(ctx, mountDir, lg)
 		// WIKIPEDIA (wikipedia.go): the mirror's file into the database, a slice a minute
 		go wikiImportLoop(ctx, mountDir, lg)
 	}
@@ -2051,6 +2056,7 @@ func memoriesSourceN(runDir, prompt string, n int) []ctxItem {
 // memCand is one memory that matched a question.
 type memCand struct {
 	id       int64
+	kind     string
 	title    string
 	body     string
 	created  int64
@@ -2091,6 +2097,42 @@ func memSnippet(title, body string) string {
 	return snip
 }
 
+// workMax is what a memory read from the person's account may take of a prompt: a list of
+// projects or a day's lines says little in the usual 240 characters.
+const workMax = 420
+
+// workSnippet is memSnippet for such a memory: its title, the lines that hold the question's
+// words first, then the others in their order while they fit.
+func workSnippet(title, body string, terms []string) string {
+	var hit, rest []string
+	for _, l := range strings.Split(body, "\n") {
+		low, matched := strings.ToLower(l), false
+		for _, t := range terms {
+			matched = matched || strings.Contains(low, t)
+		}
+		if matched {
+			hit = append(hit, l)
+		} else {
+			rest = append(rest, l)
+		}
+	}
+	snip := title + " , " + strings.Join(append(hit, rest...), " · ")
+	if r := []rune(snip); len(r) > workMax-10 {
+		snip = strings.TrimSpace(string(r[:workMax-10])) + "…"
+	}
+	return snip
+}
+
+// memItem is a matched memory as the prompt and the trail have it.
+func memItem(c memCand, terms []string, why string, score float64) ctxItem {
+	it := ctxItem{When: memWhen(c.created), Source: "memory", Snippet: memSnippet(c.title, c.body), Why: why, Score: score}
+	if c.kind == anchor.Kind {
+		it.Snippet, it.max = workSnippet(c.title, c.body, terms), workMax*4 // characters above, bytes in sanitize
+		it.Why += " , read from your Anchor Terminal account"
+	}
+	return it
+}
+
 func memWhen(ms int64) string {
 	if ms <= 0 {
 		return ""
@@ -2111,7 +2153,7 @@ func memoriesForN(db *poltergres.ReadWrite, terms []string, nowMs int64, top int
 	}
 	var sb strings.Builder
 	args := make([]any, 0, len(terms))
-	sb.WriteString("SELECT id, title, body, created_at, (anchored_at IS NOT NULL) FROM memories WHERE NOT tombstoned AND (meta IS NULL OR NOT jsonb_exists(meta, 'doubt')) AND (")
+	sb.WriteString("SELECT id, title, body, created_at, (anchored_at IS NOT NULL), kind FROM memories WHERE NOT tombstoned AND (meta IS NULL OR NOT jsonb_exists(meta, 'doubt')) AND (")
 	for i, t := range terms {
 		if i > 0 {
 			sb.WriteString(" OR ")
@@ -2129,10 +2171,10 @@ func memoriesForN(db *poltergres.ReadWrite, terms []string, nowMs int64, top int
 	cands := make([]memCand, 0, len(rows.Vals))
 	ids := make([]int64, 0, len(rows.Vals))
 	for _, v := range rows.Vals {
-		if len(v) < 5 || v[0] == nil || v[1] == nil {
+		if len(v) < 6 || v[0] == nil || v[1] == nil {
 			continue
 		}
-		c := memCand{title: *v[1], body: str(v[2]), anchored: str(v[4]) == "t"}
+		c := memCand{title: *v[1], body: str(v[2]), anchored: str(v[4]) == "t", kind: str(v[5])}
 		c.id, _ = strconv.ParseInt(*v[0], 10, 64)
 		c.created, _ = strconv.ParseInt(str(v[3]), 10, 64)
 		low := strings.ToLower(c.title + " " + c.body)
@@ -2161,17 +2203,14 @@ func memoriesForN(db *poltergres.ReadWrite, terms []string, nowMs int64, top int
 		if c.anchored {
 			why += " , one you marked as an anchor"
 		}
-		out = append(out, ctxItem{When: memWhen(c.created), Source: "memory", Snippet: memSnippet(c.title, c.body),
-			Why: why, Score: float64(c.hits) / float64(len(terms))})
+		out = append(out, memItem(c, terms, why, float64(c.hits)/float64(len(terms))))
 		touched = append(touched, strconv.FormatInt(c.id, 10))
 	}
 	if len(ranked) == 0 {
 		return out, nil
 	}
 	if n, ok := heaviestNeighbour(db, ranked[0].id, touched, nowMs); ok {
-		out = append(out, ctxItem{When: memWhen(n.created), Source: "memory", Snippet: memSnippet(n.title, n.body),
-			Why:   "kept with \"" + ranked[0].title + "\" , " + linkWhyWords(n.why),
-			Score: out[0].Score / 2})
+		out = append(out, memItem(n.memCand, terms, "kept with \""+ranked[0].title+"\" , "+linkWhyWords(n.why), out[0].Score/2))
 	}
 	_ = db.Exec("UPDATE memories SET touched_at = $1 WHERE id = ANY($2::bigint[])", nowMs, "{"+strings.Join(touched, ",")+"}")
 	return out, nil
@@ -2214,7 +2253,7 @@ func heaviestNeighbour(db *poltergres.ReadWrite, id int64, already []string, now
 	if len(others) == 0 {
 		return neighbour{}, false
 	}
-	rows, err := db.Query(`SELECT id, title, body, created_at, id::text FROM memories
+	rows, err := db.Query(`SELECT id, title, body, created_at, id::text, kind FROM memories
 		WHERE id = ANY($1::bigint[]) AND NOT tombstoned AND (meta IS NULL OR NOT jsonb_exists(meta, 'doubt'))
 		ORDER BY created_at DESC LIMIT 60`, "{"+strings.Join(others, ",")+"}")
 	if err != nil || len(rows.Vals) == 0 {
@@ -2223,12 +2262,12 @@ func heaviestNeighbour(db *poltergres.ReadWrite, id int64, already []string, now
 	ns := make([]neighbour, 0, len(rows.Vals))
 	ids := make([]int64, 0, len(rows.Vals))
 	for _, v := range rows.Vals {
-		if len(v) < 5 || v[0] == nil || v[1] == nil {
+		if len(v) < 6 || v[0] == nil || v[1] == nil {
 			continue
 		}
 		n := neighbour{why: why[str(v[4])]}
 		n.id, _ = strconv.ParseInt(*v[0], 10, 64)
-		n.title, n.body = *v[1], str(v[2])
+		n.title, n.body, n.kind = *v[1], str(v[2]), str(v[5])
 		n.created, _ = strconv.ParseInt(str(v[3]), 10, 64)
 		ns = append(ns, n)
 		ids = append(ids, n.id)

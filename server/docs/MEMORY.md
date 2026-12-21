@@ -58,6 +58,7 @@ One row in `memories`.
 | `month` | month that ended six weeks ago | its days | counted only |
 | `place` | place the person keeps going to | the trail and the photos | counted only |
 | `insight` | thing the box noticed over the last weeks | a counted sheet | the model, every number checked against the sheet |
+| `work` | project, day at work, decision, from the person's Anchor Terminal account when they link it ([ANCHOR.md](ANCHOR.md)) | the page and the room, every six hours | the account's own, laid out by code; never the model. On the front page only as an anchor |
 
 ## Detail fades, the outline stays
 

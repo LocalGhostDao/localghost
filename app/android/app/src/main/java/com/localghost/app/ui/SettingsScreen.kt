@@ -56,6 +56,8 @@ fun SettingsScreen(
             Spacer(Modifier.height(16.dp))
             MetOfficeSection()
             Spacer(Modifier.height(16.dp))
+            AnchorSection()
+            Spacer(Modifier.height(16.dp))
             Spacer(Modifier.height(8.dp))
             GhostButton("LOCK BOX NOW", { askLock = true }, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(4.dp))
@@ -824,6 +826,80 @@ private fun MetOfficeSection() {
 }
 
 
+
+/** ANCHOR TERMINAL. What the person works on and how, from their own account there: the box reads
+ *  their public showcase and, with a key, the decisions in their room, and keeps them as memories
+ *  (MEMORIES › work). The key goes to the box and stays there; an invite code is swapped for one
+ *  by the box, so this phone never holds it. */
+@Composable
+private fun AnchorSection() {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var st by remember { mutableStateOf<AnchorState?>(null) }
+    var asked by remember { mutableStateOf(false) }
+    var user by remember { mutableStateOf("") }
+    var key by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf("") }
+    var askUnlink by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        st = com.localghost.app.net.BoxClient.anchor(ctx)
+        asked = true
+        st?.let { if (user.isEmpty()) user = it.user }
+    }
+    fun act(done: String, block: suspend () -> Pair<AnchorState?, String>) {
+        if (busy) return
+        scope.launch {
+            busy = true; result = ""
+            val (after, why) = block()
+            busy = false
+            if (after != null) { st = after; user = after.user; key = ""; result = done } else result = why
+        }
+    }
+    if (askUnlink) AskDialog(
+        title = "UNLINK ANCHOR TERMINAL",
+        body = "The box forgets the key and deletes the memories that came from there. The ones you rewrote stay. The account itself is not touched: take the box off its page of agents too.",
+        confirmLabel = "UNLINK",
+        onConfirm = { askUnlink = false; act("unlinked") { com.localghost.app.net.BoxClient.anchorDo(ctx, forget = true) } },
+        onDismiss = { askUnlink = false },
+    )
+    Text("ANCHOR TERMINAL", color = TerminalGreen, style = MaterialTheme.typography.labelMedium)
+    Spacer(Modifier.height(4.dp))
+    Text(if (!asked) "asking the box…" else AnchorText.line(st, System.currentTimeMillis() / 1000), color = GhostTextDim, style = MaterialTheme.typography.labelMedium)
+    Spacer(Modifier.height(8.dp))
+    val field: @Composable (String, String, Boolean, (String) -> Unit) -> Unit = { value, hint, secret, onChange ->
+        androidx.compose.foundation.text.BasicTextField(value, { onChange(it.trim()) }, singleLine = true,
+            textStyle = MaterialTheme.typography.bodySmall.copy(color = GhostText),
+            cursorBrush = androidx.compose.ui.graphics.SolidColor(TerminalGreen),
+            visualTransformation = if (secret && value.isNotEmpty()) androidx.compose.ui.text.input.PasswordVisualTransformation()
+                else androidx.compose.ui.text.input.VisualTransformation.None,
+            decorationBox = { inner -> Box(Modifier.fillMaxWidth()
+                .border(1.dp, GhostBorder, androidx.compose.ui.graphics.RectangleShape).padding(8.dp)) {
+                if (value.isEmpty()) Text(hint, color = TerminalDim, style = MaterialTheme.typography.bodySmall); inner() } },
+            modifier = Modifier.fillMaxWidth())
+        Spacer(Modifier.height(6.dp))
+    }
+    field(user, "your name there (anchorterminal.com/u/<name>/)", false) { user = it }
+    field(key, if (st?.hasKey == true) "a new invite code (the box keeps the key it has)" else "an invite code, inv_… (optional: for what you decided)", true) { key = it }
+    Row {
+        val linked = !st?.user.isNullOrEmpty()
+        val changed = key.isNotEmpty() || (user.isNotEmpty() && user != st?.user)
+        GhostButton(if (busy) "READING…" else if (linked && !changed) "READ IT NOW" else "LINK", {
+            if (linked && !changed) act("read") { com.localghost.app.net.BoxClient.anchorDo(ctx) }
+            else act("linked, and read") { com.localghost.app.net.BoxClient.anchorDo(ctx, user, key) }
+        }, modifier = Modifier.weight(1f), enabled = busy || linked || user.isNotEmpty())
+        if (linked) {
+            Spacer(Modifier.width(8.dp))
+            GhostButton("UNLINK", { if (!busy) askUnlink = true }, modifier = Modifier.weight(1f))
+        }
+    }
+    if (result.isNotEmpty()) {
+        Spacer(Modifier.height(4.dp))
+        Text(result, color = GhostTextDim, style = MaterialTheme.typography.labelMedium)
+    }
+    Spacer(Modifier.height(4.dp))
+    Text(AnchorText.WHAT, color = TerminalDim, style = MaterialTheme.typography.labelSmall)
+}
 
 /** MAIL. The box's address is on LocalGhost's shared domain (a sender learns nothing about the
  *  person) or on a domain of the person's own whose zone holds nothing of the box; mail lands
