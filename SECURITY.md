@@ -45,7 +45,7 @@ Out of scope:
 
 **Sue you for responsible disclosure.** If you find a vulnerability, report it in good faith through the process above, and give us a reasonable window to fix it, we will not pursue legal action against you. This is a commitment, not a formality.
 
-**Hide vulnerabilities after fixing them.** Post-fix, we publish an advisory covering what was found, what was affected, what shipped. The security of the system depends on the architecture being public.
+**Hide vulnerabilities after fixing them.** Post-fix, we publish an advisory covering what was found, what was affected, what shipped: they are in [advisories/](advisories/README.md). The security of the system depends on the architecture being public.
 
 ## Not a Vulnerability
 
