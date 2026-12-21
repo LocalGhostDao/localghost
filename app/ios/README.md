@@ -163,6 +163,17 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
   (`BGProcessingTask`, the same run as SYNC's button; the switch is on SYNC). iOS decides when
   they run. They reach the box with the stored enrolment, key and session (`HeadlessBox`), so
   they stop when the session from the last unlock ends (two days) until the box is opened again.
+- **CHECK-IN** (`Features/CheckIn`). The form, the last two weeks, the day as the box tells it, past
+  check-ins and every voice note. The line sent to `/v1/notes` is Android's to the letter: the box
+  reads it back.
+- **Voice notes** (`Features/Voice`). 16 kHz mono WAV, one recorder for the whole app. A saved note
+  waits on the iPhone, out of backups, until the box has it.
+- **HEALTH** (`Features/Health`). What the box holds (`/v1/health/stats`), three pages deep: the
+  kinds, one kind, one day with its heart rate.
+- **MAIL** (`Features/Mail`). The box's own address: the folders, a search, one message with what the
+  box concluded about where it came from, its attachments (saved through the Files sheet, never
+  opened), the composer, and the set up (address, relay, records). A message's text is shown as
+  text: nothing in it loads or opens.
 - **Readable after the first unlock.** Everything in the Keychain (the enrolment, the session,
   the device key and its certificate) is `AfterFirstUnlockThisDeviceOnly`: readable once the
   iPhone has been unlocked after it started, so the background work can reach the box, and still
@@ -172,9 +183,8 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
 - **Reinstalling forgets too.** Keychain items outlive the app on iOS; the first launch after an
   install deletes whatever an earlier install left there (`InstallMark`).
 
-Not built yet: the map, mail, the health screens, check-in, phrases, the box's
-other screens, background notifications, uploads, the chat's web search. None of it has been
-tried against a box.
+Not built yet: the map, phrases, models, codes, connectors, what `ghost.shadowd` named, Box Status's
+detail, the chat's web search and attachments. None of it has been tried against a box.
 
 ## Where things are
 
@@ -195,7 +205,8 @@ LocalGhost/
     ├── Glossary/         every word, plain and technical
     ├── Home/             Home, its cache, the position for the weather
     ├── Permissions/      OS access state, rationale and system-settings recovery
-    └── Settings/         phone preferences, enrolment state and confirmed session controls
+    ├── Settings/         phone preferences, enrolment state and confirmed session controls
+    └── Voice/                the recorder, the notes waiting for the box
 LocalGhostTests/          the same folders, a test file beside each feature
 ```
 

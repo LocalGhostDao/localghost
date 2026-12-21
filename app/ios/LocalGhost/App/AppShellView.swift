@@ -349,6 +349,8 @@ struct AppShellView: View {
         CheckInView(client: client, onOpenDay: { homeDetail = .day($0) })
       case .health:
         HealthStatsView(client: client, onOpenDay: { homeDetail = .day($0) }, onSync: { select(.sync) })
+      case .mail:
+        MailView(client: client)
       case .gallery:
         GalleryView(model: galleryModel, images: frameImages)
       case .integrations:
