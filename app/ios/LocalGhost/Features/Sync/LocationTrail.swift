@@ -45,6 +45,7 @@ final class TrailStore {
       at: folder, withIntermediateDirectories: true,
       attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication]
     )
+    keepOutOfBackups()
     if let handle = try? FileHandle(forWritingTo: file) {
       defer { try? handle.close() }
       _ = try? handle.seekToEnd()
@@ -52,6 +53,16 @@ final class TrailStore {
     } else {
       try? Data(text.utf8).write(to: file, options: [.completeFileProtectionUntilFirstUserAuthentication])
     }
+  }
+
+  /// Application Support goes into the iPhone's backup, iCloud's included, unless a folder says
+  /// otherwise: until 21 December 2026 the points waiting for the box were copied to Apple with
+  /// it. The mark is on the folder, so it holds for a file made again.
+  func keepOutOfBackups() {
+    var folder = file.deletingLastPathComponent()
+    var values = URLResourceValues()
+    values.isExcludedFromBackup = true
+    try? folder.setResourceValues(values)
   }
 
   func pending() -> [TrailPoint] {
@@ -153,6 +164,7 @@ final class TrailRecorder: NSObject, CLLocationManagerDelegate {
     enabled = defaults.bool(forKey: Self.enabledKey)
     super.init()
     manager.delegate = self
+    store.keepOutOfBackups() // what an earlier build left unmarked
     authorization = manager.authorizationStatus
     waiting = store.pending().count
   }
@@ -182,6 +194,16 @@ final class TrailRecorder: NSObject, CLLocationManagerDelegate {
   func forget(_ clocks: Set<Int64>) {
     store.forget(clocks)
     waiting = store.pending().count
+  }
+
+  /// The box is being forgotten: recording stops, the points that waited for it go, and so does
+  /// the name they were sent under. The next box is not sent the last one's trail.
+  func forget() {
+    setEnabled(false)
+    store.clear()
+    defaults.removeObject(forKey: "trail.source")
+    waiting = 0
+    line = nil
   }
 
   func send(client: () throws -> any BoxRequesting) async {

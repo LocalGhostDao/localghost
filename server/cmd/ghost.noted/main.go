@@ -323,10 +323,17 @@ func parseText(raw []byte, path string) (title, body string, ts int64) {
 
 // journalChats brings CONVERSATIONS into the journal , they are text, so they are noted's domain,
 // and routing them here gives ghost.synthd exactly ONE source to distill from. A chat qualifies
-// once quiet for 10 minutes with at least 2 messages; the entry is the transcript (capped , the
-// journal is the diary, the chats table keeps every byte), ref chat:<id>, idempotent like
-// everything else in this table. Incognito never reaches the chats table, so it never reaches
-// here , inherited, not enforced.
+// once quiet for 10 minutes with at least 2 messages; the entry is WHAT THE PERSON SAID in it
+// (capped , the journal is the diary, the chats table keeps every byte), ref chat:<id>,
+// idempotent like everything else in this table. Incognito never reaches the chats table, so it
+// never reaches here , inherited, not enforced.
+//
+// Only their own turns, since 21 December 2026 (audits 2 and 3, C2). The entry was the whole
+// transcript, the box's answers among it, and an answer holds what web pages and mails said. The
+// distiller reads this entry for facts about the person and the read-again pass holds a memory to
+// it, so a sentence written by a stranger could become a fact about them and then be confirmed
+// by the same record. Nothing in the entry marks a turn: a line that begins "user:" in a
+// pasted text means nothing here.
 func journalChats(db *poltergres.ReadWrite, lg *slog.Logger) error {
 	cutoff := time.Now().Add(-10 * time.Minute).UnixMilli()
 	rows, err := db.Query(`
@@ -353,14 +360,14 @@ func journalChats(db *poltergres.ReadWrite, lg *slog.Logger) error {
 				ts = ms / 1000
 			}
 		}
-		mrows, merr := db.Query("SELECT role, content FROM chat_messages WHERE chat_id = $1 ORDER BY id ASC LIMIT 60", chatID)
+		mrows, merr := db.Query("SELECT content FROM chat_messages WHERE chat_id = $1 AND role = 'user' ORDER BY id ASC LIMIT 60", chatID)
 		if merr != nil {
 			return merr
 		}
 		var b strings.Builder
 		for _, m := range mrows.Vals {
-			if len(m) >= 2 && m[0] != nil && m[1] != nil {
-				b.WriteString(*m[0] + ": " + *m[1] + "\n")
+			if len(m) >= 1 && m[0] != nil && strings.TrimSpace(*m[0]) != "" {
+				b.WriteString(strings.TrimSpace(*m[0]) + "\n")
 			}
 		}
 		body := b.String()

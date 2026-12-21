@@ -42,7 +42,7 @@ One row in `memories`.
 | `tombstoned` | the person deleted it: no pass makes it again |
 | `anchored_at` | when the person marked it as an anchor; NULL for the rest. No pass writes it |
 | `touched_at` | when the person last had it in front of them: its page opened, or a question matched it |
-| `emb` | reserved. Empty: memories are matched by word, not by meaning |
+| `emb` | what the memory means, as a vector: `{m, h, q}`, the model, a hash of the words it was made from, and the numbers in a byte each. Goes with a delete |
 
 ## The kinds
 
@@ -58,6 +58,7 @@ One row in `memories`.
 | `month` | month that ended six weeks ago | its days | counted only |
 | `place` | place the person keeps going to | the trail and the photos | counted only |
 | `insight` | thing the box noticed over the last weeks | a counted sheet | the model, every number checked against the sheet |
+| `work` | project, day at work, decision, from the person's Anchor Terminal account and their public commits on GitHub, when they link them ([ANCHOR.md](ANCHOR.md)) | the page, the room and the commit search, every six hours | the account's own, laid out by code; never the model. On the front page only as an anchor |
 
 ## Detail fades, the outline stays
 
@@ -117,8 +118,9 @@ place keeps at most its forty newest links of a kind. A name must stand as a wor
 capital: "Will" links, "it will rain" does not.
 
 **Not built: the link the post opens with.** Four dinners in four cities that share no word and
-are alike only in what they mean. That needs the meanings (`emb`), and with them the question
-the post gives the queue: is this correlation meaningful.
+are alike only in what they mean. The meanings are there (`emb`), and a question is matched by
+them; a link between two memories needs the question the post gives the queue as well: is this
+correlation meaningful.
 
 ## Anchors
 
@@ -158,9 +160,9 @@ The page is the head of every prompt, so what may be on it is narrower than what
 bring. A distilled memory is on it only once the read-again pass has confirmed it against its
 record, or when the person anchored it. Each memory is one sentence on one line, clipped, so its
 words cannot pass for a heading or for the person's note. And the box's lines are introduced to
-the model as its own notes, which can be wrong. This matters because other people's text can
-still reach a distilled memory (a web page quoted in a chat answer: audit run 2, open); the page
-must not be where that text gains a voice.
+the model as its own notes, which can be wrong. This matters because other people's text can be
+in a memory (a web page quoted in a chat's answer was distilled until 21 December 2026, and the
+memories made of it before then stand); the page must not be where that text gains a voice.
 
 ## What a question brings
 
@@ -169,6 +171,25 @@ the box still stands behind. The two that match the most words go to the model, 
 two equal ones first; the best match brings its heaviest neighbour, which the question did not
 have to name. Then the archive, the box's Wikipedia and the rest (`gatherContext`). A question
 that matches nothing is given nothing.
+
+**By meaning as well** (`meaning.go`). Every pass gives a vector to each live memory that has none,
+or one of older words, or one from another model; ghost.searchd's embedder makes them, on the box.
+A question gets one too, and the closest memories join the ones its words found, by rank: found
+both ways leads, and the best of either list comes before the middle of the other. So "how do I
+like to work" reaches a memory with none of those words in it. A vector counts only while it is of
+the words now standing. When the embedder is not up, or takes more than two seconds, the words do
+the whole job.
+
+What counts as close is two numbers (`meaningFloor`, `meaningSpread`): at least 0.40, and two
+deviations above how the question sits to all the memories. **They were chosen, not measured.**
+`ghost-cli ghost.synthd recall q="a question"` prints the closest twelve with their scores and the
+line, to set them by.
+
+**What you decided** (`decisionItems`). When a question comes close to a decision kept in your
+Anchor Terminal room, the one closest goes to the model with its reason and its date, on a line of
+its own, and the model is told: if this goes against it, say so in one sentence first, then answer;
+if not, do not mention it. The answer's trail says which decision was near. The box finds the two to
+be about one thing; that one goes against the other is the model's judgement, and it can miss.
 
 ## The person's say
 
@@ -201,6 +222,7 @@ cut by hand.
 | Anchors, marked only by the person (09 §3) | Built |
 | Detail fades, outline survives, nothing destroyed (09 §4) | Built to months. Years not built |
 | The system decides alone most of the time, from touch, cluster and anchor (09 §6) | Partly. Those three are the weight, and the weight orders; nothing is let fade on it yet |
+| Two memories alike in meaning find each other (09 §2) | Half. A question finds both; they are not linked |
 | The queue: yes, no, don't ask again; it waits (09 §6) | Not built. The box asks one thing a day (the check-in) and offers at most one place and one old day. There is no queue, and no third answer |
 | Open any memory, see why, reclassify, edit, delete (09 §6) | Built, except reclassify |
 | Deletion restructures what depended on it, slowly, and is not optional (09 §6) | Built for links, the front page, months and days emptied of their records. Open: a day's memory deleted on MEMORIES is still told on the DAY page |
@@ -210,8 +232,8 @@ cut by hand.
 
 ## What is missing, by what it needs
 
-1. **Meanings.** Embeddings on memories (the embedder ghost.searchd runs would do). That gives
-   likeness links, retrieval by meaning, and an index for ghost.cued to prime against.
+1. **More from the meanings.** Every memory has a vector and a question is matched by it. Links of
+   likeness and an index for ghost.cued to prime against are not drawn from them yet.
 2. **A queue.** One table, three answers, and "don't ask again" kept per kind of question. The
    first questions are the ones the linking pass cannot settle: are these two the same person,
    is this likeness meaningful, is this a cluster worth a name.

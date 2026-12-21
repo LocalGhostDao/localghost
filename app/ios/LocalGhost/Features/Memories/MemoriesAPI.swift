@@ -116,6 +116,7 @@ nonisolated enum MemoryKind: String, CaseIterable, Sendable {
   case months
   case days
   case outings
+  case work
   case yours
 
   var label: String {
@@ -138,6 +139,7 @@ nonisolated enum MemoryKind: String, CaseIterable, Sendable {
     case .months: ["month"]
     case .days: ["day", "episode"]
     case .outings: ["outing"]
+    case .work: ["work"]
     case .yours: ["user"]
     }
   }
