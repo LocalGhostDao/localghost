@@ -28,6 +28,7 @@ In scope:
 
 - Any daemon in the LocalGhost fleet (`ghost.secd`, `ghost.watchd`, `ghost.framed`, `ghost.noted`, `ghost.voiced`, `ghost.tallyd`, `ghost.synthd`, `ghost.cued`, `ghost.shadowd`, `ghost.searchd`, `ghost.oracled`) and the operator's tools (`ghost-ctl`, `ghost-cli`, `ghost-setup`, `ghost.restore`, `ghost-update-guard`)
 - The Android app, its enrolment (the QR) and its sealed stores on the phone
+- The iOS app (`app/ios`), though no release carries it yet
 - The setup, update and release tooling (`server/tools/`), the mirror's manifest and its verification
 - Documentation that describes security-relevant behaviour incorrectly (that's a vulnerability in the instructions, which is still a vulnerability)
 
@@ -44,7 +45,7 @@ Out of scope:
 
 **Sue you for responsible disclosure.** If you find a vulnerability, report it in good faith through the process above, and give us a reasonable window to fix it, we will not pursue legal action against you. This is a commitment, not a formality.
 
-**Hide vulnerabilities after fixing them.** Post-fix, we publish an advisory covering what was found, what was affected, what shipped. The security of the system depends on the architecture being public.
+**Hide vulnerabilities after fixing them.** Post-fix, we publish an advisory covering what was found, what was affected, what shipped: they are in [advisories/](advisories/README.md). The security of the system depends on the architecture being public.
 
 ## Not a Vulnerability
 

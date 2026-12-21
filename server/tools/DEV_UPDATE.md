@@ -1105,3 +1105,71 @@ so Nano's Kraken volume never reached the blend either.
 `exchangeSymbol` now spells XNO as NANO for Kraken (as it spells BTC as XBT), and `krakenAssets`
 reads NANO back as XNO. Tests: `KrakenPair` on NANOUSD and NANOEUR, the Kraken ticker URL for
 XNO, and the fast ask for BTC and XNO (`pair=XBTUSD,NANOUSD`).
+
+## 21 December 2026 , the third security audit, and what the person works on as memories
+
+Vlad: "do a full security audit of locaghost and think of new things we could add, i want to link
+it to my showcase and my anchor terminal account for one, and have it pull memeories from there".
+
+THE AUDIT covered what no run had (the iOS app, shadowd, the arbiter's lane, asking aloud, pull
+request 27, CI, the pins and the dependencies) and every item runs 1 and 2 left open. Closed here:
+
+- DELETION DID NOT REACH SHADOWD (mine, from November). `shadow_reads`, `shadow_observations` and
+  the notifications quote the chat, the mail or the voice note; deleting it left them.
+  `shadow.Forget` is called by secd before the three deletes (the words to look for are read from
+  the thing itself), `shadow.Sweep` at the head of every detector pass for what earlier deletions
+  left. A month's observation loses the sentences and keeps its count. hw cannot import shadow
+  (shadow's tests import hw), so the call is in secd's handlers. ghost.noted's "mail from ..."
+  notification goes with its mail too.
+- C2, OPEN SINCE RUN 1. `journalChats` wrote the whole transcript, the box's answers with web text
+  in them; the distiller read it for facts about the person and read-again confirmed them against
+  the same entry. The entry is the person's turns now, with no role marks to forge. Entries already
+  written are left as they are.
+- A MANIFEST SIGNED BY A REVOKED KEY WAS TAKEN (U3): gpg exits 0 with VALIDSIG and REVKEYSIG.
+  GOODSIG is asked for too. Tried with throwaway keys, good, expired, revoked, on the old script
+  and the new.
+- iOS, five: the trail's file was in the iPhone's backup; `forget()` left the trail, its source
+  name, the background switches and the shown notifications; `InstallMark` read the preferences,
+  which answer empty between a restart and the first unlock, and would have deleted a live
+  enrolment (a second mark, an unprotected empty file); the gallery's sheet sits above the app
+  switcher's cover; PERMISSIONS said no trail is recorded.
+- The Gradle wrapper pins its distribution's SHA-256.
+- THE BUNDLE CARRIES THE FIREWALL. `release_build.sh` left out firewall.sh and its rules, so a box
+  from the release had no loopback rule. The rules go in flat (`tools/localghost.nft`): the
+  updater on a box out there refuses a release with a folder under tools/.
+
+WHAT I WORK ON (docs/ANCHOR.md). `internal/anchor` parses and lays out, no model; `egress.GetKeyed`
+carries a bearer to one host and follows no redirect; `cmd/ghost.synthd/anchor.go` is the pass, the
+link and the ctl; `/v1/anchor` and a row in `/v1/sources`; a settings section and a chip on
+Android, a chip on iOS. Memories of kind `work`, not on the front page unless anchored, linked to
+the day they are of. In a prompt such a memory gives the lines that hold the question's words
+first, in 410 characters where others have 240.
+
+NOT TRIED: the room and the invite swap against the real site (built from its documentation). Swift
+was not compiled here.
+
+## 21 December 2026, later , Go 1.27.5, the advisories, and the four things after the audit
+
+Vlad: "we do have go 1.27.5 and let's publush the sucriity advisories and let's do the what ypu'd
+add necxt".
+
+- GO 1.27.5: go.mod, `GO_PIN`, `server_setup_user.sh`'s default, README, BUILDING. govulncheck read
+  as 1.27.5 finds nothing the code reaches. The mirror's `go` line is a change in the web
+  repository, `deploy/mirror/mirror.conf`: main there still listed 1.27.4 and 1.27.1.
+- `advisories/`: LGSA-2026-01 (0.0.7) and LGSA-2026-02 (0.0.8), linked from SECURITY.md. The mail
+  findings of run 1 were in no release (0.0.7 was the first with mail), and read-again's and pgp's of
+  run 2 were not reachable in one, so they are not told as affecting one. 0.0.9's comes with its cut.
+- THE DAY'S WORK. `dayFacts.Logged` and `.Committed`, from the memories of kind `work` for that day.
+  Not signal, not enough to make a day. A line that changes is not one taken back (the day grows);
+  the whole gone is, and the model's text goes with it.
+- MEANING. `meaning.go`: `memories.emb` holds `{m, h, q}`, int8 in base64, about a kilobyte. searchd's
+  `embed` says which model it is, so vectors of two models are never compared. The hash is Postgres's
+  own md5 of the words, checked in the query, so an edit disowns its vector at once. Words and
+  meaning are fused by rank, so with no embedder the order is what it was. The floor (0.40, and two
+  deviations above the mean) is a guess to be set with `recall` on the box.
+- DECISIONS. `decisionItems` puts the closest one under the context as `[decision]`, with
+  `decisionRule` after it. The model is what judges "goes against"; not tried on the real one.
+- COMMITS. `internal/commits`, `github.go`, `/v1/github`, a row in `/v1/sources`, a section under
+  Anchor Terminal's in SETTINGS. `worksync.go` is the keeping rule both accounts share, taken out of
+  anchor.go. A page GitHub itself calls incomplete is not believed.
+- `embed` on a box with no embedder dereferenced nil in searchd; it says so now.

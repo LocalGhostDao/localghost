@@ -15,6 +15,9 @@ class MemoryKindsTest {
         assertTrue(MemoryKinds.shown("outings", "outing", "trip:2026-09-12"))
         assertTrue(MemoryKinds.shown("trips", "trip", ""))
         assertFalse(MemoryKinds.shown("trips", "outing", ""))
+        assertTrue(MemoryKinds.shown("all", "work", ""))
+        assertTrue(MemoryKinds.shown("work", "work", ""))
+        assertFalse(MemoryKinds.shown("distilled", "work", "")) // the box did not make it out of your words
         assertEquals(mapOf("all" to 3, "trips" to 1, "days" to 1, "outings" to 1), MemoryKinds.counts(listOf("trip", "day", "outing")).filterValues { it > 0 })
     }
 

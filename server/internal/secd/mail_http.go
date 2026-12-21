@@ -137,6 +137,7 @@ func (s *Server) handleMailDelete(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "{id}", http.StatusBadRequest)
 		return
 	}
+	s.shadowForget(mounted, "mail:"+strconv.FormatInt(req.ID, 10))
 	atts, seal, err := s.notif.MailDelete(mounted, req.ID)
 	if err != nil {
 		s.appearsDown(w)

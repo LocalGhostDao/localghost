@@ -55,7 +55,8 @@ of DONE (reverse chronological); open items live in TO DO until they move.
       what the box knows about the person outranks document search), keyword term-overlap over
       live memories, top 2 by hits then recency, source="memory" with an honest Why; the Index
       interface upgrade folds into (c) embeddings; (c) embeddings via the search layer's
-      embedder into memories.emb, PGIndex upgrades to semantic; (d) frames as a memory source
+      embedder into memories.emb (DONE 21 Dec 2026, meaning.go; the floor to be set on the box
+      with `recall`), PGIndex upgrades to semantic; (d) frames as a memory source
       (places + dates + tags -> "was in Strathcona Park mid-July"); (e) cued gating policy.
 
 - [ ] **31. ghost.shadowd, the real charter** (recorded 2026-07-15 from hard-truths/should-not-

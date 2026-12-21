@@ -278,6 +278,9 @@ func main() {
 		if len(a.Texts) == 0 {
 			return ctlsock.Response{}, fmt.Errorf("embed requires texts=[...]")
 		}
+		if embedder == nil {
+			return ctlsock.Response{}, fmt.Errorf("no embedder on this box")
+		}
 		if len(a.Texts) > 64 {
 			a.Texts = a.Texts[:64]
 		}
@@ -292,7 +295,7 @@ func main() {
 		if err != nil {
 			return ctlsock.Response{}, err
 		}
-		data, _ := json.Marshal(map[string]any{"vectors": vecs})
+		data, _ := json.Marshal(map[string]any{"vectors": vecs, "model": embedder.ModelID})
 		return ctlsock.Response{OK: true, Data: data}, nil
 	})
 

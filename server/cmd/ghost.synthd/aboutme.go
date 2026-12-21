@@ -147,7 +147,7 @@ func aboutPass(db *poltergres.ReadWrite, oc *oracle.Client, lg *slog.Logger) (in
 	}
 	if note == "" {
 		// the note was cleared: so are its memories
-		if err := db.Exec("UPDATE memories SET tombstoned = TRUE, anchored_at = NULL WHERE source_ref LIKE 'about:%' AND NOT user_edited"); err != nil {
+		if err := db.Exec("UPDATE memories SET tombstoned = TRUE, anchored_at = NULL, emb = NULL WHERE source_ref LIKE 'about:%' AND NOT user_edited"); err != nil {
 			return 0, err
 		}
 		return 0, setSetting(db, aboutDoneKey, hash)

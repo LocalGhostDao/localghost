@@ -17,6 +17,7 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SRC="$HERE/nft/localghost.nft"
+[ -f "$SRC" ] || SRC="$HERE/localghost.nft" # in a release the rules lie beside the script
 DIR=/etc/nftables.d
 DST="$DIR/localghost.nft"
 CONF=/etc/nftables.conf

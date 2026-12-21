@@ -39,6 +39,37 @@ struct LocationTrailTests {
   }
 
   @Test
+  func theWaitingPointsStayOutOfTheIPhonesBackup() throws {
+    let file = FileManager.default.temporaryDirectory
+      .appendingPathComponent("lg-trail-\(UUID().uuidString)", isDirectory: true)
+      .appendingPathComponent("trail.jsonl")
+    let trail = TrailStore(file: file)
+    defer { trail.clear() }
+    trail.append([TrailPoint(ts: 1, lat: 51.5, lon: -0.1)])
+    let folder = file.deletingLastPathComponent()
+    #expect(try folder.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
+  }
+
+  @Test
+  func forgettingTheBoxDropsTheTrailThatWaitedForIt() throws {
+    let suite = "lg-trail-forget-\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    defaults.set(true, forKey: TrailRecorder.enabledKey)
+    let trail = store()
+    trail.append([TrailPoint(ts: 1, lat: 51.5, lon: -0.1)])
+    let source = TrailUploader.source(defaults: defaults)
+    let recorder = TrailRecorder(store: trail, defaults: defaults)
+    #expect(recorder.waiting == 1)
+    recorder.forget()
+    #expect(!recorder.enabled)
+    #expect(recorder.waiting == 0)
+    #expect(trail.pending().isEmpty)
+    #expect(!defaults.bool(forKey: TrailRecorder.enabledKey))
+    #expect(TrailUploader.source(defaults: defaults) != source)
+  }
+
+  @Test
   func theSourceIsMadeOnceAndKept() throws {
     let suite = "lg-trail-source-\(UUID().uuidString)"
     let defaults = try #require(UserDefaults(suiteName: suite))
