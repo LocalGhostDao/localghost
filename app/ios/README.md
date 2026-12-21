@@ -215,6 +215,14 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
 - **PHRASES** (`Features/Phrases`). The language around you at this hour, from the same packs as
   Android's (`app/android/app/src/main/assets/phrases`, a folder reference: correct a phrase once and
   both apps have it). The country comes from the box or by hand; the voice is the iPhone's own.
+- **The widget and the lock-screen card** (`LocalGhostWidgets`, a target of its own). Small and medium
+  on the Home Screen, the wide card and the line above the clock on the Lock Screen. Away it is the
+  phrase of the hour, at home the box's news, BTC and ETH and the weather; its settings can hold it
+  to one. `PhraseGlance.swift` is in both targets and works out what shows; the extension reads what
+  the app left in the App Group (`group.ai.localghost.app`) and reaches no network. NEXT and GOT IT
+  work without opening the app, and SAY starts it behind the lock screen (hence the `audio`
+  background mode). The news is refreshed when Home is read and on iOS's background wakes; the
+  country changes when the app is opened, or on a wake if the trail is on.
 - **MODELS** (`Features/Models`). The box's model, and Apple's on-device one (iOS 26, iPhones with Apple
   Intelligence) for when the box cannot be reached, or always if chosen. Its answers say they were
   written here, without the archive.
@@ -227,7 +235,7 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
 - **Reinstalling forgets too.** Keychain items outlive the app on iOS; the first launch after an
   install deletes whatever an earlier install left there (`InstallMark`).
 
-Not built yet: a widget and a lock-screen card for the phrases, tiles fetched ahead in the background. None of it has been tried against a box.
+Not built yet: tiles fetched ahead in the background. None of it has been tried against a box.
 
 ## Where things are
 
@@ -288,7 +296,8 @@ What is in the tree for a release:
 - The icon (`Resources/Assets.xcassets/AppIcon`, one 1024 px image, from Android's launcher ghost;
   `Resources/AppIcon.svg` is its source).
 - The privacy manifest (`Resources/PrivacyInfo.xcprivacy`): no tracking, no data collected for
-  the makers, `UserDefaults` for the app's own preferences (reason `CA92.1`).
+  the makers, `UserDefaults` for the app's own preferences (reason `CA92.1`) and those it
+  shares with its widget (`1C8F.1`).
 - `ITSAppUsesNonExemptEncryption = NO`: the only encryption is TLS through Apple's own APIs.
 - Every permission's words (`INFOPLIST_KEY_NS…UsageDescription` in the project).
 - CI builds the Release configuration for a device, unsigned, after the tests.
@@ -296,10 +305,13 @@ What is in the tree for a release:
 What only the Apple account can do:
 
 1. Set the team (`DEVELOPMENT_TEAM`) and keep or change the bundle id (`ai.localghost.app`), and turn
-   on HealthKit for it (the app's entitlements ask for it).
+   on HealthKit for it (the app's entitlements ask for it). The widget is `ai.localghost.app.widgets`,
+   and both need the App Group `group.ai.localghost.app`: without it the widget has only phrases to
+   practise.
 2. Make the app record in App Store Connect; answer the privacy questions as "data not
    collected" (it goes to the person's own box, which the makers never see).
-3. Raise `MARKETING_VERSION` (0.1 now) and `CURRENT_PROJECT_VERSION` for each upload.
+3. Raise `MARKETING_VERSION` (0.1 now) and `CURRENT_PROJECT_VERSION` for each upload, in the app
+   and in the widget alike.
 4. Archive with the commit stamped in, so SETTINGS › Verify this app can name it:
    `xcodebuild -project LocalGhost.xcodeproj -scheme LocalGhost -archivePath LocalGhost.xcarchive
    LG_SOURCE_COMMIT="$(git rev-parse HEAD)$(git diff --quiet HEAD || echo -dirty)" archive`. Then open

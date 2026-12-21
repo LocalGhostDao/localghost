@@ -8,7 +8,8 @@ nonisolated enum NotificationLink: Sendable, Equatable {
   case nowhere, notifications, status, checkIn, news, calendar
   case map(String)
   case day(String)
-  case memories, near
+  case memories, near, phrases
+  case story(Int64)
   case memory(Int64)
   case mail(Int64)
   case shadow(String)
@@ -46,6 +47,17 @@ nonisolated enum NotificationLink: Sendable, Equatable {
     }
   }
 
+  /// A tap on the widget. Only the app's own widget sends these: the scheme is registered nowhere,
+  /// so no page and no other app can.
+  static func widget(_ url: URL) -> NotificationLink? {
+    guard url.scheme == "localghost" else { return nil }
+    switch url.host {
+    case "phrases": return .phrases
+    case "news": return Int64(url.lastPathComponent).map(NotificationLink.story) ?? .news
+    default: return nil
+    }
+  }
+
   private static func shadow(_ argument: String) -> String {
     if argument.hasPrefix("chat:") { return Int64(argument.dropFirst(5)) == nil ? "" : argument }
     let plain = argument.allSatisfy { $0 == "-" || ("a"..."z").contains($0) }
@@ -64,6 +76,8 @@ nonisolated enum NotificationLink: Sendable, Equatable {
     case .day: "open the day ›"
     case .memories: "open in MEMORIES ›"
     case .near: "see what is near ›"
+    case .phrases: "open PHRASES ›"
+    case .story: "open the story ›"
     case .memory: "open the memory ›"
     case .mail(let id): id > 0 ? "open the mail ›" : "open MAIL ›"
     case .shadow: "open SHADOW ›"

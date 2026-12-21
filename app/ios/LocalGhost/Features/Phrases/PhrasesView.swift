@@ -18,12 +18,20 @@ final class PhraseSpeaker {
     synthesiser.speak(words)
   }
 
+  /// For the widget's button: iOS lets the app run only until this returns.
+  func sayToTheEnd(_ text: String, voice: String) async {
+    say(text, voice: voice)
+    for _ in 0..<150 where synthesiser.isSpeaking { try? await Task.sleep(for: .milliseconds(100)) }
+    if !VoiceRecorder.shared.recording { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
+  }
+
   func has(_ voice: String) -> Bool { AVSpeechSynthesisVoice(language: voice) != nil }
 }
 
 struct PhrasesView: View {
   @Environment(GhostTheme.self) private var theme
   @Environment(\.openURL) private var openURL
+  @Environment(\.scenePhase) private var scenePhase
   @State private var open: Set<String> = []
   @State private var chapter = PhraseSituation.greetings
   @State private var picking: Picking?
@@ -56,6 +64,8 @@ struct PhrasesView: View {
           small("\(model.packs.count) languages, \(model.packs.reduce(0) { $0 + $1.phrases.count }) phrases, written by a machine and "
             + "reviewed by nobody yet: if one makes a waiter laugh, say which. They live in the app, and the voice is this iPhone's own. "
             + "The country comes from your box, from the coarse position the weather uses, or from you.")
+          small("On the Lock Screen and the Home Screen: hold the screen, Customise or Edit, add the LocalGhost widget. Away it shows the "
+            + "phrase of the hour, at home the news and the prices.")
         }
         .foregroundStyle(theme.text)
         .padding(20)
@@ -63,7 +73,13 @@ struct PhrasesView: View {
         .frame(maxWidth: .infinity)
       }
     }
-    .task { await model.locate() }
+    .task {
+      model.settle()
+      await model.locate()
+    }
+    .onChange(of: scenePhase) { _, now in
+      if now == .active { model.settle() }
+    }
     .sheet(item: $picking) { what in
       CountryPicker(model: model, preview: what == .preview) { picking = nil }.hiddenFromSwitcher().environment(theme).preferredColorScheme(.dark)
     }

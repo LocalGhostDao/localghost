@@ -102,7 +102,15 @@ struct RootView: View {
       if now == .background {
         appLock.lock()
         BackgroundTasks.schedule()
+        // a widget placed since: iOS is asked again once that is known
+        Task {
+          await GlanceKeeper.notePlaced()
+          BackgroundTasks.schedule()
+        }
       }
+    }
+    .onOpenURL { url in
+      if let link = NotificationLink.widget(url) { NotificationTaps.shared.tapped(link) }
     }
   }
 
