@@ -4,7 +4,7 @@ import AppIntents
 // behind the lock screen for it (AudioPlaybackIntent), because a widget cannot make a sound. None of
 // them needs the box or opens the app.
 
-nonisolated struct NextCardIntent: AppIntent {
+struct NextCardIntent: AppIntent {
   static let title: LocalizedStringResource = "Next card"
   static let isDiscoverable = false
 
@@ -19,7 +19,7 @@ nonisolated struct NextCardIntent: AppIntent {
   }
 }
 
-nonisolated struct GotItIntent: AppIntent {
+struct GotItIntent: AppIntent {
   static let title: LocalizedStringResource = "I know this phrase"
   static let isDiscoverable = false
 
@@ -38,7 +38,7 @@ nonisolated struct GotItIntent: AppIntent {
   }
 }
 
-nonisolated struct SayPhraseIntent: AudioPlaybackIntent {
+struct SayPhraseIntent: AudioPlaybackIntent {
   static let title: LocalizedStringResource = "Say the phrase"
   static let isDiscoverable = false
 
