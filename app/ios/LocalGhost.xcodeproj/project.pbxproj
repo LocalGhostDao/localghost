@@ -106,6 +106,7 @@
 		4A84A0E9DBD8D974C8EC67DD /* MailText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F1D9432CFD98670CCC716CD /* MailText.swift */; };
 		0C6ACBD24C7B73803F233BA2 /* MailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11FDEB82D0F35E2692BE61B /* MailView.swift */; };
 		905BEC01B72E7AF4CC29AA00 /* MailTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BFD7322C27B2465BA30C4FE /* MailTests.swift */; };
+		F65D38084CE9A576EFBBB446 /* LenientJSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5F15D4B79201C8EE3A994E8 /* LenientJSON.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -220,6 +221,7 @@
 		0F1D9432CFD98670CCC716CD /* MailText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MailText.swift; sourceTree = "<group>"; };
 		E11FDEB82D0F35E2692BE61B /* MailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MailView.swift; sourceTree = "<group>"; };
 		5BFD7322C27B2465BA30C4FE /* MailTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MailTests.swift; sourceTree = "<group>"; };
+		E5F15D4B79201C8EE3A994E8 /* LenientJSON.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LenientJSON.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -305,6 +307,7 @@
 				A30000000000000000000011 /* ChatAPI.swift */,
 				A30000000000000000000012 /* HomeAPI.swift */,
 				7236AB8FBFCBCF4A5C2766A0 /* BoxRequests.swift */,
+				E5F15D4B79201C8EE3A994E8 /* LenientJSON.swift */,
 			);
 			path = Networking;
 			sourceTree = "<group>";
@@ -841,6 +844,7 @@
 			files = (
 				F79F6DB0FAE24A4EA057ED93 /* PermissionsView.swift in Sources */,
 				B61307B2EADC422EAF60C911 /* PermissionsModel.swift in Sources */,
+				F65D38084CE9A576EFBBB446 /* LenientJSON.swift in Sources */,
 				0C6ACBD24C7B73803F233BA2 /* MailView.swift in Sources */,
 				4A84A0E9DBD8D974C8EC67DD /* MailText.swift in Sources */,
 				B1418D14DFB2DC15895FD981 /* MailStatus.swift in Sources */,
