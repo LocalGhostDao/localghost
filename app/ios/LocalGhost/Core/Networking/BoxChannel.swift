@@ -292,19 +292,22 @@ nonisolated final class BoxClient: BoxCalls, Sendable {
   /// POST a file's bytes as they are (a photo, a clip), streamed from disk, never held whole in
   /// memory. The same pin, bearer and refusals as every other call.
   func upload(
-    _ path: String, fromFile file: URL, contentType: String, headers: [String: String]
-  ) async throws {
-    var request = try makeRequest("POST", path, body: nil, timeout: 15 * 60)
+    _ path: String, fromFile file: URL, contentType: String, headers: [String: String],
+    timeout: TimeInterval = 15 * 60
+  ) async throws -> Data {
+    var request = try makeRequest("POST", path, body: nil, timeout: timeout)
     request.setValue(contentType, forHTTPHeaderField: "Content-Type")
     for (name, value) in headers { request.setValue(value, forHTTPHeaderField: name) }
+    let data: Data
     let response: URLResponse
     do {
-      (_, response) = try await session.upload(for: request, fromFile: file)
+      (data, response) = try await session.upload(for: request, fromFile: file)
     } catch let error as URLError {
       if error.code == .cancelled, Task.isCancelled { throw CancellationError() }
       throw BoxChannelError.unreachable(Self.describe(error))
     }
     try Self.validate(response, onRefused: refused)
+    return data
   }
 
   /// GET for the bytes themselves (a thumbnail, a preview): the same pin, bearer and refusals.

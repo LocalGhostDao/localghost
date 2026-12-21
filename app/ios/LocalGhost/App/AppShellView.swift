@@ -345,6 +345,10 @@ struct AppShellView: View {
           trail: TrailRecorder.shared, client: { try boxModel.authenticatedClient() },
           onPermissions: { select(.permissions) }
         )
+      case .checkIn:
+        CheckInView(client: client, onOpenDay: { homeDetail = .day($0) })
+      case .health:
+        HealthStatsView(client: client, onOpenDay: { homeDetail = .day($0) }, onSync: { select(.sync) })
       case .gallery:
         GalleryView(model: galleryModel, images: frameImages)
       case .integrations:
@@ -359,6 +363,11 @@ struct AppShellView: View {
         PendingDestinationView(destination: destination)
       }
     }
+  }
+
+  /// The signed-in channel, for the screens that make their own model.
+  private var client: @MainActor () throws -> any BoxRequesting {
+    { try boxModel.authenticatedClient() }
   }
 
   private var continuingPrompt: String {

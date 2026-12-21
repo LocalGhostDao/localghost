@@ -85,6 +85,21 @@
 		BAE7C608440E9D3E45561A0D /* HealthTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99D3FC823350CC7EBA2F14C4 /* HealthTests.swift */; };
 		7088B519E6C7DF2A6E4B28E3 /* LocationTrail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C5E8BEDC913BB1E3869EB60 /* LocationTrail.swift */; };
 		9EFDF7F75BE96253DEDC78E9 /* LocationTrailTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E48F9BDCBD6D19728B8884F3 /* LocationTrailTests.swift */; };
+		3D10AEAE6D1871B9EDB7E033 /* CheckInAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96B2856CE46B5030B085D0F9 /* CheckInAPI.swift */; };
+		51374B90C4C73332DE0B5292 /* CheckInModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D08537EA47E35AD7A1216027 /* CheckInModel.swift */; };
+		873BCE8A8E0787D8B2947566 /* CheckInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 454C4BD915D98168FBA1CA1E /* CheckInView.swift */; };
+		C2CA77FDBF086EBE4429B3B3 /* DayWords.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C1080243A7D611D437DE4CE /* DayWords.swift */; };
+		868569CDB6F17077618D76DB /* Feelings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 436A48DE1BA1EBEE27F46EB2 /* Feelings.swift */; };
+		AE6777E6FC2398499BDA4A2C /* HealthStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C08B54642EA3C02076CBB4B /* HealthStats.swift */; };
+		DFE31DEB6E19C8FEDA8C9EBC /* HealthStatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E96491C65995F5C2366A00D1 /* HealthStatsView.swift */; };
+		2478CB35A61CA9A7F5AEAB80 /* HealthText.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEE516B2425941D2CD22A986 /* HealthText.swift */; };
+		83904AF446624C35B6B71ED2 /* VoiceEndpoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2806FFC4EC55E112AF4DA55F /* VoiceEndpoint.swift */; };
+		DD83BE3D885F0E573B9A2EA3 /* VoiceNotes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD41A4D7B6CE020587B96E0D /* VoiceNotes.swift */; };
+		1A28C1AF8FB752B1ADAF588C /* VoiceRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAD1F851F5C0C2F7995A976C /* VoiceRecorder.swift */; };
+		721D69853133D51B654EC5C7 /* VoiceViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CCC489A15B4A7ECE2D8D38D /* VoiceViews.swift */; };
+		2DC5350AB834909908F9F5CC /* VoiceWav.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04DA5C5F2ABDD8CB372DC9C3 /* VoiceWav.swift */; };
+		4A9111FBB261349302D32EEB /* CheckInTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 077C67F9A2D05010CE11C6A5 /* CheckInTests.swift */; };
+		6ACA87B94EBF497C4BB1714E /* HealthStatsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F660105D703C44499ECA4D19 /* HealthStatsTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -178,6 +193,21 @@
 		99D3FC823350CC7EBA2F14C4 /* HealthTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthTests.swift; sourceTree = "<group>"; };
 		8C5E8BEDC913BB1E3869EB60 /* LocationTrail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationTrail.swift; sourceTree = "<group>"; };
 		E48F9BDCBD6D19728B8884F3 /* LocationTrailTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationTrailTests.swift; sourceTree = "<group>"; };
+		96B2856CE46B5030B085D0F9 /* CheckInAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckInAPI.swift; sourceTree = "<group>"; };
+		D08537EA47E35AD7A1216027 /* CheckInModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckInModel.swift; sourceTree = "<group>"; };
+		454C4BD915D98168FBA1CA1E /* CheckInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckInView.swift; sourceTree = "<group>"; };
+		5C1080243A7D611D437DE4CE /* DayWords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayWords.swift; sourceTree = "<group>"; };
+		436A48DE1BA1EBEE27F46EB2 /* Feelings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Feelings.swift; sourceTree = "<group>"; };
+		4C08B54642EA3C02076CBB4B /* HealthStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthStats.swift; sourceTree = "<group>"; };
+		E96491C65995F5C2366A00D1 /* HealthStatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthStatsView.swift; sourceTree = "<group>"; };
+		DEE516B2425941D2CD22A986 /* HealthText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthText.swift; sourceTree = "<group>"; };
+		2806FFC4EC55E112AF4DA55F /* VoiceEndpoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceEndpoint.swift; sourceTree = "<group>"; };
+		AD41A4D7B6CE020587B96E0D /* VoiceNotes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceNotes.swift; sourceTree = "<group>"; };
+		AAD1F851F5C0C2F7995A976C /* VoiceRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceRecorder.swift; sourceTree = "<group>"; };
+		0CCC489A15B4A7ECE2D8D38D /* VoiceViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceViews.swift; sourceTree = "<group>"; };
+		04DA5C5F2ABDD8CB372DC9C3 /* VoiceWav.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceWav.swift; sourceTree = "<group>"; };
+		077C67F9A2D05010CE11C6A5 /* CheckInTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckInTests.swift; sourceTree = "<group>"; };
+		F660105D703C44499ECA4D19 /* HealthStatsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthStatsTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -303,6 +333,9 @@
 				5F1E59F2D087B83CD7EB6E75 /* Memories */,
 				17509CA6A1A812196B3E7D07 /* Gallery */,
 				FB86BC50736A90ED874424E6 /* Sync */,
+				96FEFAF31567927AA623F6F7 /* CheckIn */,
+				189DF73FC6272DEDBDA8CB2E /* Health */,
+				28C91F08FE8ACB62E5FDEF23 /* Voice */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -390,6 +423,8 @@
 				44EB19320C3C615501EAD41E /* Memories */,
 				82ED7440D8F3586B176937AA /* Gallery */,
 				2D59210FE7F65D6BA6B8B2FB /* Sync */,
+				7BC045ACF5A265F638B3B30A /* CheckIn */,
+				98631FEE9DDE09BECFDA126F /* Health */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -620,6 +655,56 @@
 			path = Resources;
 			sourceTree = "<group>";
 		};
+		96FEFAF31567927AA623F6F7 /* CheckIn */ = {
+			isa = PBXGroup;
+			children = (
+				96B2856CE46B5030B085D0F9 /* CheckInAPI.swift */,
+				D08537EA47E35AD7A1216027 /* CheckInModel.swift */,
+				454C4BD915D98168FBA1CA1E /* CheckInView.swift */,
+				5C1080243A7D611D437DE4CE /* DayWords.swift */,
+				436A48DE1BA1EBEE27F46EB2 /* Feelings.swift */,
+			);
+			path = CheckIn;
+			sourceTree = "<group>";
+		};
+		189DF73FC6272DEDBDA8CB2E /* Health */ = {
+			isa = PBXGroup;
+			children = (
+				4C08B54642EA3C02076CBB4B /* HealthStats.swift */,
+				E96491C65995F5C2366A00D1 /* HealthStatsView.swift */,
+				DEE516B2425941D2CD22A986 /* HealthText.swift */,
+			);
+			path = Health;
+			sourceTree = "<group>";
+		};
+		28C91F08FE8ACB62E5FDEF23 /* Voice */ = {
+			isa = PBXGroup;
+			children = (
+				2806FFC4EC55E112AF4DA55F /* VoiceEndpoint.swift */,
+				AD41A4D7B6CE020587B96E0D /* VoiceNotes.swift */,
+				AAD1F851F5C0C2F7995A976C /* VoiceRecorder.swift */,
+				0CCC489A15B4A7ECE2D8D38D /* VoiceViews.swift */,
+				04DA5C5F2ABDD8CB372DC9C3 /* VoiceWav.swift */,
+			);
+			path = Voice;
+			sourceTree = "<group>";
+		};
+		7BC045ACF5A265F638B3B30A /* CheckIn */ = {
+			isa = PBXGroup;
+			children = (
+				077C67F9A2D05010CE11C6A5 /* CheckInTests.swift */,
+			);
+			path = CheckIn;
+			sourceTree = "<group>";
+		};
+		98631FEE9DDE09BECFDA126F /* Health */ = {
+			isa = PBXGroup;
+			children = (
+				F660105D703C44499ECA4D19 /* HealthStatsTests.swift */,
+			);
+			path = Health;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -722,6 +807,19 @@
 			files = (
 				F79F6DB0FAE24A4EA057ED93 /* PermissionsView.swift in Sources */,
 				B61307B2EADC422EAF60C911 /* PermissionsModel.swift in Sources */,
+				2DC5350AB834909908F9F5CC /* VoiceWav.swift in Sources */,
+				721D69853133D51B654EC5C7 /* VoiceViews.swift in Sources */,
+				1A28C1AF8FB752B1ADAF588C /* VoiceRecorder.swift in Sources */,
+				DD83BE3D885F0E573B9A2EA3 /* VoiceNotes.swift in Sources */,
+				83904AF446624C35B6B71ED2 /* VoiceEndpoint.swift in Sources */,
+				2478CB35A61CA9A7F5AEAB80 /* HealthText.swift in Sources */,
+				DFE31DEB6E19C8FEDA8C9EBC /* HealthStatsView.swift in Sources */,
+				AE6777E6FC2398499BDA4A2C /* HealthStats.swift in Sources */,
+				868569CDB6F17077618D76DB /* Feelings.swift in Sources */,
+				C2CA77FDBF086EBE4429B3B3 /* DayWords.swift in Sources */,
+				873BCE8A8E0787D8B2947566 /* CheckInView.swift in Sources */,
+				51374B90C4C73332DE0B5292 /* CheckInModel.swift in Sources */,
+				3D10AEAE6D1871B9EDB7E033 /* CheckInAPI.swift in Sources */,
 				7088B519E6C7DF2A6E4B28E3 /* LocationTrail.swift in Sources */,
 				9A7A01F1ECAE52CA9FA61E8C /* HealthSync.swift in Sources */,
 				CD7B80C9492CD5ED8EB8A80B /* BackgroundWork.swift in Sources */,
@@ -782,6 +880,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				F769EDD9E6C0400BA369C6D3 /* PermissionsTests.swift in Sources */,
+				6ACA87B94EBF497C4BB1714E /* HealthStatsTests.swift in Sources */,
+				4A9111FBB261349302D32EEB /* CheckInTests.swift in Sources */,
 				9EFDF7F75BE96253DEDC78E9 /* LocationTrailTests.swift in Sources */,
 				BAE7C608440E9D3E45561A0D /* HealthTests.swift in Sources */,
 				26D70836B35050244BC4FF52 /* BackgroundTests.swift in Sources */,
@@ -939,6 +1039,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = LocalGhost;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Scan the enrolment QR shown by your LocalGhost box.";
 				INFOPLIST_FILE = LocalGhost/Info.plist;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record a voice note or ask a question aloud. It goes to your LocalGhost box, which works out the words.";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "Keep a trail of where you have been for your LocalGhost box, when you turn it on in SYNC. It goes to your box and nowhere else.";
 				CODE_SIGN_ENTITLEMENTS = LocalGhost/LocalGhost.entitlements;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Send your steps, sleep, heart rate and the rest to your LocalGhost box when you tap Send in SYNC. Nothing is written to Health.";
@@ -984,6 +1085,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = LocalGhost;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Scan the enrolment QR shown by your LocalGhost box.";
 				INFOPLIST_FILE = LocalGhost/Info.plist;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record a voice note or ask a question aloud. It goes to your LocalGhost box, which works out the words.";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "Keep a trail of where you have been for your LocalGhost box, when you turn it on in SYNC. It goes to your box and nowhere else.";
 				CODE_SIGN_ENTITLEMENTS = LocalGhost/LocalGhost.entitlements;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Send your steps, sleep, heart rate and the rest to your LocalGhost box when you tap Send in SYNC. Nothing is written to Health.";
