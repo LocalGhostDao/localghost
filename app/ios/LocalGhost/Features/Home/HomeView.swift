@@ -856,7 +856,7 @@ private extension HomeView {
     return "\(weekday) \(Int(day.maxC.rounded()))/\(Int(day.minC.rounded()))\(word.isEmpty ? "" : " \(word)")\(rain)"
   }
 
-  func weatherWord(_ code: Int) -> String { WeatherWords.of(code) }
+  func weatherWord(_ code: Int) -> String { WeatherWords.word(code) }
 
   func weatherSource(_ weather: HomeWeather, place: HomeWeather.Forecast.Place) -> String {
     let whereText = weather.forecast?.here == true ? "where you are, near \(place.name)" : [place.name, place.country].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
@@ -946,26 +946,5 @@ private extension View {
       .frame(maxWidth: .infinity, alignment: .leading)
       .background(theme.surface)
       .overlay { Rectangle().stroke(theme.border, lineWidth: 1) }
-  }
-}
-
-nonisolated enum WeatherWords {
-  static func of(_ code: Int) -> String {
-    switch code {
-    case 0: "clear"
-    case 1: "mostly clear"
-    case 2: "partly cloudy"
-    case 3: "overcast"
-    case 45, 48: "fog"
-    case 51, 53, 55: "drizzle"
-    case 56, 57: "freezing drizzle"
-    case 61, 63, 65: "rain"
-    case 66, 67: "freezing rain"
-    case 71, 73, 75, 77: "snow"
-    case 80, 81, 82: "showers"
-    case 85, 86: "snow showers"
-    case 95, 96, 99: "thunderstorm"
-    default: ""
-    }
   }
 }

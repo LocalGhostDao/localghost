@@ -49,7 +49,7 @@ enum GlanceKeeper {
   /// "13° partly cloudy · Neu-Ulm · today 17/9 showers 40%"
   static func weatherLine(_ weather: HomeWeather) -> String {
     guard let forecast = weather.forecast, let now = forecast.now else { return "" }
-    func word(_ code: Int) -> String { WeatherWords.of(code).isEmpty ? "" : " " + WeatherWords.of(code) }
+    func word(_ code: Int) -> String { WeatherWords.word(code).isEmpty ? "" : " " + WeatherWords.word(code) }
     var parts = ["\(Int(now.tempC.rounded()))°" + word(now.code)]
     if let place = forecast.place?.name, !place.isEmpty { parts.append(place) }
     if let day = forecast.days?.first {
