@@ -37,8 +37,11 @@ struct ChatView: View {
 
   let model: ChatModel
 
-  init(model: ChatModel, client: @escaping @MainActor () throws -> any BoxRequesting) {
+  private let onModels: () -> Void
+
+  init(model: ChatModel, client: @escaping @MainActor () throws -> any BoxRequesting, onModels: @escaping () -> Void) {
     self.model = model
+    self.onModels = onModels
     _voice = State(initialValue: VoiceQuestion(client: client))
   }
 
@@ -170,6 +173,19 @@ struct ChatView: View {
 
   private var composer: some View {
     VStack(alignment: .leading, spacing: 4) {
+      Button(action: onModels) {
+        HStack(spacing: 6) {
+          Text(model.answersHere ? "▫" : "▪").foregroundStyle(theme.accent)
+          Text(model.answersHere ? "this iPhone" : "the box · synthd")
+          Text("▾").foregroundStyle(theme.textDim)
+        }
+        .font(theme.font(.caption))
+        .foregroundStyle(theme.text)
+        .padding(.horizontal, 12)
+        .frame(minHeight: 30)
+        .overlay { Capsule().stroke(theme.textDim, lineWidth: 1) }
+      }
+      .accessibilityLabel("Model: \(model.answersHere ? "this iPhone" : "the box, synthd")")
       if let picture, let image = UIImage(data: picture) {
         HStack(spacing: 10) {
           Image(uiImage: image).resizable().scaledToFill().frame(width: 52, height: 52).clipped()

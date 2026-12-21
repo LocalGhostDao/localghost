@@ -205,6 +205,12 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
   its place taken out), and a question asked aloud lands in the field as words.
 - **Clips** (`ClipPlayer.swift`). Played from the box a stretch at a time over the pinned channel;
   nothing is written to the iPhone.
+- **PHRASES** (`Features/Phrases`). The language around you at this hour, from the same packs as
+  Android's (`app/android/app/src/main/assets/phrases`, a folder reference: correct a phrase once and
+  both apps have it). The country comes from the box or by hand; the voice is the iPhone's own.
+- **MODELS** (`Features/Models`). The box's model, and Apple's on-device one (iOS 26, iPhones with Apple
+  Intelligence) for when the box cannot be reached, or always if chosen. Its answers say they were
+  written here, without the archive.
 - **Readable after the first unlock.** Everything in the Keychain (the enrolment, the session,
   the device key and its certificate) is `AfterFirstUnlockThisDeviceOnly`: readable once the
   iPhone has been unlocked after it started, so the background work can reach the box, and still
@@ -214,7 +220,7 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
 - **Reinstalling forgets too.** Keychain items outlive the app on iOS; the first launch after an
   install deletes whatever an earlier install left there (`InstallMark`).
 
-Not built yet: phrases, and a model on the iPhone itself. None of it has been tried against a box.
+Not built yet: a widget and a lock-screen card for the phrases, tiles fetched ahead in the background. None of it has been tried against a box.
 
 ## Where things are
 
