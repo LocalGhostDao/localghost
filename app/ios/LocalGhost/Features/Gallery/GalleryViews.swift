@@ -88,6 +88,7 @@ struct GalleryView: View {
 /// still: the player is not on iOS yet.
 struct FrameViewer: View {
   @Environment(GhostTheme.self) private var theme
+  @Environment(\.scenePhase) private var scenePhase
   @Environment(\.dismiss) private var dismiss
   let frame: BoxFrame
   let images: FrameImages
@@ -127,6 +128,10 @@ struct FrameViewer: View {
         }
         .padding(20)
       }
+    }
+    .overlay {
+      // a sheet is above RootView's cover: the app switcher would show the photo
+      if scenePhase != .active { AppPrivacyCover() }
     }
   }
 }

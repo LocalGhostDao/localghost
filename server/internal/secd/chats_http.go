@@ -138,6 +138,7 @@ func (s *Server) handleChatDelete(w http.ResponseWriter, r *http.Request) {
 		s.appearsDown(w)
 		return
 	}
+	s.shadowForget(mounted, "chat:"+strconv.FormatInt(req.ID, 10))
 	ok, err := s.notif.ChatDelete(mounted, req.ID)
 	if err != nil || !ok {
 		if err != nil {

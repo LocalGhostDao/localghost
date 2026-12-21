@@ -36,6 +36,20 @@ func shadowMuteLength(scope string, forever bool, d time.Duration) (time.Duratio
 	return d, false
 }
 
+// shadowForget takes what ghost.shadowd recorded about a chat, a mail or a voice note with it when
+// the person deletes it (shadow.Forget), before the thing itself goes: the words to look for are
+// read from it. A failure does not stop the deletion; shadowd's own sweep clears a chat or a mail
+// that is gone at its next pass.
+func (s *Server) shadowForget(slot int, ref string) {
+	db, err := s.notif.DB(slot)
+	if err == nil {
+		err = shadow.Forget(db, ref)
+	}
+	if err != nil {
+		secdLog.Warn("what shadowd recorded about a deleted thing was not removed", "fn", "shadowForget", "err", err)
+	}
+}
+
 type shadowDoc struct {
 	Catalogue []shadow.Entry         `json:"catalogue"`
 	Detectors []shadow.DetectorState `json:"detectors"`

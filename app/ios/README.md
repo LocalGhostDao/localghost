@@ -92,7 +92,8 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
   while the phone is). The location trail (`LocationTrail.swift`), off until turned on in
   SYNC: significant moves (about half a kilometre) and visits, kept in a file readable after the
   first unlock until the box has them (`/v1/locations`, `{source: "iphone-…", points: [{ts, lat,
-  lon}]}`), sent from SYNC and with the background check. Needs location Always. Not sealed with a
+  lon}]}`), sent from SYNC and with the background check. Needs location Always. The folder it
+  waits in is kept out of the iPhone's backups, iCloud's included. Not sealed with a
   trail key as Android's are (TrailSeal); the box takes plain points too. Not sent from iOS yet:
   voice notes.
 - **Gallery and a day** (`Features/Gallery`). GALLERY is what the box archived, newest first,
@@ -146,11 +147,13 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
   Local Network links to system settings and reports "Managed by iOS":
   [Apple exposes no general query for that grant](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy).
   Photos, microphone, Health, contacts, calendar and notification access are not requested until
-  their features exist. No background trail or sync is claimed.
+  their features exist.
 - **About and the Glossary.** The Android app's words.
 - **Forget this box.** Deletes the device key, its certificate and the session from this iPhone,
   and what the signed-in screens kept outside the Keychain: Home's cache and the chat last
-  opened (`SignedInLeftovers`). The box still lists the iPhone until it is retired there. The
+  opened (`SignedInLeftovers`), the trail's waiting points with the name they were sent under
+  (`TrailRecorder.forget`), the background's two switches and the notifications still shown
+  (`BackgroundModel.forget`). The box still lists the iPhone until it is retired there. The
   order is what can be put back, first: the session, then the leftovers, and the keys and the
   enrolment last. A step that fails leaves a box still enrolled and locked, and the screen
   says so. An answer from the box that arrives afterwards changes nothing: a status read or a

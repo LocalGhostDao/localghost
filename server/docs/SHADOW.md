@@ -269,6 +269,12 @@ said twice), `shadow_reads` (the arbiter's record, one row per answer looked at)
 `settings` (`shadow.threshold.<id>`, `shadow.mute.<id>`, `shadow.reset_at`); where the passes
 have got to is in `daemon_state`. An incognito chat is never saved, so none of this sees it.
 
+These rows quote, so they are deleted with what they quote (`forget.go`). Deleting a chat, a mail
+or a voice note takes its reads, what was named about it and the notification that said so; an
+observation about a month loses the sentences that came from it and keeps its count. Each pass
+begins by clearing what is left of chats and mails that are gone. A plain note's sentences stay
+in a month's observation: a note cannot be deleted from the phone yet.
+
 ## What it costs
 
 Two model calls for each judgement answer (the cold read, the comparing) and one for each

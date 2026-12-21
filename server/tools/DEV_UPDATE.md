@@ -1105,3 +1105,46 @@ so Nano's Kraken volume never reached the blend either.
 `exchangeSymbol` now spells XNO as NANO for Kraken (as it spells BTC as XBT), and `krakenAssets`
 reads NANO back as XNO. Tests: `KrakenPair` on NANOUSD and NANOEUR, the Kraken ticker URL for
 XNO, and the fast ask for BTC and XNO (`pair=XBTUSD,NANOUSD`).
+
+## 21 December 2026 , the third security audit, and what the person works on as memories
+
+Vlad: "do a full security audit of locaghost and think of new things we could add, i want to link
+it to my showcase and my anchor terminal account for one, and have it pull memeories from there".
+
+THE AUDIT covered what no run had (the iOS app, shadowd, the arbiter's lane, asking aloud, pull
+request 27, CI, the pins and the dependencies) and every item runs 1 and 2 left open. Closed here:
+
+- DELETION DID NOT REACH SHADOWD (mine, from November). `shadow_reads`, `shadow_observations` and
+  the notifications quote the chat, the mail or the voice note; deleting it left them.
+  `shadow.Forget` is called by secd before the three deletes (the words to look for are read from
+  the thing itself), `shadow.Sweep` at the head of every detector pass for what earlier deletions
+  left. A month's observation loses the sentences and keeps its count. hw cannot import shadow
+  (shadow's tests import hw), so the call is in secd's handlers. ghost.noted's "mail from ..."
+  notification goes with its mail too.
+- C2, OPEN SINCE RUN 1. `journalChats` wrote the whole transcript, the box's answers with web text
+  in them; the distiller read it for facts about the person and read-again confirmed them against
+  the same entry. The entry is the person's turns now, with no role marks to forge. Entries already
+  written are left as they are.
+- A MANIFEST SIGNED BY A REVOKED KEY WAS TAKEN (U3): gpg exits 0 with VALIDSIG and REVKEYSIG.
+  GOODSIG is asked for too. Tried with throwaway keys, good, expired, revoked, on the old script
+  and the new.
+- iOS, five: the trail's file was in the iPhone's backup; `forget()` left the trail, its source
+  name, the background switches and the shown notifications; `InstallMark` read the preferences,
+  which answer empty between a restart and the first unlock, and would have deleted a live
+  enrolment (a second mark, an unprotected empty file); the gallery's sheet sits above the app
+  switcher's cover; PERMISSIONS said no trail is recorded.
+- The Gradle wrapper pins its distribution's SHA-256.
+- THE BUNDLE CARRIES THE FIREWALL. `release_build.sh` left out firewall.sh and its rules, so a box
+  from the release had no loopback rule. The rules go in flat (`tools/localghost.nft`): the
+  updater on a box out there refuses a release with a folder under tools/.
+
+WHAT I WORK ON (docs/ANCHOR.md). `internal/anchor` parses and lays out, no model; `egress.GetKeyed`
+carries a bearer to one host and follows no redirect; `cmd/ghost.synthd/anchor.go` is the pass, the
+link and the ctl; `/v1/anchor` and a row in `/v1/sources`; a settings section and a chip on
+Android, a chip on iOS. Memories of kind `work`, not on the front page unless anchored, linked to
+the day they are of. In a prompt such a memory gives the lines that hold the question's words
+first, in 410 characters where others have 240.
+
+NOT TRIED: the room and the invite swap against the real site (built from its documentation). Swift
+was not compiled here. Go stays at 1.27.4 in go.mod until the mirror's `go` set has 1.27.5: a box
+builds with what the mirror gives it.

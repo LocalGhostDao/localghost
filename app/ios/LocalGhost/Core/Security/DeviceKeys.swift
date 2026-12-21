@@ -356,17 +356,40 @@ struct KeychainSessionStore: SessionStoring {
 /// key, its certificate, a session) is deleted before anything reads it: deleting the app deletes
 /// the box's key with it, as it would on Android. The mark is set only once the clearing worked,
 /// so a clearing that failed is tried again at the next launch.
+///
+/// The mark is kept twice. The preferences cannot be read between a restart of the iPhone and its
+/// first unlock, and iOS may start the app then (a significant move, for the trail): the mark read
+/// as missing, and an enrolment in use would have been deleted as a leftover. The second mark is an
+/// empty file with no protection, which is there to be seen at any time.
 enum InstallMark {
   static let key = "ai.localghost.installed"
+
+  static var file: URL {
+    FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+      .appendingPathComponent("installed.mark")
+  }
+
+  private static func leave(_ file: URL) {
+    guard !FileManager.default.fileExists(atPath: file.path) else { return }
+    try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+    _ = FileManager.default.createFile(
+      atPath: file.path, contents: Data(), attributes: [.protectionKey: FileProtectionType.none]
+    )
+  }
 
   @discardableResult
   static func clearLeftovers(
     defaults: UserDefaults,
     credentials: any CredentialStoring,
     keyring: any DeviceKeyring,
-    sessions: any SessionStoring
+    sessions: any SessionStoring,
+    file: URL? = nil
   ) -> Bool {
-    guard !defaults.bool(forKey: key) else { return false }
+    if defaults.bool(forKey: key) {
+      if let file { leave(file) }
+      return false
+    }
+    if let file, FileManager.default.fileExists(atPath: file.path) { return false }
     do {
       try credentials.clear()
       try keyring.removeAll()
@@ -375,6 +398,7 @@ enum InstallMark {
       return false
     }
     defaults.set(true, forKey: key)
+    if let file { leave(file) }
     return true
   }
 }

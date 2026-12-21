@@ -23,7 +23,7 @@ nonisolated enum AppPermission: String, CaseIterable, Identifiable, Sendable {
   var reason: String {
     switch self {
     case .camera: "Scan the enrolment QR on your box. Camera images are not sent to the box or saved."
-    case .location: "Ask your box for weather near you, to roughly a kilometre. Coordinates stay in memory and go only to your box. No background trail is recorded."
+    case .location: "Ask your box for weather near you, to roughly a kilometre. Coordinates stay in memory and go only to your box. The location trail is separate, off until you turn it on in SYNC."
     case .photos: "Send your photos and videos to your box, exactly as shot, when you tap Send in SYNC. They go nowhere else."
     case .localNetwork: "Reach your paired box on your network. iOS asks when a local connection needs it."
     }
