@@ -68,5 +68,6 @@ jobs:
             -configuration Release \
             -destination "generic/platform=iOS" \
             CODE_SIGNING_ALLOWED=NO \
+            LG_SOURCE_COMMIT="$GITHUB_SHA" \
             -quiet \
             build

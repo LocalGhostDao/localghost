@@ -166,6 +166,8 @@ nonisolated struct BoxStatus: Decodable, Sendable, Equatable {
     let restarts: Int?
     let lastErr: String?
     let detail: String?
+    /// 0 well, 1 degraded, 2 failed.
+    var code: Int? = nil
   }
 
   nonisolated struct Datastore: Decodable, Sendable, Equatable {
@@ -174,8 +176,30 @@ nonisolated struct BoxStatus: Decodable, Sendable, Equatable {
     let detail: String?
   }
 
+  nonisolated struct Host: Decodable, Sendable, Equatable {
+    nonisolated struct GPU: Decodable, Sendable, Equatable {
+      let vramUsedGB: Double?
+      let vramTotalGB: Double?
+      let util: Double?
+    }
+
+    let cores: Int?
+    let load1: Double?
+    let memTotalGB: Double?
+    let memUsedGB: Double?
+    let rootFreeGB: Double?
+    let gpu: GPU?
+  }
+
+  nonisolated struct Volume: Decodable, Sendable, Equatable {
+    let freeGB: Double?
+    let totalGB: Double?
+  }
+
   let services: [Service]
   let datastores: [Datastore]?
+  var host: Host? = nil
+  var volume: Volume? = nil
 }
 
 nonisolated struct RekeyAnswer: Decodable, Sendable {

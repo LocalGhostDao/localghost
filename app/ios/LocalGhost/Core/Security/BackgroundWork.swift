@@ -137,6 +137,7 @@ nonisolated enum LocalNotifications {
       content.body = item.body
       content.threadIdentifier = item.service
       content.sound = .default
+      content.userInfo = ["link": item.link, "service": item.service, "kind": item.kind]
       let request = UNNotificationRequest(identifier: "box-\(item.id)", content: content, trigger: nil)
       await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
         UNUserNotificationCenter.current().add(request) { @Sendable _ in done.resume() }
