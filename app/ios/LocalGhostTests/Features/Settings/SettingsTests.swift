@@ -208,7 +208,7 @@ nonisolated final class SettingsLayoutTests: XCTestCase {
     for size in [DynamicTypeSize.large, .accessibility3] {
       try await capture(
         SettingsView(box: box, chat: chat, preferences: preferences,
-          onPermissions: {}, onLock: {}, onForgotten: {}),
+          client: { throw BoxChannelError.appearsDown }, onPermissions: {}, onVerify: {}, onLock: {}, onForgotten: {}),
         name: "settings-\(size)", theme: theme, size: size)
       try await capture(PermissionsView(model: permissions),
         name: "permissions-\(size)", theme: theme, size: size)

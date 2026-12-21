@@ -11,7 +11,9 @@ struct SettingsView: View {
   let box: BoxModel
   let chat: ChatModel
   let preferences: AppPreferences
+  let client: @MainActor () throws -> any BoxRequesting
   let onPermissions: () -> Void
+  let onVerify: () -> Void
   let onLock: () -> Void
   let onForgotten: () -> Void
 
@@ -78,6 +80,13 @@ struct SettingsView: View {
               .accessibilityIdentifier("settings.lockBox")
           }
 
+          settingsSection("The server") {
+            // the box restarts: this session is over, so the app goes back to the PIN
+            ServerUpdateView(client: client, onRestart: onLock)
+          }
+
+          settingsSection("Met Office") { MetOfficeView(client: client) }
+
           settingsSection("This iPhone") {
             Toggle(isOn: Bindable(preferences).weatherLocation) {
               Text("Use location for weather")
@@ -137,10 +146,16 @@ struct SettingsView: View {
             explanation("Reduces app animations. The iPhone's Reduce Motion setting is always respected. Text size follows your system settings.")
           }
 
+          settingsSection("This app") {
+            explanation("What this copy says it was built from, and how to check it.")
+            GhostButton(title: "Verify this app", wrapsTitle: true, action: onVerify)
+              .accessibilityIdentifier("settings.verify")
+          }
+
           settingsSection("Your data") {
-            explanation("Photo and file sync, background transfers, the location trail, Health, contacts and calendar sync are not available on iOS yet. This build does not upload them.")
+            explanation("Photos, contacts, the calendar, Health and the location trail go to the box from SYNC, each only once you turn it on.")
             explanation("There is no app export yet. Originals and encrypted backups are managed at the box. PIN changes and resetting or erasing the box happen at the box, never from this phone.")
-            explanation("This iPhone keeps its enrolment and session in the Keychain, plus a cache of Home's news, prices and last forecast. Chat transcripts stay on the box. Phone preferences stay on this phone.")
+            explanation("This iPhone keeps its enrolment and session in the Keychain, plus a cache of Home's news, prices and last forecast, and voice notes and trail points until the box has them. Chat transcripts stay on the box. Phone preferences stay on this phone.")
           }
 
           settingsSection("Forget this device") {

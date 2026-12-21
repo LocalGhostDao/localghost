@@ -23,8 +23,12 @@ struct MailView: View {
   @State private var settingUp = false
   private let client: @MainActor () throws -> any BoxRequesting
 
-  init(client: @escaping @MainActor () throws -> any BoxRequesting) {
+  /// The message a notification was about, or 0 for the list.
+  private let opening: Int64
+
+  init(open: Int64 = 0, client: @escaping @MainActor () throws -> any BoxRequesting) {
     self.client = client
+    opening = open
     _model = State(initialValue: MailModel(client: client))
   }
 
@@ -57,7 +61,10 @@ struct MailView: View {
       .scrollDismissesKeyboard(.interactively)
       .refreshable { if model.openID == nil { await model.refresh() } }
     }
-    .task { await model.refresh() }
+    .task {
+      if opening > 0, model.openID == nil { await model.open(opening) }
+      await model.refresh()
+    }
     .task(id: model.onItsWay) {
       while model.onItsWay, !Task.isCancelled {
         try? await Task.sleep(for: .seconds(4))
@@ -169,7 +176,10 @@ struct MailView: View {
     link("‹ mail") { Task { await model.close() } }
     if let message = model.message {
       head(message.row)
-      if message.row.incoming { verdicts(message.verdicts) }
+      if message.row.incoming {
+        verdicts(message.verdicts)
+        ShadowAbout(about: "mail:\(message.row.id)", client: client)
+      }
       block {
         Text(message.body.isBlank ? "(no text)" : message.body)
           .font(theme.font(.callout))

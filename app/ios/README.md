@@ -174,6 +174,19 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
   box concluded about where it came from, its attachments (saved through the Files sheet, never
   opened), the composer, and the set up (address, relay, records). A message's text is shown as
   text: nothing in it loads or opens.
+- **BOX STATUS** (`Features/Box`). The daemons, the machine and the datastores, asked again every ten
+  seconds while open; the archive's progress and the data feeds folded under the daemons that do
+  the work; one daemon's own rows and its history on a tap.
+- **SHADOW** (`Features/Shadow`). What `ghost.shadowd` named, each detector with its threshold and its
+  mute, the catalogue, one chat's audit trail. Mail shows what was named about it.
+- **CODES, CONNECTORS, Verify.** Codes says why a PIN is never changed from a phone, and names the
+  enrolled devices. No connector is built on the box yet, and the screen says so. Verify shows the
+  commit this build was stamped with and what iOS does not let anyone check.
+- **The server's updates** (`Features/Updates`). On a tap the iPhone reads the public mirror, and on
+  DEPLOY carries the release to the box, which checks the signature itself; roll back and the shelf
+  too. The Met Office key is set beside it.
+- **Where a notification leads** (`NotificationLink`). A tap, in the list or outside the app, opens
+  what it was about once the app is open.
 - **Readable after the first unlock.** Everything in the Keychain (the enrolment, the session,
   the device key and its certificate) is `AfterFirstUnlockThisDeviceOnly`: readable once the
   iPhone has been unlocked after it started, so the background work can reach the box, and still
@@ -183,8 +196,7 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
 - **Reinstalling forgets too.** Keychain items outlive the app on iOS; the first launch after an
   install deletes whatever an earlier install left there (`InstallMark`).
 
-Not built yet: the map, phrases, models, codes, connectors, what `ghost.shadowd` named, Box Status's
-detail, the chat's web search and attachments. None of it has been tried against a box.
+Not built yet: the map, phrases, models, the chat's web search and attachments. None of it has been tried against a box.
 
 ## Where things are
 
@@ -206,6 +218,9 @@ LocalGhost/
     ├── Home/             Home, its cache, the position for the weather
     ├── Permissions/      OS access state, rationale and system-settings recovery
     ├── Settings/         phone preferences, enrolment state and confirmed session controls
+    ├── Shadow/               what ghost.shadowd named, and its settings
+    ├── Updates/              the server's releases, the Met Office key
+    ├── Verify/               what this build says about itself
     └── Voice/                the recorder, the notes waiting for the box
 LocalGhostTests/          the same folders, a test file beside each feature
 ```
@@ -253,7 +268,11 @@ What only the Apple account can do:
 2. Make the app record in App Store Connect; answer the privacy questions as "data not
    collected" (it goes to the person's own box, which the makers never see).
 3. Raise `MARKETING_VERSION` (0.1 now) and `CURRENT_PROJECT_VERSION` for each upload.
-4. Product › Archive in Xcode, then Distribute › App Store Connect, and TestFlight from there.
+4. Archive with the commit stamped in, so SETTINGS › Verify this app can name it:
+   `xcodebuild -project LocalGhost.xcodeproj -scheme LocalGhost -archivePath LocalGhost.xcarchive
+   LG_SOURCE_COMMIT="$(git rev-parse HEAD)$(git diff --quiet HEAD || echo -dirty)" archive`. Then open
+   the archive in Xcode, Distribute › App Store Connect, and TestFlight from there. (Product ›
+   Archive works too; Verify then says "not stamped".)
 5. Screenshots and the store text. A reviewer cannot use the app without a box: the review
    notes need a way in (a demo box reachable from Apple's network, or a video of enrolment).
 

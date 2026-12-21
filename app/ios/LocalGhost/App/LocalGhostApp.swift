@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 
 @main
 @MainActor
@@ -17,6 +18,8 @@ struct LocalGhostApp: App {
     KeychainMigration.run()
     // before launch finishes, as iOS requires: the notification check and the background sync
     BackgroundTasks.register()
+    // a tap on a notification may be what launched the app: heard before launch ends
+    UNUserNotificationCenter.current().delegate = NotificationTapDelegate.shared
     // a significant move relaunches the app: the trail must be listening before launch ends
     TrailRecorder.shared.resume()
   }

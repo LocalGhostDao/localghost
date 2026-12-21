@@ -107,6 +107,25 @@
 		0C6ACBD24C7B73803F233BA2 /* MailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11FDEB82D0F35E2692BE61B /* MailView.swift */; };
 		905BEC01B72E7AF4CC29AA00 /* MailTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BFD7322C27B2465BA30C4FE /* MailTests.swift */; };
 		F65D38084CE9A576EFBBB446 /* LenientJSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5F15D4B79201C8EE3A994E8 /* LenientJSON.swift */; };
+		CB40586561EB844B3D3E54E7 /* BoxStatusAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D628DA392C436500819B8C2 /* BoxStatusAPI.swift */; };
+		4636767234BC32C3BE22258D /* BoxStatusText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F16B70132CADDF625B3DD38 /* BoxStatusText.swift */; };
+		BF2816A4FBE5DEF813750407 /* BoxStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E217896E271435C82B4AFD57 /* BoxStatusView.swift */; };
+		A2ADA53B02056563E6802762 /* DevicesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50944BF1CCAE33C6D87E3345 /* DevicesView.swift */; };
+		C9567E33FC6B1EA3F087CC69 /* NotificationLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F11475D7E34763B9BAA0842 /* NotificationLink.swift */; };
+		6DB94C3C92442888B44FA2BC /* ShadowModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3D61C511E9163E8F797AE96 /* ShadowModel.swift */; };
+		726C9D56CBC8A69A6714F71A /* ShadowText.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8C490D51FF2D19592411F07 /* ShadowText.swift */; };
+		66A7C0893577501FFF27AA75 /* ShadowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE905FBB55F94ABC548E2A0A /* ShadowView.swift */; };
+		8A2BA2BE90D4E31B21707F9D /* MetOffice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7691EE5FE5167CCA26F0B054 /* MetOffice.swift */; };
+		D820D310FE4FD85618A01485 /* Mirror.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBCCB18CB932D356CE33B3AD /* Mirror.swift */; };
+		4BF937B77CC34EF5F9E4E41F /* ReleaseInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A56D05660F102564DF8FB29 /* ReleaseInfo.swift */; };
+		15D3080EAF03D119A4B49B6F /* ServerUpdateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FE338C50F1E87A81CF426DC /* ServerUpdateView.swift */; };
+		663E64CA4C310D105E95CC81 /* ServerUpdates.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D0F943B9C97595F5766C2D /* ServerUpdates.swift */; };
+		F068C4FDB54020800759EC6E /* VerifyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8A7751EB468E0D135A5B000 /* VerifyView.swift */; };
+		FBAC43D55EF65017B6EFE6EB /* BoxStatusTextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8332793A4F25F9BA55EE945D /* BoxStatusTextTests.swift */; };
+		B5AC113482446F18DA5E8E8B /* NotificationLinkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B99522D02B33EFC0B02AE81 /* NotificationLinkTests.swift */; };
+		6B822FBA43B647025EE7359C /* ShadowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D989D1F7DE637B19A38C5C48 /* ShadowTests.swift */; };
+		3E5C415B91623BF4D4F84847 /* ServerUpdatesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4B7698854DFEE6D9871CC1D /* ServerUpdatesTests.swift */; };
+		C3425D45491185170C33640C /* NotificationTapDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9285B3BD630EC59F71DF3DF /* NotificationTapDelegate.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -222,6 +241,25 @@
 		E11FDEB82D0F35E2692BE61B /* MailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MailView.swift; sourceTree = "<group>"; };
 		5BFD7322C27B2465BA30C4FE /* MailTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MailTests.swift; sourceTree = "<group>"; };
 		E5F15D4B79201C8EE3A994E8 /* LenientJSON.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LenientJSON.swift; sourceTree = "<group>"; };
+		4D628DA392C436500819B8C2 /* BoxStatusAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoxStatusAPI.swift; sourceTree = "<group>"; };
+		9F16B70132CADDF625B3DD38 /* BoxStatusText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoxStatusText.swift; sourceTree = "<group>"; };
+		E217896E271435C82B4AFD57 /* BoxStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoxStatusView.swift; sourceTree = "<group>"; };
+		50944BF1CCAE33C6D87E3345 /* DevicesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevicesView.swift; sourceTree = "<group>"; };
+		4F11475D7E34763B9BAA0842 /* NotificationLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationLink.swift; sourceTree = "<group>"; };
+		A3D61C511E9163E8F797AE96 /* ShadowModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShadowModel.swift; sourceTree = "<group>"; };
+		D8C490D51FF2D19592411F07 /* ShadowText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShadowText.swift; sourceTree = "<group>"; };
+		DE905FBB55F94ABC548E2A0A /* ShadowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShadowView.swift; sourceTree = "<group>"; };
+		7691EE5FE5167CCA26F0B054 /* MetOffice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetOffice.swift; sourceTree = "<group>"; };
+		CBCCB18CB932D356CE33B3AD /* Mirror.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mirror.swift; sourceTree = "<group>"; };
+		0A56D05660F102564DF8FB29 /* ReleaseInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReleaseInfo.swift; sourceTree = "<group>"; };
+		9FE338C50F1E87A81CF426DC /* ServerUpdateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerUpdateView.swift; sourceTree = "<group>"; };
+		A1D0F943B9C97595F5766C2D /* ServerUpdates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerUpdates.swift; sourceTree = "<group>"; };
+		B8A7751EB468E0D135A5B000 /* VerifyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerifyView.swift; sourceTree = "<group>"; };
+		8332793A4F25F9BA55EE945D /* BoxStatusTextTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoxStatusTextTests.swift; sourceTree = "<group>"; };
+		0B99522D02B33EFC0B02AE81 /* NotificationLinkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationLinkTests.swift; sourceTree = "<group>"; };
+		D989D1F7DE637B19A38C5C48 /* ShadowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShadowTests.swift; sourceTree = "<group>"; };
+		C4B7698854DFEE6D9871CC1D /* ServerUpdatesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerUpdatesTests.swift; sourceTree = "<group>"; };
+		E9285B3BD630EC59F71DF3DF /* NotificationTapDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationTapDelegate.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -318,6 +356,7 @@
 				A3000000000000000000000B /* DeviceKeys.swift */,
 				63485C18DB20A3F3214BFDA6 /* KeychainMigration.swift */,
 				D04F5E8C30991C8698CBB611 /* BackgroundWork.swift */,
+				E9285B3BD630EC59F71DF3DF /* NotificationTapDelegate.swift */,
 			);
 			path = Security;
 			sourceTree = "<group>";
@@ -352,6 +391,9 @@
 				189DF73FC6272DEDBDA8CB2E /* Health */,
 				28C91F08FE8ACB62E5FDEF23 /* Voice */,
 				6782E253F0A5EE321833422F /* Mail */,
+				8EFC1D141475A8C882D442A9 /* Shadow */,
+				AFB34918B0C2362014D26759 /* Updates */,
+				355E8D5D107F0D9AC88F909D /* Verify */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -361,6 +403,10 @@
 			children = (
 				A3000000000000000000000D /* BoxModel.swift */,
 				A3000000000000000000000E /* BoxView.swift */,
+				4D628DA392C436500819B8C2 /* BoxStatusAPI.swift */,
+				9F16B70132CADDF625B3DD38 /* BoxStatusText.swift */,
+				E217896E271435C82B4AFD57 /* BoxStatusView.swift */,
+				50944BF1CCAE33C6D87E3345 /* DevicesView.swift */,
 			);
 			path = Box;
 			sourceTree = "<group>";
@@ -442,6 +488,8 @@
 				7BC045ACF5A265F638B3B30A /* CheckIn */,
 				98631FEE9DDE09BECFDA126F /* Health */,
 				C37A96C41DAFE2E7B825F580 /* Mail */,
+				14333308C4E6AED33D89942B /* Shadow */,
+				AF19FA3A2C3208D1F58FABA5 /* Updates */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -450,6 +498,7 @@
 			isa = PBXGroup;
 			children = (
 				A3000000000000000000000F /* BoxTests.swift */,
+				8332793A4F25F9BA55EE945D /* BoxStatusTextTests.swift */,
 			);
 			path = Box;
 			sourceTree = "<group>";
@@ -544,6 +593,7 @@
 				0F350B4682BF29BB09E12922 /* NotificationsAPI.swift */,
 				E430FADE3CB35851C6CFF7C3 /* NotificationsModel.swift */,
 				F48B57F92005FC809B66657C /* NotificationsView.swift */,
+				4F11475D7E34763B9BAA0842 /* NotificationLink.swift */,
 			);
 			path = Notifications;
 			sourceTree = "<group>";
@@ -552,6 +602,7 @@
 			isa = PBXGroup;
 			children = (
 				FEC4182F7CF4C39BEDEF2BAF /* NotificationsTests.swift */,
+				0B99522D02B33EFC0B02AE81 /* NotificationLinkTests.swift */,
 			);
 			path = Notifications;
 			sourceTree = "<group>";
@@ -742,6 +793,52 @@
 			path = Mail;
 			sourceTree = "<group>";
 		};
+		8EFC1D141475A8C882D442A9 /* Shadow */ = {
+			isa = PBXGroup;
+			children = (
+				A3D61C511E9163E8F797AE96 /* ShadowModel.swift */,
+				D8C490D51FF2D19592411F07 /* ShadowText.swift */,
+				DE905FBB55F94ABC548E2A0A /* ShadowView.swift */,
+			);
+			path = Shadow;
+			sourceTree = "<group>";
+		};
+		AFB34918B0C2362014D26759 /* Updates */ = {
+			isa = PBXGroup;
+			children = (
+				7691EE5FE5167CCA26F0B054 /* MetOffice.swift */,
+				CBCCB18CB932D356CE33B3AD /* Mirror.swift */,
+				0A56D05660F102564DF8FB29 /* ReleaseInfo.swift */,
+				9FE338C50F1E87A81CF426DC /* ServerUpdateView.swift */,
+				A1D0F943B9C97595F5766C2D /* ServerUpdates.swift */,
+			);
+			path = Updates;
+			sourceTree = "<group>";
+		};
+		355E8D5D107F0D9AC88F909D /* Verify */ = {
+			isa = PBXGroup;
+			children = (
+				B8A7751EB468E0D135A5B000 /* VerifyView.swift */,
+			);
+			path = Verify;
+			sourceTree = "<group>";
+		};
+		14333308C4E6AED33D89942B /* Shadow */ = {
+			isa = PBXGroup;
+			children = (
+				D989D1F7DE637B19A38C5C48 /* ShadowTests.swift */,
+			);
+			path = Shadow;
+			sourceTree = "<group>";
+		};
+		AF19FA3A2C3208D1F58FABA5 /* Updates */ = {
+			isa = PBXGroup;
+			children = (
+				C4B7698854DFEE6D9871CC1D /* ServerUpdatesTests.swift */,
+			);
+			path = Updates;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -844,6 +941,21 @@
 			files = (
 				F79F6DB0FAE24A4EA057ED93 /* PermissionsView.swift in Sources */,
 				B61307B2EADC422EAF60C911 /* PermissionsModel.swift in Sources */,
+				C3425D45491185170C33640C /* NotificationTapDelegate.swift in Sources */,
+				F068C4FDB54020800759EC6E /* VerifyView.swift in Sources */,
+				663E64CA4C310D105E95CC81 /* ServerUpdates.swift in Sources */,
+				15D3080EAF03D119A4B49B6F /* ServerUpdateView.swift in Sources */,
+				4BF937B77CC34EF5F9E4E41F /* ReleaseInfo.swift in Sources */,
+				D820D310FE4FD85618A01485 /* Mirror.swift in Sources */,
+				8A2BA2BE90D4E31B21707F9D /* MetOffice.swift in Sources */,
+				66A7C0893577501FFF27AA75 /* ShadowView.swift in Sources */,
+				726C9D56CBC8A69A6714F71A /* ShadowText.swift in Sources */,
+				6DB94C3C92442888B44FA2BC /* ShadowModel.swift in Sources */,
+				C9567E33FC6B1EA3F087CC69 /* NotificationLink.swift in Sources */,
+				A2ADA53B02056563E6802762 /* DevicesView.swift in Sources */,
+				BF2816A4FBE5DEF813750407 /* BoxStatusView.swift in Sources */,
+				4636767234BC32C3BE22258D /* BoxStatusText.swift in Sources */,
+				CB40586561EB844B3D3E54E7 /* BoxStatusAPI.swift in Sources */,
 				F65D38084CE9A576EFBBB446 /* LenientJSON.swift in Sources */,
 				0C6ACBD24C7B73803F233BA2 /* MailView.swift in Sources */,
 				4A84A0E9DBD8D974C8EC67DD /* MailText.swift in Sources */,
@@ -923,6 +1035,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				F769EDD9E6C0400BA369C6D3 /* PermissionsTests.swift in Sources */,
+				3E5C415B91623BF4D4F84847 /* ServerUpdatesTests.swift in Sources */,
+				6B822FBA43B647025EE7359C /* ShadowTests.swift in Sources */,
+				B5AC113482446F18DA5E8E8B /* NotificationLinkTests.swift in Sources */,
+				FBAC43D55EF65017B6EFE6EB /* BoxStatusTextTests.swift in Sources */,
 				905BEC01B72E7AF4CC29AA00 /* MailTests.swift in Sources */,
 				6ACA87B94EBF497C4BB1714E /* HealthStatsTests.swift in Sources */,
 				4A9111FBB261349302D32EEB /* CheckInTests.swift in Sources */,

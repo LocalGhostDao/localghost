@@ -14,6 +14,7 @@ enum AppDestination: String, CaseIterable, Identifiable {
   case sync
   case integrations
   case boxStatus
+  case shadow
   case models
   case notifications
   case connectors
@@ -40,6 +41,7 @@ enum AppDestination: String, CaseIterable, Identifiable {
     case .sync: "SYNC"
     case .integrations: "INTEGRATIONS"
     case .boxStatus: "BOX STATUS"
+    case .shadow: "SHADOW"
     case .models: "MODELS"
     case .notifications: "NOTIFICATIONS"
     case .connectors: "CONNECTORS"
@@ -66,6 +68,7 @@ enum AppDestination: String, CaseIterable, Identifiable {
     case .sync: "⇅"
     case .integrations: "⊛"
     case .boxStatus: "◉"
+    case .shadow: "◑"
     case .models: "▢"
     case .notifications: "△"
     case .connectors: "⊹"
@@ -81,7 +84,7 @@ enum AppDestination: String, CaseIterable, Identifiable {
   /// Routes reached from contextual navigation rather than a permanent drawer row.
   static let secondary: [Self] = [.chats]
   static let archive: [Self] = [.gallery, .map, .phrases, .health, .mail, .checkIn, .memories, .sync]
-  static let box: [Self] = [.integrations, .boxStatus, .models, .notifications, .connectors, .codes]
+  static let box: [Self] = [.integrations, .boxStatus, .shadow, .models, .notifications, .connectors, .codes]
   static let application: [Self] = [.settings, .permissions, .glossary, .about]
 }
 
@@ -93,6 +96,10 @@ struct AppShellView: View {
   @State private var destination: AppDestination = .home
   @State private var drawerOpen = false
   @State private var homeDetail: HomeLink?
+  /// What MAIL and SHADOW open on when a notification sent the person there.
+  @State private var openMail: Int64 = 0
+  @State private var openShadow = ""
+  @State private var verifying = false
   @State private var chatModel: ChatModel
   @State private var homeModel: HomeModel
   @State private var homeLocation: HomeLocationSource
@@ -255,6 +262,9 @@ struct AppShellView: View {
       homeLocation.start()
       await chatModel.start()
     }
+    .onChange(of: NotificationTaps.shared.waiting, initial: true) {
+      if let link = NotificationTaps.shared.take() { follow(link) }
+    }
     .onDisappear {
       // locked or forgotten: a run in flight goes no further
       syncModel.stop()
@@ -324,14 +334,17 @@ struct AppShellView: View {
           onNewConversation: { destination = .chat }
         )
       case .boxStatus:
-        BoxStatusView(model: boxModel) {
+        BoxStatusView(model: boxModel, client: client) {
           chatModel.resetForLock()
           onForgotten()
         }
+      case .settings where verifying:
+        VerifyView(onBack: { verifying = false })
       case .settings:
         SettingsView(
-          box: boxModel, chat: chatModel, preferences: preferences,
+          box: boxModel, chat: chatModel, preferences: preferences, client: client,
           onPermissions: { select(.permissions) },
+          onVerify: { verifying = true },
           onLock: { chatModel.resetForLock(); onLock() },
           onForgotten: { chatModel.resetForLock(); onForgotten() }
         )
@@ -350,13 +363,19 @@ struct AppShellView: View {
       case .health:
         HealthStatsView(client: client, onOpenDay: { homeDetail = .day($0) }, onSync: { select(.sync) })
       case .mail:
-        MailView(client: client)
+        MailView(open: openMail, client: client).id(openMail)
+      case .shadow:
+        ShadowView(open: openShadow, client: client, onOpenChat: openConversation).id(openShadow)
+      case .codes:
+        CodesView(client: client)
+      case .connectors:
+        ConnectorsView(onIntegrations: { select(.integrations) })
       case .gallery:
         GalleryView(model: galleryModel, images: frameImages)
       case .integrations:
         IntegrationsView(model: sourcesModel, onOpen: openHomeLink)
       case .notifications:
-        NotificationsView(model: notificationsModel, background: backgroundModel, onOpenStatus: { select(.boxStatus) })
+        NotificationsView(model: notificationsModel, background: backgroundModel, onOpen: follow)
       case .glossary:
         GlossaryView()
       case .about:
@@ -425,8 +444,33 @@ struct AppShellView: View {
     }
   }
 
+  /// Where a notification leads, tapped in the list or outside the app.
+  private func follow(_ link: NotificationLink) {
+    switch link {
+    case .nowhere, .notifications: select(.notifications)
+    case .status: select(.boxStatus)
+    case .checkIn: select(.checkIn)
+    case .map: select(.map)
+    case .memories: openHomeLink(.memories)
+    case .memory(let id): openHomeLink(.memory(id))
+    case .mail(let id):
+      select(.mail)
+      openMail = id
+    case .shadow(let argument):
+      select(.shadow)
+      openShadow = argument
+    case .news, .calendar, .day:
+      select(.home)
+      homeDetail = link == .news ? .news : link == .calendar ? .calendar : homeDetail
+      if case .day(let date) = link { homeDetail = .day(date) }
+    }
+  }
+
   private func select(_ newDestination: AppDestination) {
     homeDetail = nil
+    openMail = 0
+    openShadow = ""
+    verifying = false
     destination = newDestination
     setDrawer(open: false)
   }

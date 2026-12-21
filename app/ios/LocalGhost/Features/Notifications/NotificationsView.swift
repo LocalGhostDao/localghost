@@ -6,7 +6,7 @@ struct NotificationsView: View {
   @Environment(GhostTheme.self) private var theme
   let model: NotificationsModel
   let background: BackgroundModel
-  let onOpenStatus: () -> Void
+  let onOpen: (NotificationLink) -> Void
 
   var body: some View {
     GhostScreen {
@@ -151,10 +151,12 @@ struct NotificationsView: View {
         }
       }
 
-      if notification.link == "status" || (notification.link.isEmpty && notification.kind == "alert") {
-        Button("open Box Status ›", action: onOpenStatus)
+      let place = NotificationLink.resolve(notification.link, service: notification.service, kind: notification.kind)
+      if !place.words.isEmpty {
+        Button(place.words) { onOpen(place) }
           .font(theme.font(.caption))
           .foregroundStyle(theme.accent)
+          .frame(minHeight: 32)
       }
     }
     .padding(14)

@@ -8,6 +8,9 @@
 		<string>ai.localghost.app.check</string>
 		<string>ai.localghost.app.sync</string>
 	</array>
+	<!-- The commit this was built from: xcodebuild LG_SOURCE_COMMIT=… (README: Releasing); empty without. -->
+	<key>LGSourceCommit</key>
+	<string>$(LG_SOURCE_COMMIT)</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>
