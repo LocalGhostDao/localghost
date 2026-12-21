@@ -521,6 +521,7 @@ enum SignedInLeftovers {
   static func clear(preferences: UserDefaults = .standard, homeCache: HomeCache) async throws {
     try await homeCache.invalidate()
     ChatModel.forgetLastChat(in: preferences)
+    PhrasesModel.forgetPlace(in: preferences)
     await MapStore.shared.clear() // the tiles kept, and where the map last looked
   }
 }

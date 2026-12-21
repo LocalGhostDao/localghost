@@ -92,7 +92,6 @@ struct GalleryView: View {
 /// box as it is watched.
 struct FrameViewer: View {
   @Environment(GhostTheme.self) private var theme
-  @Environment(\.scenePhase) private var scenePhase
   @Environment(\.dismiss) private var dismiss
   @State private var newTag = ""
   let frame: BoxFrame
@@ -162,10 +161,7 @@ struct FrameViewer: View {
         .padding(20)
       }
     }
-    .overlay {
-      // a sheet is above RootView's cover: the app switcher would show the photo
-      if scenePhase != .active { AppPrivacyCover() }
-    }
+    .hiddenFromSwitcher()
   }
 }
 

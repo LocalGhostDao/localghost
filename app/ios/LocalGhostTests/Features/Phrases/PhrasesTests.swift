@@ -43,8 +43,9 @@ struct PhrasesTests {
     #expect(PhraseEngine.band(pack, known: ["hello", "thanks", "coffee", "bill"]) == 2)
   }
 
+  private let defaults = UserDefaults(suiteName: "phrases-\(UUID().uuidString)")!
+
   private func model(_ box: CannedBox) throws -> PhrasesModel {
-    let defaults = try #require(UserDefaults(suiteName: "phrases-\(UUID().uuidString)"))
     return PhrasesModel(packs: [try Self.pack()], defaults: defaults, client: { box }, position: { HomeLocation(latitude: 40.41, longitude: -3.7) })
   }
 
@@ -56,6 +57,9 @@ struct PhrasesTests {
     await model.locate()
     #expect(model.country == "ES")
     #expect(model.source == .box)
+    #expect(defaults.string(forKey: "phrases.last-country") == "ES")
+    PhrasesModel.forgetPlace(in: defaults)
+    #expect(defaults.string(forKey: "phrases.last-country") == nil)
     model.choose(country: "MX")
     #expect(model.source == .chosen)
     model.look(at: "ES")

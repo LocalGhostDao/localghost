@@ -87,6 +87,10 @@ struct SettingsView: View {
 
           settingsSection("Met Office") { MetOfficeView(client: client) }
 
+          ForEach(WorkAccount.allCases, id: \.self) { account in
+            settingsSection(account.name) { WorkAccountView(account, client: client) }
+          }
+
           settingsSection("This iPhone") {
             Toggle(isOn: Bindable(preferences).weatherLocation) {
               Text("Use location for weather")

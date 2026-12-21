@@ -92,6 +92,7 @@ struct ChatView: View {
         if let data { take(data) }
       }
       .ignoresSafeArea()
+      .hiddenFromSwitcher()
     }
   }
 

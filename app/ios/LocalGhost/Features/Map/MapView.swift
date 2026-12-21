@@ -38,10 +38,10 @@ struct GhostMapView: View {
     .onDisappear { model.close() }
     .onChange(of: model.position.fix) { model.placeOnFix() }
     .sheet(isPresented: $downloads) {
-      MapDownloadsView(client: client).environment(theme).preferredColorScheme(.dark)
+      MapDownloadsView(client: client).hiddenFromSwitcher().environment(theme).preferredColorScheme(.dark)
     }
     .sheet(item: Binding(get: { model.opened.map(OpenedPhoto.init) }, set: { if $0 == nil { model.opened = nil } })) { one in
-      photo(one.photo).environment(theme).preferredColorScheme(.dark)
+      photo(one.photo).hiddenFromSwitcher().environment(theme).preferredColorScheme(.dark)
     }
   }
 

@@ -80,6 +80,10 @@ final class PhrasesModel {
 
   var current: Phrase? { walk.indices.contains(index) ? walk[index] : nil }
 
+  /// The box is being forgotten: the country it named goes with it. What was learned is the
+  /// person's own and stays.
+  static func forgetPlace(in defaults: UserDefaults) { defaults.removeObject(forKey: "phrases.last-country") }
+
   private func settle() {
     let place = !preview.isEmpty ? preview : !chosenCountry.isEmpty ? chosenCountry : fromBox
     let spoken = !PhraseEngine.languages(place, packs).isEmpty

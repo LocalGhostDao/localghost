@@ -208,6 +208,10 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
 - **The top of MEMORIES** (`MemoryTop.swift`). A jot for the journal, the note about me and my people,
   what the photos say I like, what is around me that fits it, and this day in other years; each asked
   of the box on a tap.
+- **Your work** (`Features/Settings/WorkAccounts.swift`). Your public commits on GitHub and your Anchor
+  Terminal account, linked in SETTINGS; the box reads them and keeps them as memories.
+- **Sheets are covered too** (`hiddenFromSwitcher`). A sheet is above the cover the app draws when it
+  leaves the screen, so each one carries its own.
 - **PHRASES** (`Features/Phrases`). The language around you at this hour, from the same packs as
   Android's (`app/android/app/src/main/assets/phrases`, a folder reference: correct a phrase once and
   both apps have it). The country comes from the box or by hand; the voice is the iPhone's own.

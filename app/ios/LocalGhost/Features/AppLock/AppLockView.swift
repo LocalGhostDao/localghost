@@ -41,3 +41,19 @@ struct AppPrivacyCover: View {
     .accessibilityHidden(true)
   }
 }
+
+private struct HiddenFromSwitcher: ViewModifier {
+  @Environment(\.scenePhase) private var scenePhase
+
+  func body(content: Content) -> some View {
+    content.overlay {
+      if scenePhase != .active { AppPrivacyCover() }
+    }
+  }
+}
+
+extension View {
+  /// For every sheet and full-screen cover: they are above RootView's own cover, so without this
+  /// the app switcher shows what is on them.
+  func hiddenFromSwitcher() -> some View { modifier(HiddenFromSwitcher()) }
+}

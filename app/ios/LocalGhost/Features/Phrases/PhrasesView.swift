@@ -65,10 +65,10 @@ struct PhrasesView: View {
     }
     .task { await model.locate() }
     .sheet(item: $picking) { what in
-      CountryPicker(model: model, preview: what == .preview) { picking = nil }.environment(theme).preferredColorScheme(.dark)
+      CountryPicker(model: model, preview: what == .preview) { picking = nil }.hiddenFromSwitcher().environment(theme).preferredColorScheme(.dark)
     }
     .fullScreenCover(item: $showing) { phrase in
-      ShowPhrase(phrase: phrase, form: model.form, onSay: { say(phrase, slow: true) }, onDone: { showing = nil }).environment(theme)
+      ShowPhrase(phrase: phrase, form: model.form, onSay: { say(phrase, slow: true) }, onDone: { showing = nil }).hiddenFromSwitcher().environment(theme)
     }
   }
 

@@ -156,6 +156,9 @@
 		E91DF9B90B999A540F2A5D8F /* MemoryTop.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0F48F2B1CC56B06DAEE6F9 /* MemoryTop.swift */; };
 		179C9734A2B43C68F47310A2 /* MemoryTopTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6F3889CE0C6534DDC18A795 /* MemoryTopTests.swift */; };
 		7DC9A676F79126D79552A460 /* MemoryTopModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B4A60B272370A59BD88D5E0 /* MemoryTopModel.swift */; };
+		8F75A64BF3055DE486BCBB3F /* WorkAccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A42A0C2E529E09397D8C1130 /* WorkAccountView.swift */; };
+		34886481550454484EC72FB7 /* WorkAccounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DB213653D8CD2577CEEBE6D /* WorkAccounts.swift */; };
+		C9C3BDCCF9C3B3BA00977703 /* WorkAccountTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA62A24E14F061B6AB7E99FB /* WorkAccountTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -320,6 +323,9 @@
 		AA0F48F2B1CC56B06DAEE6F9 /* MemoryTop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryTop.swift; sourceTree = "<group>"; };
 		E6F3889CE0C6534DDC18A795 /* MemoryTopTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryTopTests.swift; sourceTree = "<group>"; };
 		7B4A60B272370A59BD88D5E0 /* MemoryTopModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryTopModel.swift; sourceTree = "<group>"; };
+		A42A0C2E529E09397D8C1130 /* WorkAccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkAccountView.swift; sourceTree = "<group>"; };
+		2DB213653D8CD2577CEEBE6D /* WorkAccounts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkAccounts.swift; sourceTree = "<group>"; };
+		CA62A24E14F061B6AB7E99FB /* WorkAccountTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkAccountTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -614,6 +620,8 @@
 				D9D8E881B9A34D2FA40AE6A1 /* AppPreferences.swift */,
 				7D92176E598F4AA1BCEFF6C7 /* SettingsAPI.swift */,
 				1BC279391FB4428D939FD25E /* SettingsView.swift */,
+				A42A0C2E529E09397D8C1130 /* WorkAccountView.swift */,
+				2DB213653D8CD2577CEEBE6D /* WorkAccounts.swift */,
 			);
 			path = Settings;
 			sourceTree = "<group>";
@@ -631,6 +639,7 @@
 			isa = PBXGroup;
 			children = (
 				F9A5353D80694B328B0180CC /* SettingsTests.swift */,
+				CA62A24E14F061B6AB7E99FB /* WorkAccountTests.swift */,
 			);
 			path = Settings;
 			sourceTree = "<group>";
@@ -1080,6 +1089,8 @@
 			files = (
 				F79F6DB0FAE24A4EA057ED93 /* PermissionsView.swift in Sources */,
 				B61307B2EADC422EAF60C911 /* PermissionsModel.swift in Sources */,
+				34886481550454484EC72FB7 /* WorkAccounts.swift in Sources */,
+				8F75A64BF3055DE486BCBB3F /* WorkAccountView.swift in Sources */,
 				7DC9A676F79126D79552A460 /* MemoryTopModel.swift in Sources */,
 				E91DF9B90B999A540F2A5D8F /* MemoryTop.swift in Sources */,
 				45FFF93BA74F0563AD63AC94 /* PhrasesView.swift in Sources */,
@@ -1197,6 +1208,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F769EDD9E6C0400BA369C6D3 /* PermissionsTests.swift in Sources */,
+				C9C3BDCCF9C3B3BA00977703 /* WorkAccountTests.swift in Sources */,
 				179C9734A2B43C68F47310A2 /* MemoryTopTests.swift in Sources */,
 				A087FA38CCEC9B83FCBFF27D /* PhrasesTests.swift in Sources */,
 				8850FE6BDF66B9CDBF819FCB /* PhoneModelTests.swift in Sources */,
