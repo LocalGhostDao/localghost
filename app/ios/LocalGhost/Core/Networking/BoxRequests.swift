@@ -12,6 +12,36 @@ protocol BoxRequesting: Sendable {
   func getData(_ path: String) async throws -> Data
   /// A file sent as it is, with its own content type and headers.
   func uploadFile(_ path: String, file: URL, contentType: String, headers: [String: String]) async throws
+
+  // The three below have defaults, so a fake that does not care about them need not say so.
+
+  /// For a call the box takes its time over (a day being written up, a model thinking).
+  func getJSON<Answer: Decodable & Sendable>(_ path: String, timeout: TimeInterval) async throws -> Answer
+  func postJSON<Body: Encodable & Sendable, Answer: Decodable & Sendable>(
+    _ path: String, body: Body, timeout: TimeInterval
+  ) async throws -> Answer
+  /// A file sent as it is, answered in JSON (a question asked aloud).
+  func uploadForJSON<Answer: Decodable & Sendable>(
+    _ path: String, file: URL, contentType: String, headers: [String: String], timeout: TimeInterval
+  ) async throws -> Answer
+}
+
+extension BoxRequesting {
+  func getJSON<Answer: Decodable & Sendable>(_ path: String, timeout _: TimeInterval) async throws -> Answer {
+    try await getJSON(path)
+  }
+
+  func postJSON<Body: Encodable & Sendable, Answer: Decodable & Sendable>(
+    _ path: String, body: Body, timeout _: TimeInterval
+  ) async throws -> Answer {
+    try await postJSON(path, body: body)
+  }
+
+  func uploadForJSON<Answer: Decodable & Sendable>(
+    _: String, file _: URL, contentType _: String, headers _: [String: String], timeout _: TimeInterval
+  ) async throws -> Answer {
+    throw BoxChannelError.appearsDown
+  }
 }
 
 extension BoxClient: BoxRequesting {
@@ -30,7 +60,25 @@ extension BoxClient: BoxRequesting {
   }
 
   func uploadFile(_ path: String, file: URL, contentType: String, headers: [String: String]) async throws {
-    try await upload(path, fromFile: file, contentType: contentType, headers: headers)
+    _ = try await upload(path, fromFile: file, contentType: contentType, headers: headers)
+  }
+
+  func getJSON<Answer: Decodable & Sendable>(_ path: String, timeout: TimeInterval) async throws -> Answer {
+    try await get(path, timeout: timeout)
+  }
+
+  func postJSON<Body: Encodable & Sendable, Answer: Decodable & Sendable>(
+    _ path: String, body: Body, timeout: TimeInterval
+  ) async throws -> Answer {
+    try await post(path, body: body, timeout: timeout)
+  }
+
+  func uploadForJSON<Answer: Decodable & Sendable>(
+    _ path: String, file: URL, contentType: String, headers: [String: String], timeout: TimeInterval
+  ) async throws -> Answer {
+    let data = try await upload(path, fromFile: file, contentType: contentType, headers: headers, timeout: timeout)
+    guard let answer = try? JSONDecoder().decode(Answer.self, from: data) else { throw BoxChannelError.malformed }
+    return answer
   }
 }
 
