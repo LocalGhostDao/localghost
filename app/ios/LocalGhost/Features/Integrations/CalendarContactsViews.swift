@@ -27,7 +27,7 @@ struct CalendarView: View {
             }
             if model.days.isEmpty {
               Text(model.search.isEmpty
-                ? "Nothing in the next thirty days. The box holds what a phone sends it; this iPhone does not send its calendar yet."
+                ? "Nothing in the next thirty days. The box holds what a phone sends it: SYNC sends this iPhone's calendar."
                 : "Nothing matches.")
                 .font(theme.font(.callout))
                 .foregroundStyle(theme.textDim)
@@ -124,7 +124,7 @@ struct ContactsView: View {
             }
             if model.page?.contacts.isEmpty ?? true {
               Text(model.search.isEmpty
-                ? "The box holds no contacts. It holds what a phone sends it; this iPhone does not send its contacts yet."
+                ? "The box holds no contacts. It holds what a phone sends it: SYNC sends this iPhone's contacts."
                 : "Nobody matches.")
                 .font(theme.font(.callout))
                 .foregroundStyle(theme.textDim)

@@ -130,11 +130,28 @@ nonisolated struct PriceSeries: Decodable, Sendable {
   }
 }
 
+/// A coin's close a day, back through the years, oldest first.
+nonisolated struct DailyCloses: Decodable, Sendable {
+  private nonisolated struct Close: Decodable, Sendable { let day: String; let close: Double }
+  let points: [PricePoint]
+  private enum CodingKeys: String, CodingKey { case days }
+
+  init(from decoder: Decoder) throws {
+    let rows: [Close] = try decoder.container(keyedBy: CodingKeys.self).many(.days)
+    points = rows.compactMap { row in
+      guard row.close > 0, let at = try? Date(row.day + "T00:00:00Z", strategy: .iso8601) else { return nil }
+      return PricePoint(ts: Int64(at.timeIntervalSince1970), c: row.close)
+    }.sorted { $0.ts < $1.ts }
+  }
+}
+
 /// How far back a coin's line goes, and at what step.
 nonisolated enum PriceRange: String, CaseIterable, Sendable {
   case day = "1D"
   case week = "1W"
   case month = "1M"
+  case year = "1Y"
+  case all = "ALL"
 
   var resolution: String { self == .day ? "1m" : "1h" }
   var hours: Int {
@@ -142,8 +159,12 @@ nonisolated enum PriceRange: String, CaseIterable, Sendable {
     case .day: 24
     case .week: 168
     case .month: 720
+    case .year, .all: 0
     }
   }
+
+  /// Read from the box's daily closes instead, this many days back; 0 for the finer series.
+  var days: Int { self == .year ? 365 : self == .all ? 5000 : 0 }
 }
 
 extension BoxRequesting {
@@ -165,6 +186,10 @@ extension BoxRequesting {
   }
 
   func priceSeries(_ symbol: String, range: PriceRange) async throws -> [PricePoint] {
+    if range.days > 0 {
+      let closes: DailyCloses = try await getJSON(BoxPath.make("/v1/rates/history", [("code", symbol), ("days", String(range.days))]))
+      return closes.points
+    }
     let answer: PriceSeries = try await getJSON(BoxPath.make(
       "/v1/rates/series", [("code", symbol), ("res", range.resolution), ("hours", String(range.hours))]
     ))

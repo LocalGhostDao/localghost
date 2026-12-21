@@ -15,7 +15,7 @@ nonisolated struct BoxFrame: Decodable, Sendable, Equatable, Identifiable {
   let name: String
   let place: String
   let description: String
-  let tags: [String]
+  var tags: [String]
   let duration: Double
 
   var id: String { hash }
@@ -89,6 +89,7 @@ nonisolated struct BoxDay: Decodable, Sendable, Equatable, Identifiable {
   }
 }
 
+private nonisolated struct FrameTagBody: Encodable, Sendable { let hash: String; let tag: String; let action: String }
 private nonisolated struct FrameList: Decodable, Sendable { let frames: [BoxFrame]? }
 private nonisolated struct DayList: Decodable, Sendable { let days: [BoxDay]? }
 private nonisolated struct DayAnswer: Decodable, Sendable { let day: BoxDay? }
@@ -107,6 +108,17 @@ extension BoxRequesting {
     }
     let list: FrameList = try await getJSON(BoxPath.make("/v1/frames/list", query))
     return list.frames ?? []
+  }
+
+  /// Frames whose place, name or tags hold every word.
+  func searchFrames(_ words: String) async throws -> [BoxFrame] {
+    let list: FrameList = try await getJSON(BoxPath.make("/v1/frames/search", [("q", words)]))
+    return list.frames ?? []
+  }
+
+  /// A tag taken off stays off: the box's model never proposes it again.
+  func tagFrame(_ hash: String, _ tag: String, add: Bool) async throws {
+    let _: BoxTaken = try await postJSON("/v1/frames/tag", body: FrameTagBody(hash: hash, tag: tag, action: add ? "add" : "remove"))
   }
 
   func frameImage(_ hash: String, size: FrameSize) async throws -> Data {

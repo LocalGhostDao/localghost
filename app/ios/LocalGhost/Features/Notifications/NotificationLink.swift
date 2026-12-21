@@ -8,7 +8,7 @@ nonisolated enum NotificationLink: Sendable, Equatable {
   case nowhere, notifications, status, checkIn, news, calendar
   case map(String)
   case day(String)
-  case memories
+  case memories, near
   case memory(Int64)
   case mail(Int64)
   case shadow(String)
@@ -22,6 +22,7 @@ nonisolated enum NotificationLink: Sendable, Equatable {
     switch head {
     case "map": return .map(day)
     case "day": return day.isEmpty ? .memories : .day(day)
+    case "memories" where argument == "near": return .near
     case "memories": return Int64(argument).map(NotificationLink.memory) ?? .memories
     case "mail": return .mail(Int64(argument) ?? 0)
     case "shadow": return .shadow(shadow(argument))
@@ -35,7 +36,8 @@ nonisolated enum NotificationLink: Sendable, Equatable {
     let who = service.hasPrefix("ghost.") ? String(service.dropFirst(6)) : service
     switch (who, kind) {
     case ("framed", "highlight"): return .map("")
-    case ("cued", "nearby"), ("cued", "reflection"): return .memories
+    case ("cued", "nearby"): return .near
+    case ("cued", "reflection"): return .memories
     case ("secd", "checkin"): return .checkIn
     case ("synthd", "news"): return .news
     case ("noted", "mail"): return .mail(0)
@@ -61,6 +63,7 @@ nonisolated enum NotificationLink: Sendable, Equatable {
     case .map: "open on MAP ›"
     case .day: "open the day ›"
     case .memories: "open in MEMORIES ›"
+    case .near: "see what is near ›"
     case .memory: "open the memory ›"
     case .mail(let id): id > 0 ? "open the mail ›" : "open MAIL ›"
     case .shadow: "open SHADOW ›"

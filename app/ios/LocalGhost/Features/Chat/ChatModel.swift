@@ -509,6 +509,8 @@ final class ChatModel {
         // the deep search ran every search already: nothing is left for a second round
         request.spare = depth == .deep || decision.spare.isEmpty ? nil : decision.spare
       }
+      await waitForModel(client, answerID: answerID, generation: generation)
+      guard generation == streamGeneration else { return }
       while true {
         var more: [String]?
         sawDone = false
@@ -553,6 +555,28 @@ final class ChatModel {
         return
       }
       failStream(answerID: answerID, error: error)
+    }
+  }
+
+  /// While the box loads its model the question waits here and says how far it is, three minutes
+  /// at most; then it is asked anyway and the box's answer says why. A box that cannot say is asked
+  /// at once.
+  private func waitForModel(_ client: any ChatCalling, answerID: String, generation: Int) async {
+    let start = ContinuousClock.now
+    var waited = false
+    while let state = await client.modelState(), generation == streamGeneration, !Task.isCancelled {
+      if state.ready {
+        if waited { tell("your box's model is ready, asking your box…", answerID) }
+        return
+      }
+      guard ContinuousClock.now - start < .seconds(180) else {
+        return tell("your box's model is still not ready" + (state.detail.isBlank ? "" : " (\(state.detail))") + ", asking anyway…", answerID)
+      }
+      waited = true
+      if let index = messages.firstIndex(where: { $0.id == answerID }) {
+        messages[index].status = state.words + ". Your question goes as soon as it is ready."
+      }
+      try? await Task.sleep(for: .seconds(1))
     }
   }
 

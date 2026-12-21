@@ -107,4 +107,11 @@ struct MarketsTests {
     #expect(WeatherWords.day("2026-12-20") == "Sun")
     #expect(WeatherWords.word(61) == "rain")
   }
+
+  @Test func aYearComesFromTheDailyCloses() async throws {
+    let box = CannedBox(["GET /v1/rates/history?code=BTC&days=365": #"{"days":[{"day":"2026-01-02","close":3},{"day":"2026-01-01","close":2},{"day":"bad","close":1}]}"#])
+    let points = try await box.priceSeries("BTC", range: .year)
+    #expect(points.map(\.c) == [2, 3])
+    #expect(points.first?.ts == 1_767_225_600)
+  }
 }

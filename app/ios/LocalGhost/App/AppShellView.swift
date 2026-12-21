@@ -122,6 +122,7 @@ struct AppShellView: View {
   @State private var mapModel: MapModel
   @State private var mapDay = ""
   @State private var phrasesModel: PhrasesModel
+  @State private var memoryTop: MemoryTopModel
 
   let preferences: AppPreferences
 
@@ -165,6 +166,9 @@ struct AppShellView: View {
       position: { preferences.weatherLocation ? location.latestAndRefresh() : nil }
     ))
     let trail = TrailRecorder.shared
+    _memoryTop = State(initialValue: MemoryTopModel(
+      client: { try boxModel.authenticatedClient() }, lastPoint: { trail.points.max { $0.ts < $1.ts } }
+    ))
     _mapModel = State(initialValue: MapModel(
       client: { try boxModel.authenticatedClient() },
       waitingPoints: { trail.points }, forgetPoints: { trail.forget($0) },
@@ -369,7 +373,7 @@ struct AppShellView: View {
       case .permissions:
         PermissionsView(model: permissionsModel)
       case .memories:
-        MemoriesView(model: memoriesModel)
+        MemoriesView(model: memoriesModel, top: memoryTop, images: frameImages, onOpenDay: { homeDetail = .day($0) })
       case .sync:
         SyncView(
           model: syncModel, data: deviceDataModel, background: backgroundModel, health: healthModel,
@@ -406,8 +410,6 @@ struct AppShellView: View {
         GlossaryView()
       case .about:
         AboutView()
-      default:
-        PendingDestinationView(destination: destination)
       }
     }
   }
@@ -480,6 +482,9 @@ struct AppShellView: View {
       select(.map)
       mapDay = day
     case .memories: openHomeLink(.memories)
+    case .near:
+      openHomeLink(.memories)
+      Task { await memoryTop.show(.near) }
     case .memory(let id): openHomeLink(.memory(id))
     case .mail(let id):
       select(.mail)
@@ -795,14 +800,6 @@ private struct DrawerRow: View {
     }
     .buttonStyle(.plain)
     .accessibilityAddTraits(selected ? .isSelected : [])
-  }
-}
-
-private struct PendingDestinationView: View {
-  let destination: AppDestination
-
-  var body: some View {
-    PendingFeatureView(label: destination.label)
   }
 }
 

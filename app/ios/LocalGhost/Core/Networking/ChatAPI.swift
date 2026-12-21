@@ -96,6 +96,8 @@ protocol ChatCalling: Sendable {
   func streamChat(_ request: ChatRequest) -> AsyncThrowingStream<ChatEvent, Error>
   /// What the question needs from the web, and the searches that would find it.
   func planChat(prompt: String, history: [ChatHistoryTurn]) async throws -> ChatPlanAnswer
+  /// How far the box's model is; nil from a box that cannot say.
+  func modelState() async -> BoxModelState?
   func chats(query: String, beforeUpdated: Int64, limit: Int) async throws -> [ChatSummary]
   func chatMessages(chatID: Int64, beforeID: Int64, limit: Int) async throws -> [SavedChatMessage]
   func stopChat(chatID: Int64) async throws -> Bool
@@ -104,6 +106,7 @@ protocol ChatCalling: Sendable {
 }
 
 extension ChatCalling {
+  func modelState() async -> BoxModelState? { nil }
   func planChat(prompt _: String, history _: [ChatHistoryTurn]) async throws -> ChatPlanAnswer { throw BoxChannelError.unexpected(404) }
 }
 
@@ -113,6 +116,8 @@ private nonisolated struct PlanChatBody: Encodable, Sendable {
 }
 
 extension BoxClient: ChatCalling {
+  func modelState() async -> BoxModelState? { try? await getJSON("/v1/model") }
+
   /// Nine seconds: a plan that takes longer than the search it saves is not worth waiting for.
   func planChat(prompt: String, history: [ChatHistoryTurn]) async throws -> ChatPlanAnswer {
     try await post("/v1/chat/plan", body: PlanChatBody(prompt: prompt, history: history), timeout: 9)
