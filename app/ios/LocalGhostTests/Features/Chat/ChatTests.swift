@@ -349,6 +349,8 @@ private nonisolated class EmptyChatClient: ChatCalling, @unchecked Sendable {
   func stopChat(chatID _: Int64) async throws -> Bool { true }
   func renameChat(chatID _: Int64, title _: String) async throws {}
   func deleteChat(chatID _: Int64) async throws {}
+  // said here so that a subclass can say otherwise: a default's witness is not overridden
+  func planChat(prompt _: String, history _: [ChatHistoryTurn]) async throws -> ChatPlanAnswer { throw BoxChannelError.unexpected(404) }
 }
 
 private nonisolated final class BlockingHistoryClient: EmptyChatClient, @unchecked Sendable {
@@ -510,7 +512,7 @@ private nonisolated final class PlanningClient: EmptyChatClient, @unchecked Send
 
   init(plan: String) { self.plan = plan }
 
-  func planChat(prompt _: String, history _: [ChatHistoryTurn]) async throws -> ChatPlanAnswer {
+  override func planChat(prompt _: String, history _: [ChatHistoryTurn]) async throws -> ChatPlanAnswer {
     try JSONDecoder().decode(ChatPlanAnswer.self, from: Data(plan.utf8))
   }
 
