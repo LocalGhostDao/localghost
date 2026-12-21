@@ -8,6 +8,9 @@ struct MemoriesView: View {
   @State private var newTitle = ""
   @State private var newBody = ""
   let model: MemoriesModel
+  let top: MemoryTopModel
+  let images: FrameImages
+  let onOpenDay: (String) -> Void
 
   var body: some View {
     GhostScreen {
@@ -27,6 +30,7 @@ struct MemoriesView: View {
         Text("Indexed on the box, never leaves it.")
           .font(theme.font(.caption))
           .foregroundStyle(theme.textDim)
+        MemoryTop(model: top, images: images, onOpenDay: onOpenDay) { Task { await model.refresh() } }
 
         ScrollView(.horizontal, showsIndicators: false) {
           HStack(spacing: 8) {

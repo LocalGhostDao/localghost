@@ -20,12 +20,12 @@ struct PermissionsView: View {
 
           if let error = model.errorMessage { GhostErrorBanner(message: error) }
 
-          TerminalSectionLabel(text: "Not used on iOS yet")
+          TerminalSectionLabel(text: "Asked for where they are used")
             .padding(.top, 6)
-          Text("The calendar and the contacts are asked for in SYNC, when you first send them. Files, microphone, Health and notifications are not requested by this build.")
+          Text("SYNC asks for the calendar, the contacts and Health when you first send them, and for location Always when you turn the trail on. The microphone is asked for at the first voice note or spoken question, notifications in NOTIFICATIONS.")
             .font(theme.font(.callout))
             .foregroundStyle(theme.textDim)
-          Text("The app does not request background location or track you across other apps. Background sync is not available yet.")
+          Text("Location in the background is for the trail alone, and only while it is on. The app does not track you across other apps.")
             .font(theme.font(.caption))
             .foregroundStyle(theme.textDim)
           GhostButton(title: "Open app settings", wrapsTitle: true) {

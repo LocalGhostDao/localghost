@@ -4,6 +4,8 @@ import SwiftUI
 struct SyncView: View {
   @Environment(GhostTheme.self) private var theme
   @Environment(\.scenePhase) private var scenePhase
+  @State private var overLine = ""
+  @State private var overArmed = false
   let model: PhotoSyncModel
   let data: DeviceDataModel
   let background: BackgroundModel
@@ -61,6 +63,18 @@ struct SyncView: View {
             Text("iOS runs it when the phone is idle, often overnight on charge, while the session from the last unlock lasts (two days).")
               .font(theme.font(.caption))
               .foregroundStyle(theme.textDim)
+          }
+
+          if model.access.canRead, !model.isRunning {
+            Button(overArmed ? "[ yes, offer everything again ]" : "[ offer everything from the beginning ]") {
+              let armed = overArmed
+              overArmed.toggle()
+              Task { overLine = await model.startOver(tapped: armed) }
+            }
+            .font(theme.font(.caption))
+            .foregroundStyle(overArmed ? theme.warning : theme.accentDim)
+            .frame(minHeight: 36)
+            if !overLine.isEmpty { Text(overLine).font(theme.font(.caption)).foregroundStyle(theme.textDim) }
           }
 
           TerminalSectionLabel(text: "Calendar").padding(.top, 12)

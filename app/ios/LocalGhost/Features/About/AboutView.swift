@@ -44,7 +44,7 @@ enum AboutContent {
   static let introduction =
   "All processing and storage runs on hardware you own. " +
   "This app is a thin client: it authenticates over mTLS, syncs media, and reads results. " +
-  "It holds no index and no model. If you lose the phone, the data is on the box, not in your pocket."
+  "It holds no index of your life, and the model that knows it is on the box. If you lose the phone, the data is on the box, not in your pocket."
 
   static let whatLeavesTheBox =
   "Your thoughts and words never leave your box: your photos, notes, trail, health, chats and memories " +
@@ -54,7 +54,9 @@ enum AboutContent {
   "is on Wi-Fi the phone fetches the feeds for it; the prices and the articles the box fetches itself, " +
   "so a publisher or an exchange may see your box's address, the same as a browser's. It pulls only; " +
   "it tells them nothing. An article is read for its story's summary and then let go: the box keeps the " +
-  "summary, not the article."
+  "summary, not the article.\n\n" +
+  "When the chat searches the web, this iPhone sends the searches, never your question's personal parts: " +
+  "WEB OFF above the chat stops it. A model on this iPhone, if you use it, sends nothing anywhere."
 
 }
 

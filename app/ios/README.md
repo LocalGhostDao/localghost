@@ -202,6 +202,9 @@ two differ, Android's behaviour and the box's code (`server/internal/secd`) are 
   its place taken out), and a question asked aloud lands in the field as words.
 - **Clips** (`ClipPlayer.swift`). Played from the box a stretch at a time over the pinned channel;
   nothing is written to the iPhone.
+- **The top of MEMORIES** (`MemoryTop.swift`). A jot for the journal, the note about me and my people,
+  what the photos say I like, what is around me that fits it, and this day in other years; each asked
+  of the box on a tap.
 - **PHRASES** (`Features/Phrases`). The language around you at this hour, from the same packs as
   Android's (`app/android/app/src/main/assets/phrases`, a folder reference: correct a phrase once and
   both apps have it). The country comes from the box or by hand; the voice is the iPhone's own.

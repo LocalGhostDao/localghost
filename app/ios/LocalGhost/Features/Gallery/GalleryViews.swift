@@ -29,6 +29,7 @@ struct FrameImageView: View {
 /// with what the box made of it.
 struct GalleryView: View {
   @Environment(GhostTheme.self) private var theme
+  @State private var query = ""
   @Bindable var model: GalleryModel
   let images: FrameImages
 
@@ -40,20 +41,22 @@ struct GalleryView: View {
         VStack(alignment: .leading, spacing: 10) {
           TerminalSectionLabel(text: "Gallery")
             .padding(.horizontal, 20)
+          GhostTextField(label: "Search", placeholder: "a place, a name, a tag", text: $query).padding(.horizontal, 20)
+          if let note = model.note { GhostErrorBanner(message: note).padding(.horizontal, 20) }
           switch model.load {
           case .loading:
             BoxAsking().padding(.horizontal, 20)
           case .failed(let why):
             GhostErrorBanner(message: why).padding(.horizontal, 20)
           case .loaded:
-            if model.frames.isEmpty {
-              Text("Nothing archived yet. The Android app sends its photos; this iPhone does not send its own yet.")
+            if model.found?.isEmpty ?? model.frames.isEmpty {
+              Text(model.found == nil ? "Nothing archived yet. SYNC sends this iPhone's photos." : "Nothing found.")
                 .font(theme.font(.callout))
                 .foregroundStyle(theme.textDim)
                 .padding(.horizontal, 20)
             }
             LazyVGrid(columns: columns, spacing: 2) {
-              ForEach(model.frames) { frame in
+              ForEach(model.found ?? model.frames) { frame in
                 Button { model.viewing = frame } label: {
                   FrameImageView(hash: frame.hash, size: .thumb, images: images)
                     .aspectRatio(1, contentMode: .fit)
@@ -64,7 +67,7 @@ struct GalleryView: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .task { await model.loadMore(after: frame) }
+                .task { if model.found == nil { await model.loadMore(after: frame) } }
                 .accessibilityLabel(frame.name.isEmpty ? "Photo" : frame.name)
               }
             }
@@ -76,8 +79,9 @@ struct GalleryView: View {
       .refreshable { await model.refresh() }
     }
     .task { if model.frames.isEmpty { await model.refresh() } }
+    .task(id: query) { await model.search(query) }
     .sheet(item: $model.viewing) { frame in
-      FrameViewer(frame: frame, images: images)
+      FrameViewer(frame: frame, images: images, model: model)
         .environment(theme)
         .preferredColorScheme(.dark)
     }
@@ -89,8 +93,10 @@ struct GalleryView: View {
 struct FrameViewer: View {
   @Environment(GhostTheme.self) private var theme
   @Environment(\.dismiss) private var dismiss
+  @State private var newTag = ""
   let frame: BoxFrame
   let images: FrameImages
+  let model: GalleryModel
 
   var body: some View {
     GhostScreen {
@@ -123,9 +129,29 @@ struct FrameViewer: View {
           if !frame.description.isEmpty {
             Text(frame.description).font(theme.font(.callout)).foregroundStyle(theme.text)
           }
-          if !frame.tags.isEmpty {
-            Text(frame.tags.joined(separator: " · ")).font(theme.font(.caption)).foregroundStyle(theme.textDim)
+          TerminalSectionLabel(text: "Tags")
+          FlowRows(spacing: 6) {
+            ForEach(frame.tags, id: \.self) { tag in
+              Button("\(tag) ✕") { Task { await model.tag(frame, tag, add: false) } }
+                .font(theme.font(.caption))
+                .foregroundStyle(theme.text)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .overlay { Rectangle().stroke(theme.border, lineWidth: 1) }
+                .accessibilityLabel("Take off the tag \(tag)")
+            }
           }
+          GhostTextField(label: "Add a tag", placeholder: "beach", text: $newTag)
+            .textInputAutocapitalization(.never)
+            .onSubmit {
+              let tag = newTag
+              newTag = ""
+              Task { await model.tag(frame, tag, add: true) }
+            }
+          Text("A tag you take off stays off: the box's model does not propose it again.")
+            .font(theme.font(.caption))
+            .foregroundStyle(theme.textDim)
+          if let note = model.note { GhostErrorBanner(message: note) }
           if frame.isVideo {
             Text("A clip of \(Int(frame.duration.rounded())) s, played from the box and not kept here.")
               .font(theme.font(.caption))

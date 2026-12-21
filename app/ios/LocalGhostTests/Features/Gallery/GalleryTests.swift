@@ -77,4 +77,23 @@ struct GalleryTests {
       "/v1/frames/thumb?hash=abcdef0123456789", "/v1/frames/thumb?hash=abcdef0123456789",
     ])
   }
+
+  @Test func aTagGoesBackWhenTheBoxDoesNotTakeIt() async throws {
+    let box = CannedBox(["GET /v1/frames/search?q=beach": #"{"frames":[{"hash":"aa","tags":["sea"]}]}"#])
+    let model = GalleryModel(client: { box })
+    await model.search("b")
+    #expect(model.found == nil)
+    await model.search(" beach ")
+    let frame = try #require(model.found?.first)
+    model.viewing = frame
+    await model.tag(frame, "Beach", add: true)
+    #expect(model.viewing?.tags == ["sea"])
+    #expect(model.note != nil)
+    box.answer("POST /v1/frames/tag", json: #"{"ok":true}"#)
+    await model.tag(frame, "Beach", add: true)
+    #expect(model.found?.first?.tags == ["sea", "beach"])
+    await model.tag(frame, "sea", add: false)
+    #expect(model.viewing?.tags == ["beach"])
+    #expect(box.calls.last?.body == #"{"action":"remove","hash":"aa","tag":"sea"}"#)
+  }
 }

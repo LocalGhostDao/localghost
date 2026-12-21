@@ -142,8 +142,16 @@ private nonisolated struct HashList: Encodable, Sendable { let hashes: [String] 
 private nonisolated struct HaveList: Decodable, Sendable { let have: [String]? }
 private nonisolated struct CursorAck: Decodable, Sendable {}
 
+private nonisolated struct SyncReset: Decodable, Sendable { let reset: Bool }
+private nonisolated struct NoBody: Encodable, Sendable {}
+
 extension BoxRequesting {
   /// Where the box says this iPhone got to, per kind, in milliseconds.
+  func resetSync() async throws -> Bool {
+    let answer: SyncReset = try await postJSON("/v1/sync/reset", body: NoBody())
+    return answer.reset
+  }
+
   func syncCursor() async throws -> [SyncKind: Int64] {
     let answer: [String: CursorPosition] = try await getJSON("/v1/sync/cursor")
     var out: [SyncKind: Int64] = [:]
@@ -224,6 +232,14 @@ final class PhotoSyncModel {
   func start() {
     guard !isRunning else { return }
     task = Task { await run() }
+  }
+
+  /// The box forgets how far this iPhone got: the next run offers everything again, and the box
+  /// takes only what it lacks. Another phone's place is untouched.
+  func startOver(tapped armed: Bool) async -> String {
+    guard armed else { return "Tap again to offer everything from the beginning. The box skips what it already has, so it costs time and no copies." }
+    guard let box = try? client(), (try? await box.resetSync()) == true else { return "The box did not answer. Nothing was changed." }
+    return "> done, the next run walks the whole library"
   }
 
   func stop() {

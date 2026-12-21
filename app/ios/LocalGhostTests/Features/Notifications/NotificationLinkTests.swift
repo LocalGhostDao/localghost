@@ -9,7 +9,7 @@ struct NotificationLinkTests {
     #expect(go("map:2026-09-28") == .map("2026-09-28"))
     #expect(go("map:elsewhere") == .map(""))
     #expect(go("memories:4182") == .memory(4182))
-    #expect(go("memories:near") == .memories)
+    #expect(go("memories:near") == .near)
     #expect(go("mail:7") == .mail(7))
     #expect(go("shadow:chat:12") == .shadow("chat:12"))
     #expect(go("shadow:chat:12/../x") == .shadow(""))

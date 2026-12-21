@@ -153,6 +153,9 @@
 		45FFF93BA74F0563AD63AC94 /* PhrasesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14D4526E6940EB301F43A986 /* PhrasesView.swift */; };
 		8850FE6BDF66B9CDBF819FCB /* PhoneModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB6CC20DF4E17D0EA33955A0 /* PhoneModelTests.swift */; };
 		A087FA38CCEC9B83FCBFF27D /* PhrasesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01240B85F161DCACC8142206 /* PhrasesTests.swift */; };
+		E91DF9B90B999A540F2A5D8F /* MemoryTop.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0F48F2B1CC56B06DAEE6F9 /* MemoryTop.swift */; };
+		179C9734A2B43C68F47310A2 /* MemoryTopTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6F3889CE0C6534DDC18A795 /* MemoryTopTests.swift */; };
+		7DC9A676F79126D79552A460 /* MemoryTopModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B4A60B272370A59BD88D5E0 /* MemoryTopModel.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -314,6 +317,9 @@
 		14D4526E6940EB301F43A986 /* PhrasesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhrasesView.swift; sourceTree = "<group>"; };
 		BB6CC20DF4E17D0EA33955A0 /* PhoneModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneModelTests.swift; sourceTree = "<group>"; };
 		01240B85F161DCACC8142206 /* PhrasesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhrasesTests.swift; sourceTree = "<group>"; };
+		AA0F48F2B1CC56B06DAEE6F9 /* MemoryTop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryTop.swift; sourceTree = "<group>"; };
+		E6F3889CE0C6534DDC18A795 /* MemoryTopTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryTopTests.swift; sourceTree = "<group>"; };
+		7B4A60B272370A59BD88D5E0 /* MemoryTopModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryTopModel.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -728,6 +734,8 @@
 				909F7D2D574A1980BA0C7380 /* MemoriesAPI.swift */,
 				4644CE4E935DD256DD7FE9FF /* MemoriesModel.swift */,
 				D6971A00A2D6D3A30AB40AA4 /* MemoriesView.swift */,
+				AA0F48F2B1CC56B06DAEE6F9 /* MemoryTop.swift */,
+				7B4A60B272370A59BD88D5E0 /* MemoryTopModel.swift */,
 			);
 			path = Memories;
 			sourceTree = "<group>";
@@ -736,6 +744,7 @@
 			isa = PBXGroup;
 			children = (
 				1E1458BD1A352FEBF81856A0 /* MemoriesTests.swift */,
+				E6F3889CE0C6534DDC18A795 /* MemoryTopTests.swift */,
 			);
 			path = Memories;
 			sourceTree = "<group>";
@@ -1071,6 +1080,8 @@
 			files = (
 				F79F6DB0FAE24A4EA057ED93 /* PermissionsView.swift in Sources */,
 				B61307B2EADC422EAF60C911 /* PermissionsModel.swift in Sources */,
+				7DC9A676F79126D79552A460 /* MemoryTopModel.swift in Sources */,
+				E91DF9B90B999A540F2A5D8F /* MemoryTop.swift in Sources */,
 				45FFF93BA74F0563AD63AC94 /* PhrasesView.swift in Sources */,
 				8FEEFF3ECFBC6CE8E4B6B3AF /* PhrasesModel.swift in Sources */,
 				EEB995C02D59DA3828273D5F /* PhraseBook.swift in Sources */,
@@ -1186,6 +1197,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F769EDD9E6C0400BA369C6D3 /* PermissionsTests.swift in Sources */,
+				179C9734A2B43C68F47310A2 /* MemoryTopTests.swift in Sources */,
 				A087FA38CCEC9B83FCBFF27D /* PhrasesTests.swift in Sources */,
 				8850FE6BDF66B9CDBF819FCB /* PhoneModelTests.swift in Sources */,
 				C995523F27EDA10D188E93C9 /* WebSearchTests.swift in Sources */,
