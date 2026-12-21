@@ -27,7 +27,9 @@ struct GlanceTests {
     )
   }
 
-  private func glance(_ date: Date, _ shows: GlanceShows = .automatic, _ brief: GlanceBrief?, home: String = "GB") -> Glance {
+  private func glance(_ date: Date, _ brief: GlanceBrief?, home: String = "GB") -> Glance { glance(date, .automatic, brief, home: home) }
+
+  private func glance(_ date: Date, _ shows: GlanceShows, _ brief: GlanceBrief?, home: String = "GB") -> Glance {
     Glance(at: date, shows, packs: packs, brief: brief, defaults, home: home, calendar: calendar)
   }
 

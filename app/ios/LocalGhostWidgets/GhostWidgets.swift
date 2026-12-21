@@ -89,19 +89,23 @@ struct GlanceView: View {
   @Environment(\.widgetFamily) private var family
   let entry: GlanceEntry
 
-  private var glance: Glance { entry.glance }
-  private var settings: GlanceSettings { entry.settings }
+  var body: some View {
+    GlanceCard(glance: entry.glance, settings: entry.settings, family: family)
+      .widgetURL(entry.glance.link)
+      .containerBackground(for: .widget) { Color(red: 17 / 255, green: 17 / 255, blue: 17 / 255) }
+  }
+}
+
+struct GlanceCard: View {
+  let glance: Glance
+  let settings: GlanceSettings
+  let family: WidgetFamily
+
   private var accent: Color { settings.tint.colour }
   private let dim = Color(white: 0.63)
 
-  var body: some View {
-    content
-      .widgetURL(glance.link)
-      .containerBackground(for: .widget) { Color(red: 17 / 255, green: 17 / 255, blue: 17 / 255) }
-  }
-
   @ViewBuilder
-  private var content: some View {
+  var body: some View {
     switch family {
     case .accessoryInline: Text(inline)
     case .accessoryRectangular: card
