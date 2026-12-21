@@ -121,6 +121,7 @@ struct AppShellView: View {
   @State private var healthModel: HealthModel
   @State private var mapModel: MapModel
   @State private var mapDay = ""
+  @State private var phrasesModel: PhrasesModel
 
   let preferences: AppPreferences
 
@@ -144,7 +145,7 @@ struct AppShellView: View {
     _chatModel = State(initialValue: ChatModel(
       client: { try boxModel.authenticatedClient() }, web: WebSearch.shared,
       engine: { WebEngine(braveKey: preferences.searchBrave ? SearchKey.load() : "") },
-      position: { preferences.weatherLocation ? location.latestAndRefresh() : nil }
+      position: { preferences.weatherLocation ? location.latestAndRefresh() : nil }, phone: ApplePhoneModel()
     ))
     _notificationsModel = State(initialValue: NotificationsModel(client: { try boxModel.authenticatedClient() }))
     _calendarModel = State(initialValue: CalendarModel(client: { try boxModel.authenticatedClient() }))
@@ -159,6 +160,10 @@ struct AppShellView: View {
     _wikiModel = State(initialValue: WikiModel(client: { try boxModel.authenticatedClient() }))
     _syncModel = State(initialValue: PhotoSyncModel(client: { try boxModel.authenticatedClient() }))
     _healthModel = State(initialValue: HealthModel(client: { try boxModel.authenticatedClient() }))
+    _phrasesModel = State(initialValue: PhrasesModel(
+      client: { try boxModel.authenticatedClient() },
+      position: { preferences.weatherLocation ? location.latestAndRefresh() : nil }
+    ))
     let trail = TrailRecorder.shared
     _mapModel = State(initialValue: MapModel(
       client: { try boxModel.authenticatedClient() },
@@ -338,7 +343,7 @@ struct AppShellView: View {
           onOpen: openHomeLink
         )
       case .chat:
-        ChatView(model: chatModel, client: client)
+        ChatView(model: chatModel, client: client, onModels: { select(.models) })
       case .chats:
         ChatHistoryView(
           model: chatModel,
@@ -379,6 +384,10 @@ struct AppShellView: View {
         GhostMapView(
           model: mapModel, day: mapDay, images: frameImages, client: client, onOpenDay: { homeDetail = .day($0) }
         )
+      case .phrases:
+        PhrasesView(model: phrasesModel)
+      case .models:
+        ModelsView(chat: chatModel, phone: ApplePhoneModel(), client: client)
       case .mail:
         MailView(open: openMail, client: client).id(openMail)
       case .shadow:

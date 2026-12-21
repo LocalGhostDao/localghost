@@ -109,6 +109,8 @@ final class ChatModel {
   private(set) var answerLength: ChatAnswerLength
   private(set) var conversationErrorMessage: String?
   private(set) var webMode: ChatWebMode
+  /// Every question goes to the iPhone's own model, by the person's choice.
+  private(set) var usesPhone: Bool
 
   var canSend: Bool { !streaming && !watchingWriting }
   var isGenerating: Bool { streaming || watchingWriting }
@@ -121,6 +123,7 @@ final class ChatModel {
   private let web: (any WebSearching)?
   private let engine: @MainActor () -> WebEngine
   private let position: @MainActor () -> HomeLocation?
+  private let phone: (any PhoneModelAnswering)?
   private var streamTask: Task<Void, Never>?
   private var writingTask: Task<Void, Never>?
   private var stopTasks: [UUID: Task<Void, Never>] = [:]
@@ -136,13 +139,16 @@ final class ChatModel {
     preferences: UserDefaults = .standard,
     web: (any WebSearching)? = nil,
     engine: @escaping @MainActor () -> WebEngine = { WebEngine() },
-    position: @escaping @MainActor () -> HomeLocation? = { nil }
+    position: @escaping @MainActor () -> HomeLocation? = { nil },
+    phone: (any PhoneModelAnswering)? = nil
   ) {
     makeClient = client
     self.preferences = preferences
     self.web = web
     self.engine = engine
     self.position = position
+    self.phone = phone
+    usesPhone = preferences.bool(forKey: "chat.phone")
     webMode = ChatWebMode(rawValue: preferences.string(forKey: "chat.web") ?? "") ?? .auto
     thinking = ChatThinking(rawValue: preferences.string(forKey: "chat.thinking") ?? "") ?? .direct
     answerLength = ChatAnswerLength(
@@ -315,6 +321,14 @@ final class ChatModel {
     preferences.set(value.rawValue, forKey: Self.answerLengthKey)
   }
 
+  func setUsesPhone(_ on: Bool) {
+    usesPhone = on
+    preferences.set(on, forKey: "chat.phone")
+  }
+
+  /// Who the next question goes to.
+  var answersHere: Bool { usesPhone && phone?.state == .ready }
+
   func setWebMode(_ value: ChatWebMode) {
     webMode = value
     preferences.set(value.rawValue, forKey: "chat.web")
@@ -478,6 +492,10 @@ final class ChatModel {
   private func runStream(_ asked: ChatRequest, earlier: [String], answerID: String, generation: Int) async {
     var request = asked
     var sawDone = false
+    if answersHere {
+      await answerHere(asked, earlier: earlier, answerID: answerID, generation: generation)
+      return
+    }
     do {
       let client = try makeClient()
       let depth = WebDepth(answerLength), engine = engine()
@@ -526,6 +544,50 @@ final class ChatModel {
       await refreshRecents()
     } catch is CancellationError {
       return
+    } catch {
+      guard generation == streamGeneration else { return }
+      // no box: the iPhone's own model, when there is one and not a word has been said yet
+      if Self.outOfReach(error), phone?.state == .ready, asked.imageB64 == nil,
+         messages.first(where: { $0.id == answerID }).map({ $0.text.isEmpty && $0.reasoning.isEmpty }) == true {
+        await answerHere(asked, earlier: earlier, answerID: answerID, generation: generation)
+        return
+      }
+      failStream(answerID: answerID, error: error)
+    }
+  }
+
+  private static func outOfReach(_ error: Error) -> Bool {
+    switch error as? BoxChannelError {
+    case .unreachable, .appearsDown: true
+    default: false
+    }
+  }
+
+  private func answerHere(_ asked: ChatRequest, earlier: [String], answerID: String, generation: Int) async {
+    guard let phone else { return }
+    tell("answering on this iPhone, without your archive", answerID)
+    var hits: [WebHit] = []
+    var decision = WebDecision.make(mode: webMode, length: answerLength, question: asked.prompt, earlier: earlier, plan: nil)
+    // with no box there is nobody else to have the prices
+    if BoxKnows.covers(asked.prompt), !BoxKnows.weatherHere(asked.prompt), webMode != .off { decision.search = true }
+    if let web, decision.search {
+      tell("searching the web on this phone…", answerID)
+      hits = await web.search(
+        decision.question, queries: [], need: decision.need, all: false, subject: "", depth: WebDepth(answerLength), engine: engine()
+      )
+      guard generation == streamGeneration else { return }
+      show(hits, on: answerID)
+    }
+    do {
+      let words = PhoneModelWords.prompt(asked.prompt, history: asked.history, web: hits)
+      for try await text in phone.answer(words, instructions: PhoneModelWords.instructions(answerLength)) {
+        guard generation == streamGeneration, let index = messages.firstIndex(where: { $0.id == answerID }) else { return }
+        messages[index].text = text
+        messages[index].status = ""
+        tailRevision += 1
+      }
+      guard generation == streamGeneration else { return }
+      finishStream(answerID: answerID, clean: true)
     } catch {
       guard generation == streamGeneration else { return }
       failStream(answerID: answerID, error: error)
