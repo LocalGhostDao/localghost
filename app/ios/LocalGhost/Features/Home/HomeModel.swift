@@ -31,6 +31,8 @@ final class HomeModel {
   @ObservationIgnored private let feedRefresher: any HomeFeedRefreshing
   @ObservationIgnored private let feedSettleDelay: Duration
   @ObservationIgnored private let feedsEnabled: @MainActor () -> Bool
+  /// Hands what was read to the widget.
+  @ObservationIgnored private let glance: @MainActor (HomeSnapshot?, HomeWeather?) -> Void
   @ObservationIgnored private var loadedCache = false
   @ObservationIgnored private var refreshingFast = false
   @ObservationIgnored private var refreshAgain = false
@@ -47,7 +49,8 @@ final class HomeModel {
     clockEvery: Duration = .seconds(1),
     feedRefresher: any HomeFeedRefreshing = HomeFeedRefresher(),
     feedSettleDelay: Duration = .seconds(35),
-    feedsEnabled: @escaping @MainActor () -> Bool = { true }
+    feedsEnabled: @escaping @MainActor () -> Bool = { true },
+    glance: @escaping @MainActor (HomeSnapshot?, HomeWeather?) -> Void = { _, _ in }
   ) {
     clientProvider = client
     locationProvider = location
@@ -60,6 +63,7 @@ final class HomeModel {
     self.feedRefresher = feedRefresher
     self.feedSettleDelay = feedSettleDelay
     self.feedsEnabled = feedsEnabled
+    self.glance = glance
   }
 
   /// Runs for exactly as long as the view's `.task` does. Cancellation stops all three cadences.
@@ -162,6 +166,7 @@ final class HomeModel {
         weatherErrorMessage = error is CancellationError ? nil : error.localizedDescription
       }
     }
+    glance(try? home.get(), try? currentWeather?.get())
 
     errorMessage = answered ? nil : home.failureDescription
       ?? currentRates.failureDescription

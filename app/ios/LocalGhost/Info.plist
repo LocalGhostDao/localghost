@@ -13,6 +13,8 @@
 	<string>$(LG_SOURCE_COMMIT)</string>
 	<key>UIBackgroundModes</key>
 	<array>
+		<!-- a phrase said from the widget's button, with the app not open -->
+		<string>audio</string>
 		<string>fetch</string>
 		<string>processing</string>
 	</array>

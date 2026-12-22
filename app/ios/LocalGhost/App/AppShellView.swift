@@ -163,7 +163,8 @@ struct AppShellView: View {
     _healthModel = State(initialValue: HealthModel(client: { try boxModel.authenticatedClient() }))
     _phrasesModel = State(initialValue: PhrasesModel(
       client: { try boxModel.authenticatedClient() },
-      position: { preferences.weatherLocation ? location.latestAndRefresh() : nil }
+      position: { preferences.weatherLocation ? location.latestAndRefresh() : nil },
+      changed: { GlanceKeeper.redraw() }
     ))
     let trail = TrailRecorder.shared
     _memoryTop = State(initialValue: MemoryTopModel(
@@ -182,7 +183,8 @@ struct AppShellView: View {
       client: { try boxModel.authenticatedClient() },
       location: { location.latestAndRefresh() },
       cache: boxModel.homeCache,
-      feedsEnabled: { preferences.fetchPublicFeeds }
+      feedsEnabled: { preferences.fetchPublicFeeds },
+      glance: { GlanceKeeper.keep($0, $1) }
     ))
   }
 
@@ -482,6 +484,10 @@ struct AppShellView: View {
       select(.map)
       mapDay = day
     case .memories: openHomeLink(.memories)
+    case .phrases: select(.phrases)
+    case .story(let id):
+      select(.home)
+      homeDetail = .story(id)
     case .near:
       openHomeLink(.memories)
       Task { await memoryTop.show(.near) }

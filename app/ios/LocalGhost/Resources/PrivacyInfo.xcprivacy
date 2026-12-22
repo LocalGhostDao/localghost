@@ -19,6 +19,8 @@
 			<key>NSPrivacyAccessedAPITypeReasons</key>
 			<array>
 				<string>CA92.1</string>
+				<!-- the App Group's, shared by the app and its widget -->
+				<string>1C8F.1</string>
 			</array>
 		</dict>
 	</array>

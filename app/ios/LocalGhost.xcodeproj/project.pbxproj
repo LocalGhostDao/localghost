@@ -159,6 +159,18 @@
 		8F75A64BF3055DE486BCBB3F /* WorkAccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A42A0C2E529E09397D8C1130 /* WorkAccountView.swift */; };
 		34886481550454484EC72FB7 /* WorkAccounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DB213653D8CD2577CEEBE6D /* WorkAccounts.swift */; };
 		C9C3BDCCF9C3B3BA00977703 /* WorkAccountTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA62A24E14F061B6AB7E99FB /* WorkAccountTests.swift */; };
+		5F0C0E7A11AA4D1E9B100002 /* PhraseGlance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F0C0E7A11AA4D1E9B100001 /* PhraseGlance.swift */; };
+		5F0C0E7A11AA4D1E9B100004 /* PhraseIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F0C0E7A11AA4D1E9B100003 /* PhraseIntents.swift */; };
+		5F0C0E7A11AA4D1E9B100006 /* GlanceKeeper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F0C0E7A11AA4D1E9B100005 /* GlanceKeeper.swift */; };
+		5F0C0E7A11AA4D1E9B100016 /* GhostWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F0C0E7A11AA4D1E9B100007 /* GhostWidgets.swift */; };
+		5F0C0E7A11AA4D1E9B100017 /* PhraseGlance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F0C0E7A11AA4D1E9B100001 /* PhraseGlance.swift */; };
+		5F0C0E7A11AA4D1E9B100018 /* PhraseIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F0C0E7A11AA4D1E9B100003 /* PhraseIntents.swift */; };
+		5F0C0E7A11AA4D1E9B100019 /* PhraseBook.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22CB60215A1049D1FC6A39BC /* PhraseBook.swift */; };
+		5F0C0E7A11AA4D1E9B10001A /* LenientJSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5F15D4B79201C8EE3A994E8 /* LenientJSON.swift */; };
+		5F0C0E7A11AA4D1E9B10001B /* phrases in Resources */ = {isa = PBXBuildFile; fileRef = 5F0C0E7A11AA4D1E9B0F0001 /* phrases */; };
+		5F0C0E7A11AA4D1E9B10001C /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = ECBE207427253993B7FF0EA8 /* PrivacyInfo.xcprivacy */; };
+		5F0C0E7A11AA4D1E9B10001D /* LocalGhostWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5F0C0E7A11AA4D1E9B10000B /* LocalGhostWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		5F0C0E7A11AA4D1E9B10001F /* GlanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F0C0E7A11AA4D1E9B10001E /* GlanceTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -169,7 +181,28 @@
 			remoteGlobalIDString = A10000000000000000000001;
 			remoteInfo = LocalGhost;
 		};
+		5F0C0E7A11AA4D1E9B100011 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A50000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5F0C0E7A11AA4D1E9B10000A;
+			remoteInfo = LocalGhostWidgets;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		5F0C0E7A11AA4D1E9B10000F /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				5F0C0E7A11AA4D1E9B10001D /* LocalGhostWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		A30000000000000000000001 /* LocalGhostApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalGhostApp.swift; sourceTree = "<group>"; };
@@ -326,6 +359,14 @@
 		A42A0C2E529E09397D8C1130 /* WorkAccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkAccountView.swift; sourceTree = "<group>"; };
 		2DB213653D8CD2577CEEBE6D /* WorkAccounts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkAccounts.swift; sourceTree = "<group>"; };
 		CA62A24E14F061B6AB7E99FB /* WorkAccountTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkAccountTests.swift; sourceTree = "<group>"; };
+		5F0C0E7A11AA4D1E9B100001 /* PhraseGlance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhraseGlance.swift; sourceTree = "<group>"; };
+		5F0C0E7A11AA4D1E9B100003 /* PhraseIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhraseIntents.swift; sourceTree = "<group>"; };
+		5F0C0E7A11AA4D1E9B100005 /* GlanceKeeper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlanceKeeper.swift; sourceTree = "<group>"; };
+		5F0C0E7A11AA4D1E9B100007 /* GhostWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GhostWidgets.swift; sourceTree = "<group>"; };
+		5F0C0E7A11AA4D1E9B100008 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		5F0C0E7A11AA4D1E9B100009 /* LocalGhostWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LocalGhostWidgets.entitlements; sourceTree = "<group>"; };
+		5F0C0E7A11AA4D1E9B10000B /* LocalGhostWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = LocalGhostWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		5F0C0E7A11AA4D1E9B10001E /* GlanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlanceTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -343,12 +384,20 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5F0C0E7A11AA4D1E9B10000D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		A70000000000000000000001 = {
 			isa = PBXGroup;
 			children = (
+				5F0C0E7A11AA4D1E9B100015 /* LocalGhostWidgets */,
 				A70000000000000000000002 /* LocalGhost */,
 				A70000000000000000000003 /* LocalGhostTests */,
 				A70000000000000000000004 /* Products */,
@@ -379,6 +428,7 @@
 		A70000000000000000000004 /* Products */ = {
 			isa = PBXGroup;
 			children = (
+				5F0C0E7A11AA4D1E9B10000B /* LocalGhostWidgets.appex */,
 				A30000000000000000000004 /* LocalGhost.app */,
 				A30000000000000000000005 /* LocalGhostTests.xctest */,
 			);
@@ -963,6 +1013,9 @@
 		ABE972B6BA7107F61A0F8A47 /* Phrases */ = {
 			isa = PBXGroup;
 			children = (
+				5F0C0E7A11AA4D1E9B100005 /* GlanceKeeper.swift */,
+				5F0C0E7A11AA4D1E9B100003 /* PhraseIntents.swift */,
+				5F0C0E7A11AA4D1E9B100001 /* PhraseGlance.swift */,
 				22CB60215A1049D1FC6A39BC /* PhraseBook.swift */,
 				77E57FA5A9A49047E6000AF9 /* PhrasesModel.swift */,
 				14D4526E6940EB301F43A986 /* PhrasesView.swift */,
@@ -981,9 +1034,20 @@
 		06A58306570C7252AC8A8769 /* Phrases */ = {
 			isa = PBXGroup;
 			children = (
+				5F0C0E7A11AA4D1E9B10001E /* GlanceTests.swift */,
 				01240B85F161DCACC8142206 /* PhrasesTests.swift */,
 			);
 			path = Phrases;
+			sourceTree = "<group>";
+		};
+		5F0C0E7A11AA4D1E9B100015 /* LocalGhostWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				5F0C0E7A11AA4D1E9B100007 /* GhostWidgets.swift */,
+				5F0C0E7A11AA4D1E9B100008 /* Info.plist */,
+				5F0C0E7A11AA4D1E9B100009 /* LocalGhostWidgets.entitlements */,
+			);
+			path = LocalGhostWidgets;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -996,10 +1060,12 @@
 				A90000000000000000000001 /* Sources */,
 				A60000000000000000000001 /* Frameworks */,
 				AA0000000000000000000001 /* Resources */,
+				5F0C0E7A11AA4D1E9B10000F /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				5F0C0E7A11AA4D1E9B100010 /* PBXTargetDependency */,
 			);
 			name = LocalGhost;
 			productName = LocalGhost;
@@ -1024,6 +1090,23 @@
 			productReference = A30000000000000000000005 /* LocalGhostTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		5F0C0E7A11AA4D1E9B10000A /* LocalGhostWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5F0C0E7A11AA4D1E9B100012 /* Build configuration list for PBXNativeTarget "LocalGhostWidgets" */;
+			buildPhases = (
+				5F0C0E7A11AA4D1E9B10000C /* Sources */,
+				5F0C0E7A11AA4D1E9B10000D /* Frameworks */,
+				5F0C0E7A11AA4D1E9B10000E /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LocalGhostWidgets;
+			productName = LocalGhostWidgets;
+			productReference = 5F0C0E7A11AA4D1E9B10000B /* LocalGhostWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -1035,6 +1118,9 @@
 				LastUpgradeCheck = 2650;
 				TargetAttributes = {
 					A10000000000000000000001 = {
+						CreatedOnToolsVersion = 26.5;
+					};
+					5F0C0E7A11AA4D1E9B10000A = {
 						CreatedOnToolsVersion = 26.5;
 					};
 					A10000000000000000000002 = {
@@ -1058,6 +1144,7 @@
 			targets = (
 				A10000000000000000000001 /* LocalGhost */,
 				A10000000000000000000002 /* LocalGhostTests */,
+				5F0C0E7A11AA4D1E9B10000A /* LocalGhostWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -1080,6 +1167,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5F0C0E7A11AA4D1E9B10000E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5F0C0E7A11AA4D1E9B10001B /* phrases in Resources */,
+				5F0C0E7A11AA4D1E9B10001C /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -1087,6 +1183,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5F0C0E7A11AA4D1E9B100006 /* GlanceKeeper.swift in Sources */,
+				5F0C0E7A11AA4D1E9B100004 /* PhraseIntents.swift in Sources */,
+				5F0C0E7A11AA4D1E9B100002 /* PhraseGlance.swift in Sources */,
 				F79F6DB0FAE24A4EA057ED93 /* PermissionsView.swift in Sources */,
 				B61307B2EADC422EAF60C911 /* PermissionsModel.swift in Sources */,
 				34886481550454484EC72FB7 /* WorkAccounts.swift in Sources */,
@@ -1207,6 +1306,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5F0C0E7A11AA4D1E9B10001F /* GlanceTests.swift in Sources */,
 				F769EDD9E6C0400BA369C6D3 /* PermissionsTests.swift in Sources */,
 				C9C3BDCCF9C3B3BA00977703 /* WorkAccountTests.swift in Sources */,
 				179C9734A2B43C68F47310A2 /* MemoryTopTests.swift in Sources */,
@@ -1246,6 +1346,18 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5F0C0E7A11AA4D1E9B10000C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5F0C0E7A11AA4D1E9B100016 /* GhostWidgets.swift in Sources */,
+				5F0C0E7A11AA4D1E9B100017 /* PhraseGlance.swift in Sources */,
+				5F0C0E7A11AA4D1E9B100018 /* PhraseIntents.swift in Sources */,
+				5F0C0E7A11AA4D1E9B100019 /* PhraseBook.swift in Sources */,
+				5F0C0E7A11AA4D1E9B10001A /* LenientJSON.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -1253,6 +1365,11 @@
 			isa = PBXTargetDependency;
 			target = A10000000000000000000001 /* LocalGhost */;
 			targetProxy = A40000000000000000000001 /* PBXContainerItemProxy */;
+		};
+		5F0C0E7A11AA4D1E9B100010 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5F0C0E7A11AA4D1E9B10000A /* LocalGhostWidgets */;
+			targetProxy = 5F0C0E7A11AA4D1E9B100011 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -1506,6 +1623,62 @@
 			};
 			name = Release;
 		};
+		5F0C0E7A11AA4D1E9B100013 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = LocalGhostWidgets/LocalGhostWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = LocalGhostWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = LocalGhost;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = ai.localghost.app.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "GHOST_WIDGET $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		5F0C0E7A11AA4D1E9B100014 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = LocalGhostWidgets/LocalGhostWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = LocalGhostWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = LocalGhost;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = ai.localghost.app.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "GHOST_WIDGET $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1532,6 +1705,15 @@
 			buildConfigurations = (
 				AC0000000000000000000001 /* Debug */,
 				AC0000000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5F0C0E7A11AA4D1E9B100012 /* Build configuration list for PBXNativeTarget "LocalGhostWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5F0C0E7A11AA4D1E9B100013 /* Debug */,
+				5F0C0E7A11AA4D1E9B100014 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -8,5 +8,10 @@
 	<true/>
 	<key>com.apple.developer.healthkit.access</key>
 	<array/>
+	<!-- Shared with the widget: the phrases' choices, and the news and prices it shows. -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.ai.localghost.app</string>
+	</array>
 </dict>
 </plist>

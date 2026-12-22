@@ -3,22 +3,27 @@ import Observation
 
 private nonisolated struct CountryAt: Decodable, Sendable { let country: String? }
 
+extension BoxRequesting {
+  /// The country of a position, by the box's own tables; nil when it cannot say.
+  func countryAt(latitude: Double, longitude: Double) async -> String? {
+    let answer: CountryAt? = try? await getJSON(
+      BoxPath.make("/v1/geo/at", [("lat", String(format: "%.2f", latitude)), ("lon", String(format: "%.2f", longitude))])
+    )
+    guard let code = answer?.country?.uppercased(), (2...3).contains(code.count) else { return nil }
+    return code
+  }
+}
+
 /// PHRASES: the language around you, at this hour. Nothing here is fetched but the country, and
 /// that from the person's own box, from the same coarse position the weather uses.
 @MainActor
 @Observable
 final class PhrasesModel {
-  enum Source: Sendable { case chosen, box, preview, practice }
-
   let packs: [PhrasePack]
-  private(set) var country = ""
-  private(set) var source = Source.practice
+  private var place: PhrasePlace
   private(set) var known: Set<String> = []
   private(set) var form: SpeakerForm
   private(set) var preview = ""
-  private(set) var chosenCountry: String
-  private var chosenLanguage: String
-  private var fromBox: String
   /// The part of the day looked at, nil for now.
   var viewing: PhraseSlot?
   private(set) var step: Int?
@@ -27,10 +32,13 @@ final class PhrasesModel {
   @ObservationIgnored private let now: () -> Date
   @ObservationIgnored private let client: @MainActor () throws -> any BoxRequesting
   @ObservationIgnored private let position: @MainActor () -> HomeLocation?
+  /// The widget shows what is chosen and known here.
+  @ObservationIgnored private let changed: @MainActor () -> Void
 
   init(
-    packs: [PhrasePack] = PhrasePack.bundled(), defaults: UserDefaults = .standard, now: @escaping () -> Date = { Date() },
-    client: @escaping @MainActor () throws -> any BoxRequesting, position: @escaping @MainActor () -> HomeLocation?
+    packs: [PhrasePack] = PhrasePack.bundled(), defaults: UserDefaults = GlanceStore.defaults, now: @escaping () -> Date = { Date() },
+    client: @escaping @MainActor () throws -> any BoxRequesting, position: @escaping @MainActor () -> HomeLocation?,
+    changed: @escaping @MainActor () -> Void = {}
   ) {
     self.packs = packs
     self.defaults = defaults
@@ -38,24 +46,16 @@ final class PhrasesModel {
     self.client = client
     self.position = position
     form = SpeakerForm(rawValue: defaults.string(forKey: "phrases.form") ?? "") ?? .neutral
-    chosenCountry = defaults.string(forKey: "phrases.country") ?? ""
-    chosenLanguage = defaults.string(forKey: "phrases.language") ?? ""
-    fromBox = defaults.string(forKey: "phrases.last-country") ?? ""
+    self.changed = changed
+    place = PhrasePlace(packs, defaults)
     settle()
   }
 
-  /// The languages of the place; with none for it, one to practise: the one chosen, else the last
-  /// one spoken, so a trip's language follows the person home.
-  var languages: [PhrasePack] {
-    let here = PhraseEngine.languages(country, packs)
-    if source != .practice { return here }
-    let last = defaults.string(forKey: "phrases.last-language") ?? ""
-    let first = packs.first { $0.lang == chosenLanguage } ?? packs.first { $0.lang == last } ?? packs.first
-    return (first.map { [$0] } ?? []) + packs.filter { $0.lang != first?.lang }
-  }
-
-  var pack: PhrasePack? { languages.first { $0.lang == chosenLanguage } ?? languages.first }
-  var late: Bool { pack?.late(in: country) ?? false }
+  var country: String { place.country }
+  var source: PhraseSource { place.source }
+  var languages: [PhrasePack] { place.languages }
+  var pack: PhrasePack? { place.pack }
+  var late: Bool { place.late }
 
   private var minutes: Int {
     let parts = Calendar.current.dateComponents([.hour, .minute], from: now())
@@ -75,7 +75,8 @@ final class PhrasesModel {
     let count = walk.count
     guard count > 0 else { return 0 }
     if let step { return ((step % count) + count) % count }
-    return slot == currentSlot ? PhraseEngine.minutesInto(minutes: minutes, late: late) / PhraseEngine.rotateMinutes % count : 0
+    // the same card as the widget's, which NEXT there may have moved
+    return slot == currentSlot ? PhraseMoment(place, at: now(), defaults).index : 0
   }
 
   var current: Phrase? { walk.indices.contains(index) ? walk[index] : nil }
@@ -84,39 +85,37 @@ final class PhrasesModel {
   /// person's own and stays.
   static func forgetPlace(in defaults: UserDefaults) { defaults.removeObject(forKey: "phrases.last-country") }
 
-  private func settle() {
-    let place = !preview.isEmpty ? preview : !chosenCountry.isEmpty ? chosenCountry : fromBox
-    let spoken = !PhraseEngine.languages(place, packs).isEmpty
-    country = place
-    source = !preview.isEmpty ? .preview : !spoken ? .practice : !chosenCountry.isEmpty ? .chosen : .box
+  /// Reads the choices again: at the start, after a choice, and when the screen comes back, since
+  /// the widget's buttons write from a process of their own.
+  func settle() {
+    place = PhrasePlace(packs, defaults, preview: preview)
     step = nil
     if let pack {
-      known = Set(defaults.stringArray(forKey: "phrases.known.\(pack.lang)") ?? [])
-      if source == .chosen || source == .box { defaults.set(pack.lang, forKey: "phrases.last-language") }
+      known = PhraseMemory.known(pack.lang, defaults)
+      if source == .chosen || source == .box, defaults.string(forKey: "phrases.last-language") != pack.lang {
+        defaults.set(pack.lang, forKey: "phrases.last-language")
+      }
     }
   }
 
   /// Asks the box which country the position is in; without either, the last one known stands.
   func locate() async {
-    guard let here = position(),
-          let answer: CountryAt = try? await client().getJSON(
-            BoxPath.make("/v1/geo/at", [("lat", String(format: "%.2f", here.latitude)), ("lon", String(format: "%.2f", here.longitude))])
-          ),
-          let code = answer.country?.uppercased(), (2...3).contains(code.count) else { return }
-    guard code != fromBox else { return }
-    fromBox = code
-    defaults.set(code, forKey: "phrases.last-country")
+    guard let here = position(), let box = try? client(),
+          let code = await box.countryAt(latitude: here.latitude, longitude: here.longitude) else { return }
+    if code != defaults.string(forKey: "phrases.last-country") { keep(code, "last-country") }
+  }
+
+  private func keep(_ value: String, _ key: String) {
+    defaults.set(value, forKey: "phrases.\(key)")
     settle()
+    changed()
   }
 
   func choose(country code: String) {
     preview = ""
-    chosenCountry = code
-    chosenLanguage = ""
-    defaults.set(code, forKey: "phrases.country")
-    defaults.set("", forKey: "phrases.language")
     viewing = nil
-    settle()
+    defaults.set("", forKey: "phrases.language")
+    keep(code, "country")
   }
 
   func look(at code: String) {
@@ -125,15 +124,11 @@ final class PhrasesModel {
     settle()
   }
 
-  func choose(language: PhrasePack) {
-    chosenLanguage = language.lang
-    defaults.set(language.lang, forKey: "phrases.language")
-    settle()
-  }
+  func choose(language: PhrasePack) { keep(language.lang, "language") }
 
   func choose(form: SpeakerForm) {
     self.form = form
-    defaults.set(form.rawValue, forKey: "phrases.form")
+    keep(form.rawValue, "form")
   }
 
   func show(_ slot: PhraseSlot) {
@@ -152,9 +147,10 @@ final class PhrasesModel {
     guard let pack else { return }
     let at = index
     if on { known.formUnion(ids) } else { known.subtract(ids) }
-    defaults.set(known.sorted(), forKey: "phrases.known.\(pack.lang)")
+    PhraseMemory.keep(known, pack.lang, defaults)
     if !on { for id in ids { setScore(id, 0) } }
     step = at
+    changed()
   }
 
   func score(_ id: String) -> Int { defaults.integer(forKey: "phrases.score.\(pack?.lang ?? "").\(id)") }
